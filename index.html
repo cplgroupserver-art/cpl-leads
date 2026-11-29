@@ -474,6 +474,7 @@ html[data-theme=dark] #dlg.lf2 .lf-sc{background:var(--bg)}
 #dlg.lf2 .lf-cgt{margin-top:10px;text-align:right;font-size:13px;color:var(--mu)}
 #dlg.lf2 .lf-cgt b{color:var(--tx)}
 #dlg.lf2 .lf-cgt:empty{display:none}
+#dlg #dd{display:none!important}
 #dlg.lf2 .lf-sc>details#dd{border:1px solid var(--bd);border-radius:16px;background:var(--card);padding:0 20px;margin:0}
 #dlg.lf2 .lf-sc>details#dd[open]{padding-bottom:20px}
 #dlg.lf2 details#dd>summary{display:flex;align-items:center;gap:10px;padding:16px 0;border:0;border-radius:0;margin:0;font-size:15.5px;font-weight:600;color:var(--tx)}
@@ -970,7 +971,8 @@ const sInt=$('ints').closest('fieldset');lg(sInt,'งานที่สนใจ
 const sCg=$('cgb'),dd=$('dd');
 const sFu=f.fu.closest('fieldset'),sDl=f.sales.closest('fieldset');lg(sDl,'ปิดงาน และผู้รับผิดชอบ');
 {const s=dd.querySelector(':scope>summary');s.innerHTML='<span class="lf-n"></span><span>ข้อมูลเพิ่มเติม</span><span class="lf-tags"><i>ข้อมูลลูกค้า</i><i>การขนส่ง</i><i>พัสดุ</i></span><svg class="lf-cv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}
-const SECS=[s1,chs,sInt,sCg,dd,sFu,sDl];
+dd.style.display='none';
+const SECS=[s1,chs,sInt,sCg,sFu,sDl];
 SECS.forEach(s=>{s.classList.add('lf-sec');if(s.tagName==='FIELDSET'){const l=s.querySelector(':scope>legend');l.prepend(mk('span','lf-n'))}});
 const tl=s=>s===dd?'ข้อมูลเพิ่มเติม':s===sDl?'ปิดงาน':[...s.querySelector(':scope>legend').childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();
 /* channel chips with names */
@@ -1071,7 +1073,7 @@ const r1=mk('div','dd-r1');shipG.after(r1);r1.append(sd,stL);
 const stc=mk('div','seg2 dd-st');[...f.d_st.options].filter(o=>o.value).forEach(o=>{const b=mk('button');b.type='button';b.dataset.v=o.value;b.textContent=o.textContent;stc.append(b)});stL.append(stc);f.d_st.classList.add('dd-hid');
 const stSync=()=>stc.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===f.d_st.value));
 stc.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();f.d_st.value=f.d_st.value===b.dataset.v?'':b.dataset.v;f.d_st.dispatchEvent(new Event('change',{bubbles:true}));stSync()});
-const cards=mk('div','dd-cards');cards.style.display='none';r1.after(cards);
+const cards=mk('div','dd-cards');r1.after(cards);
 const CN=()=>{try{const a=DIAL.map(d=>[d[1],TT(d[1],d[2])]),seen=new Set(a.map(x=>x[0]));WORLD().forEach(([th,en])=>{if(!seen.has(th)){seen.add(th);a.push([th,TT(th,en)])}});((typeof OPTS!=='undefined'&&OPTS.country)||[]).forEach(o=>{if(!seen.has(o.value)){seen.add(o.value);a.push([o.value,o.value])}});return a}catch(_){return[['ไทย','ไทย']]}};
 const isTH=v=>!v||v==='ไทย'||v==='Thailand';
 SIDES.forEach(([p,big,nm,title,who])=>{const c=mk('div','dd-card');c.dataset.p=p;
@@ -2105,7 +2107,7 @@ document.addEventListener('change',e=>{const t=e.target;if(t&&(t.name==='d_cpd'|
 document.addEventListener('input',e=>{const t=e.target,f=$('fm_');if(!t||!f||!f.contains(t))return;
  if(t.name==='d_p0'){['d_ph','d_ctt'].forEach(n=>{const x=f[n];if(!x.dataset.t&&(!x.value||x.dataset.sy)){x.value=t.value;x.dataset.sy='1'}})}
  else if(t.name==='d_ph'||t.name==='d_ctt'){t.dataset.t='1';delete t.dataset.sy}});
-function togCt(){const f=$('fm_'),c=f.d_ct.value==='Company';$('cpy').classList.toggle('hid',!c);$('cpr').classList.toggle('hid',c);['cpn','cpd','cpt','cpe','ctn','ctd','ctt'].forEach(k=>f['d_'+k].required=c)}
+function togCt(){const f=$('fm_'),c=f.d_ct.value==='Company';$('cpy').classList.toggle('hid',!c);$('cpr').classList.toggle('hid',c);['cpn','cpd','cpt','cpe','ctn','ctd','ctt'].forEach(k=>f['d_'+k].required=false)}
 const PKGS=[['ROLL(S)','Roll(s)'],['ENVELOPE(S)','Envelope(s)'],['PACKAGE(S)','Package(s)'],['SACK(S)','Sack(s)'],['PIECE(S)','Piece(s)'],['CASE(S)','Case(s)'],['CRATE(S)','Crate(s)'],['CARTON(S)','Carton(s)'],['BOX(ES)','Box(es)'],['PALLET(S)','Pallet(s)'],['CORRUGATED PAPER(S)','Corrugated paper']];
 const WUN=[['KILOGRAM(S)','กก.'],['TON(S)','ตัน']];
 const ITEMS=`อุปกรณ์|EQUIPMENTS
