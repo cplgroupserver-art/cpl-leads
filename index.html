@@ -1143,7 +1143,7 @@ function applyRoleUI(p){tFlabel();const r=p.role,H=(id,h)=>$(id).classList.toggl
 let PVR=null,PVW=null;
 function pvApply(v){if(!PVR){PVR=profile;PVW=WHO}if(!PVR||PVR.role!=='admin')return;const[role,tm]=v.split(':'),p=role==='admin'?PVR:{...PVR,role,team:tm||PVR.team};
  profile=p;WHO={...PVW,r:p.role,t:p.team};setWho();applyRoleUI(p);if(role==='sales')team=p.team;
- $('pvs').classList.toggle('pv',role!=='admin');if(window.pvSales)pvSales();if(role==='sales')reload();buildSeg();setSales();refresh();{const f=$('hbf');if(f&&f.getAttribute('src'))f.src=f.getAttribute('src').split('?')[0]+'?v='+Date.now()}
+ $('pvs').classList.toggle('pv',role!=='admin');if(window.pvSales)pvSales();if(role==='sales')reload();buildSeg();setSales();refresh();{const f=$('hbf');if(f&&f.dataset.at)hbLoad(f)}
  tab('N')}
 function fill(sel,arr,all){sel.innerHTML=(all?`<option value="">${all}</option>`:'')+arr.map(v=>`<option value="${esc(v)}">${esc(v)||'—'}</option>`).join('')}
 function chips(id,name,arr,type){$(id).innerHTML=arr.map((v,i)=>`<label><input type="${type}" name="${name}" value="${v}" ${type=='radio'&&i==0&&name!='channel'?'':''}><span>${name=='channel'||name=='ch2'?chIcon(v):v}</span></label>`).join('')}
@@ -7133,7 +7133,7 @@ window.HB={go:k=>tab(k),lead:id=>{if(!(profile&&profile.role==='sales'))tab('L')
 const ok=()=>!!(profile&&['admin','sales','sales_lead'].includes(profile.role));
 window.HB_roles=()=>{};
 window.pvSales=()=>{const w=$('hbrw'),sel=$('hbr');const on=!!(PVR&&PVR.role==='admin'&&profile&&profile!==PVR&&profile.role==='sales');w.classList.toggle('on',on);if(!on)return;const L=[...new Set((OPTS.sales||[]).filter(o=>o.value&&(!profile.team||o.team===profile.team)).map(o=>o.value))];sel.innerHTML=L.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(!L.includes(profile.name)&&L.length)profile.name=L[0];sel.value=profile.name};
-$('hbr').onchange=e=>{profile.name=e.target.value;applyRoleUI(profile);reload();const f=$('hbf');if(f&&f.getAttribute('src'))f.src=f.getAttribute('src').split('?')[0]+'?v='+Date.now()};
+$('hbr').onchange=e=>{profile.name=e.target.value;applyRoleUI(profile);reload();const f=$('hbf');if(f&&f.dataset.at)hbLoad(f)};
 const isS=()=>!!(profile&&profile.role==='sales');
 window.hbCall=async(id,co)=>{try{if(!SO.loaded&&typeof soLoad==='function')await soLoad();const k=String(co||'').trim().toLowerCase(),d=k&&(SO.deals||[]).find(z=>String(z.company||'').trim().toLowerCase()===k);if(d&&window.soInfo)return window.soInfo(d.id);if(id&&window.soCallOpen)return window.soCallOpen(id)}catch(_){}};
 window.hbSo=x=>{tab('SO');const b=document.querySelector('#vSO .soNav [data-so="'+x+'"]');if(b)b.click();soHbSync()};
@@ -7150,7 +7150,7 @@ function hbSub(){
  $('hbdt').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}const gate=()=>{const li=!!profile;if(li)hbSub();$('tHB').classList.toggle('hid',!li);$('tF').classList.toggle('hid',li);$('hbsub').classList.toggle('hid',!hmF());{const d=$('fdot');if(d&&d.parentElement!==$('tHB'))$('tHB').appendChild(d)}if(!ok()&&!$('vHB').classList.contains('hid'))tab('F')};
 const _ar=applyRoleUI;applyRoleUI=function(p){_ar(p);gate()};
 const fit=()=>{const n=document.querySelector('nav.tabs');if(!n)return;const b=n.getBoundingClientRect();document.documentElement.style.setProperty('--hbl',Math.round(b.right)+'px');document.documentElement.style.setProperty('--hbt',Math.round(b.bottom)+'px')};addEventListener('resize',fit);try{new ResizeObserver(fit).observe(document.querySelector('nav.tabs'))}catch(e){}
-const _t=tab;tab=function(k){document.body.classList.toggle('hbon',k==='HB'&&ok());if(k==='HB')fit();if(k==='HB'){if(!ok())return tab('F');document.querySelectorAll('main>[id^="v"]').forEach(v=>v.classList.toggle('hid',v.id!=='vHB'));document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tHB'));const f=$('fnb');if(f)f.classList.add('hid');const fr=$('hbf');if(!fr.src||fr.dataset.at&&Date.now()-fr.dataset.at>300000){fr.src='beta.html?v='+Date.now();fr.dataset.at=Date.now()}return}
+const _t=tab;tab=function(k){document.body.classList.toggle('hbon',k==='HB'&&ok());if(k==='HB')fit();if(k==='HB'){if(!ok())return tab('F');document.querySelectorAll('main>[id^="v"]').forEach(v=>v.classList.toggle('hid',v.id!=='vHB'));document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tHB'));const f=$('fnb');if(f)f.classList.add('hid');const fr=$('hbf');if(!fr.dataset.at||Date.now()-fr.dataset.at>300000)hbLoad(fr);return}
  $('vHB').classList.add('hid');$('tHB').classList.remove('on');const rv=_t(k);if(k==='F'){$('tHB').classList.add('on');if(profile)hbSub();$('hbsub').classList.toggle('hid',!hmF())}if(k==='SO')soHbSync();return rv};
 $('tHB').onclick=()=>tab('HB');gate();
 })();
@@ -7300,6 +7300,854 @@ if(profile)try{btn()}catch(_){}
 $('dlg').addEventListener('close',()=>setTimeout(()=>{window.__qinCid=null},0));
 const _sq=saveLead;saveLead=async function(id,o){if(!id&&window.__qinCid&&o&&!o.customer_id){o={...o,customer_id:window.__qinCid};window.__qinCid=null}return _sq.apply(this,[id,o,...[].slice.call(arguments,2)])};
 })();
+</script>
+<!-- ===== หน้าหลัก (Home): page shown in #hbf, kept in this file so the site is a single index.html ===== -->
+<script type="text/html" id="hbsrc"><!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CPL · หน้าหลัก</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Beta · follows CPL Lead Tracker Design System v1 (tokens copied from the parent page) */
+:root{--bg:#fff;--card:#fff;--fld:#eef3f9;--tx:#0e2238;--mu:#62768c;--bd:#e0e8f0;--br:#0096d6;--pr:#0082c0;--lt:#52bdec;--nv:#0b2240;--ac:#f07d22;--ok:#11794a;--okb:#dff4ea;--wn:#a35a00;--wnb:#ffeedb;--er:#b42318;--erb:#fde6e3;--inf:#0072ac;--infb:#e0f3fc;--gy:#4a5b6e;--gyb:#e9eef3;--dgr:#e03131;--suc:#2fb170;
+ --font:'Noto Sans Thai',system-ui,sans-serif;--grad-pr:linear-gradient(135deg,var(--br),var(--pr));
+ --r-xs:6px;--r-sm:8px;--r-md:12px;--r-lg:14px;--r-xl:18px;--r-pill:999px;--h-sm:32px;--h-md:40px;--h-tab:36px;--h-filter:30px;
+ --sh-1:0 1px 2px rgba(15,35,60,.05),0 2px 8px rgba(15,35,60,.05);--sh-pop:0 24px 60px rgba(11,34,64,.35);--sh-pr:0 4px 12px rgba(0,150,214,.3);--sh-raise:0 1px 4px rgba(15,23,42,.14)}
+*{box-sizing:border-box;min-width:0}
+html,*{scrollbar-width:none}::-webkit-scrollbar{display:none;width:0;height:0}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 var(--font);overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.sb,.mnav{display:none!important}
+.app{display:block}.mn{display:block}
+.tb{position:absolute;top:18px;right:28px;display:flex;align-items:center;gap:8px;z-index:2}
+.topr{display:flex;align-items:center;gap:16px;margin:0 256px 16px 0;min-height:46px}.notb .tb{display:none}.notb .topr{margin-right:44px}.vsel{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}.vsel select{height:40px;padding:0 34px 0 14px;border:0;border-radius:12px;background:var(--fld);font:600 14px var(--font);color:var(--tx);cursor:pointer;min-width:180px}.topr .tabs2{margin:0!important;flex:none}.seg.tgw{flex-direction:column;align-items:stretch;gap:4px}.tg-r{display:flex;gap:4px;align-items:center}.tg-r+.tg-r{border-top:1px dashed var(--bd);padding-top:4px}.tg-l{display:inline-flex;align-items:center;gap:6px;min-width:128px;padding:0 10px;font-weight:700;font-size:12.5px;color:var(--br,#0096d6);white-space:nowrap}.tg-l svg{flex:none}.tg-l.off{color:#7c5cd6}.dtop{font-size:13px;color:var(--mu);white-space:nowrap}.topr .btn{margin-left:auto}
+.role{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu)}
+.role select{min-height:var(--h-md);border-radius:var(--r-md);border:1px solid transparent;background:var(--fld);padding:0 12px;font-weight:500;color:var(--tx)}
+.ct{padding:12px 28px 40px}
+h1{font-size:18px;font-weight:700;margin:0;line-height:1.3}
+.sub{color:var(--mu);font-size:13px}
+.hrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.hrow .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+/* Button */
+.btn{font:500 14px/1.2 var(--font);min-height:var(--h-md);padding:0 16px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:var(--r-md);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--pr);color:var(--pr)}
+.btn.p{background:var(--grad-pr);border:0;color:#fff;font-weight:600;padding:0 18px;box-shadow:var(--sh-pr)}.btn.p:hover{filter:brightness(1.07);color:#fff}
+.btn.sm{min-height:var(--h-sm);font-size:13px;padding:0 12px}
+.btn.ok{background:var(--okb);color:var(--ok);border-color:transparent}
+.btn:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--lt);outline-offset:1px}
+.dd{position:fixed;z-index:9999;background:var(--card);border:1px solid var(--bd);border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.14),0 2px 6px rgba(15,23,42,.06);padding:6px;min-width:160px;max-height:320px;display:flex;flex-direction:column;animation:ddIn .12s ease-out}
+@keyframes ddIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dd-q{margin:0 0 6px;height:34px;border-radius:8px;border:1px solid transparent;background:var(--fld);padding:0 10px;font-size:13px;flex:none}
+.dd-q:focus{outline:2px solid var(--lt);outline-offset:0}
+.dd-l{overflow-y:auto;position:relative;overscroll-behavior:contain}
+.dd-o{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;font-size:14px;color:var(--tx);cursor:pointer;white-space:nowrap;line-height:1.3}
+.dd-o.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.dd-o.hi{background:var(--fld)}
+.dd-o.on{color:var(--pr);font-weight:600;background:var(--infb)}
+.dd-o.on.hi{background:var(--infb)}
+.dd-o svg{flex:none;opacity:0}.dd-o.on svg{opacity:1}
+.dd-o.e{color:var(--mu)}
+.dd-n{padding:10px;font-size:13px;color:var(--mu);text-align:center}
+select.ddopen{outline:2px solid var(--lt);outline-offset:1px}
+/* Tabs (sub pages) */
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:var(--r-md);box-shadow:var(--sh-1);max-width:100%;overflow-x:auto}
+.seg button{min-height:var(--h-tab);padding:0 18px;border:0;background:none;border-radius:var(--r-sm);color:var(--mu);font:500 14px/1.2 var(--font);cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--grad-pr);color:#fff;font-weight:600}
+.seg.flt{background:var(--fld);border:0;box-shadow:none;padding:3px;gap:2px}
+.seg.flt button{min-height:var(--h-filter);padding:0 14px;font-size:13px}
+.seg.flt button.on{background:var(--card);color:var(--pr);font-weight:600;box-shadow:var(--sh-raise)}
+/* Segmented filter chips */
+.chips{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:3px;background:var(--fld);border-radius:var(--r-md);max-width:100%;overflow-x:auto}
+.chips button{min-height:var(--h-filter);padding:0 14px;border:0;background:none;border-radius:var(--r-sm);color:var(--mu);font:500 13px/1.2 var(--font);cursor:pointer;white-space:nowrap}
+.chips button{flex:none}.dlg .chips{flex-wrap:wrap;overflow:visible}
+.chips button:hover{color:var(--tx)}.chips button.on{background:var(--card);color:var(--pr);font-weight:600;box-shadow:var(--sh-raise)}
+.chips select.in{min-height:var(--h-filter)!important;height:var(--h-filter);background:var(--card);font-size:13px}
+/* Layout */
+.grid{display:grid;gap:14px}.g2e{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px}@media(max-width:1000px){.g2e{grid-template-columns:1fr}}
+.pn.col{display:flex;flex-direction:column}.pn.col .trend{flex:1;min-height:150px;height:auto}.stack{display:flex;flex-direction:column;gap:14px}.stack>.pn:last-child{flex:1}
+.lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}.lgrid .row:nth-last-child(2):nth-child(odd){border-bottom:0}@media(max-width:1000px){.lgrid{grid-template-columns:1fr}}
+button.st{font:inherit;color:inherit;text-align:left;cursor:pointer;transition:.15s}button.st:hover{border-color:var(--pr)}button.st:hover span{color:var(--pr)}
+.stats+.grid{margin-top:14px}.info+.stats{margin-top:0}.g2{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+@media(max-width:1100px){.g2{grid-template-columns:1fr}}
+/* Panel */
+.pn{background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);padding:16px;box-shadow:var(--sh-1)}
+.pn h3{margin:0 0 10px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.pn h3::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--ac);flex:none}
+.pn h3 .r{margin-left:auto;font:600 13px var(--font);color:var(--pr);background:none;border:0;cursor:pointer}
+/* Stat tiles */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.st{position:relative;overflow:hidden;background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);padding:14px 16px;box-shadow:var(--sh-1)}
+.st::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--lt),var(--br))}
+.st b{display:block;font-size:22px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st span{color:var(--mu);font-size:12px}
+.st b{display:flex;align-items:center;gap:10px}.st b .stv{color:inherit;font-size:inherit;min-width:0;overflow:hidden;text-overflow:ellipsis}.st b .sti{display:inline-flex;flex:none;color:var(--pr);opacity:.9;font-style:normal}.st b .sti svg{width:26px;height:26px}
+/* Target */
+.tgt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:end}
+.tgt .v{font-size:28px;font-weight:700;line-height:1.15;color:var(--tx);white-space:nowrap}
+.goal{display:inline-flex;align-items:center;gap:6px;margin-top:6px;padding:5px 12px;border-radius:var(--r-pill);background:#fff3c4;border:1px solid #f5d565;color:#8a5a00;font-size:13px;font-weight:600}.goal b{font-size:15px;font-weight:800;color:#7a4a00}.goal svg{flex:none;color:#e0a100}.goal.done{background:var(--okb);border-color:transparent;color:var(--ok)}.goal.done svg{color:var(--ok)}
+.meter{grid-column:1/-1;position:relative;height:10px;border-radius:var(--r-pill);background:var(--fld);margin:12px 0 14px}
+.meter i{position:absolute;inset:0 auto 0 0;border-radius:var(--r-pill);background:linear-gradient(90deg,var(--lt),var(--br))}
+.meter u{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--card);border:3px solid #f2b705;box-shadow:0 1px 3px rgba(15,23,42,.18);text-decoration:none}.meter u.on{background:var(--br);border-color:var(--card)}.meter u em{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;color:var(--mu);white-space:nowrap}
+.tgt+.trend{margin-top:auto}.meter{margin-bottom:26px!important}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 8px}
+.tiers div{border-radius:var(--r-md);background:var(--fld);padding:8px 12px;font-size:12px;border:1px solid transparent}
+.tiers b{display:block;font-size:14px;font-weight:600;white-space:nowrap}.tiers span{color:var(--mu)}
+.tiers .on{background:var(--okb);border-color:var(--ok)}.tiers .on b,.tiers .on span{color:var(--ok)}
+.trend{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:8px;margin-top:14px}
+.trend div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.trend i{width:100%;max-width:30px;border-radius:6px 6px 0 0;background:var(--c,var(--lt))}
+.trend span{font-size:11px;color:var(--mu)}.trend em{font-style:normal;font-size:10px;color:var(--mu);white-space:nowrap;min-height:14px}
+/* Rows / lists */
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.row:last-child{border:0}
+.row .t{width:52px;flex:none;font-weight:600;font-size:13px;color:var(--inf)}.row .t.l{color:var(--dgr)}
+.row h4{min-width:0;margin:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row .a{margin-left:auto;display:flex;gap:6px;flex:none;align-items:center}
+.empty{color:var(--mu);font-size:13px;padding:8px 0}
+.due{width:60px;flex:none;text-align:center;border-radius:var(--r-sm);padding:4px 0;line-height:1.25;background:var(--gyb);color:var(--gy)}
+.due b{display:block;font-size:14px;font-weight:700}.due span{font-size:11px;font-weight:600}
+.due.er{background:var(--erb);color:var(--er)}.due.wn{background:var(--wnb);color:var(--wn)}.due.inf{background:var(--infb);color:var(--inf)}
+/* Tags */
+.tag,.jst,.pay{display:inline-block;padding:2px 10px;border-radius:var(--r-pill);font-size:12px;font-weight:500;white-space:nowrap;border:0;line-height:1.5}
+button.jst,button.pay{cursor:pointer}
+.etag{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:var(--r-pill);font-size:11px;font-weight:600;white-space:nowrap}.etag.ok{background:var(--okb);color:var(--ok)}.etag.er{background:var(--erb);color:var(--er)}.etag.wn{background:var(--wnb);color:var(--wn)}.etag.inf{background:var(--infb);color:var(--inf)}.etag.gy{background:var(--gyb);color:var(--gy)}.info.cr{background:var(--erb)}.info.erpw{background:var(--wnb)}.info.erpw>b{color:var(--wn);display:inline-flex;align-items:center;gap:6px}.info.cr>b{color:var(--er);display:inline-flex;align-items:center;gap:6px}
+.pills{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.tag.ok,.jst.ok,.pay.d{background:var(--okb);color:var(--ok)}.tag.wn,.jst.wn{background:var(--wnb);color:var(--wn)}.tag.er,.jst.er,.pay.p{background:var(--erb);color:var(--er)}.tag.gy,.jst.gy{background:var(--gyb);color:var(--gy)}.tag.inf,.jst.inf,.shr{background:var(--infb);color:var(--inf)}
+.shr{display:inline-block;padding:1px 8px;border-radius:var(--r-pill);font-size:12px;font-weight:500;white-space:nowrap}
+.code{display:inline-block;font:600 12px/1.5 ui-monospace,Menlo,monospace;border-radius:var(--r-xs);padding:1px 6px;background:var(--gyb);color:var(--c,var(--gy))}
+.jno{flex:none;font:600 12px/1.5 ui-monospace,Menlo,monospace;background:var(--gyb);color:var(--tx);border-radius:var(--r-xs);padding:1px 6px;white-space:nowrap}
+.ro{font-size:11px;font-weight:600;color:var(--inf);background:var(--infb);border-radius:var(--r-pill);padding:1px 8px;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;font-weight:500;border-radius:var(--r-pill);padding:2px 10px;background:var(--gyb);color:var(--c,var(--gy));white-space:nowrap}
+.lk{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}.lk:hover{color:var(--pr)}
+.jlk{border:0;background:none;padding:2px 0;cursor:pointer;font-size:13px;color:var(--tx);display:block;text-align:left}
+/* Info line */
+.fgbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px;margin-bottom:14px}.fg{display:flex;flex-direction:column;gap:4px;min-width:0;flex:none}.fg-l{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;color:var(--mu);padding-left:4px;white-space:nowrap;line-height:1.2}.fg-b{display:flex;align-items:stretch;height:40px;border-radius:var(--r-md);background:var(--fld);border:1px solid transparent;transition:border-color .15s,box-shadow .15s}.fg-b:focus-within{border-color:var(--br);box-shadow:0 0 0 3px color-mix(in srgb,var(--br) 16%,transparent);background:var(--card)}.fg-b>select,.fg-b>input{height:100%;margin:0;border:0;border-radius:0;background:transparent;outline:0;font:14px var(--font);color:var(--tx)}.fg-b>select{padding:0 24px 0 12px;border-right:1px solid var(--bd);border-radius:12px 0 0 12px}.fg-b>select.one{border-right:0;border-radius:12px}.fgbar .fxc{align-self:flex-end;min-height:40px}.fg-b>input{width:104px;padding:0 10px}.fg-b>input:last-child{border-radius:0 12px 12px 0}.fg-dash{display:flex;align-items:center;color:var(--mu);padding:0 2px}
+.fg-b>select{appearance:none;-webkit-appearance:none;field-sizing:content;max-width:220px;min-height:0;font-weight:400;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2362768c' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat calc(100% - 12px) 50%/12px 12px!important}
+.fg-b>input{background:transparent!important;min-height:0}.fg-q .fg-b>input{width:230px}select.msel{margin-left:8px;height:32px;padding:0 28px 0 10px;border:0;border-radius:10px;background:var(--fld);font:600 14px var(--font);color:var(--tx);cursor:pointer}.gear{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;padding:0!important}.gear:hover{background:var(--fld)}.fg-q .fg-b>input::-webkit-search-cancel-button{cursor:pointer}
+.cpop{position:fixed;z-index:9999;width:292px;padding:14px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 36px rgba(11,34,64,.25)}
+.cpop .cph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}.cpop .cph span{display:flex;gap:4px}
+.cpop .cph button{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:20px;line-height:1;cursor:pointer}
+.cpop .cph button:hover,.cpf button:hover{background:var(--fld)}
+.cpg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}.cpg i{font-style:normal;font-size:12px;color:var(--mu);padding:4px 0}
+.cd{height:34px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:14px;cursor:pointer;padding:0}.cd:hover{background:var(--fld)}.cd.o{color:var(--mu);opacity:.5}.cd.t{box-shadow:inset 0 0 0 1.5px var(--pr)}.cd.s{background:var(--pr);color:#fff;opacity:1}.cpg{column-gap:0!important}.cd.r{background:color-mix(in srgb,var(--pr) 14%,transparent);border-radius:0;opacity:1}.cd.r.rs,.cd.r.re{color:#fff;font-weight:700}.cd.r.rs{background:radial-gradient(circle at center,var(--pr) 16px,transparent 16.5px),linear-gradient(to right,transparent 50%,color-mix(in srgb,var(--pr) 14%,transparent) 50%)}.cd.r.re{background:radial-gradient(circle at center,var(--pr) 16px,transparent 16.5px),linear-gradient(to left,transparent 50%,color-mix(in srgb,var(--pr) 14%,transparent) 50%)}
+.cpf{margin-top:8px}.cpf button{border:0;background:transparent;color:var(--pr);font-weight:600;font-size:14px;padding:6px 8px;border-radius:8px;cursor:pointer}
+.jt2{table-layout:auto;width:100%}.jt2 th,.jt2 td{padding-left:8px!important;padding-right:8px!important}.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}.dcard{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}.dcard.me{border:2px solid #f5821f;padding:11px 13px;background:color-mix(in srgb,#f5821f 8%,var(--card));box-shadow:0 4px 14px rgba(245,130,31,.22)}.dcard .dl{font-weight:600;font-size:14px;flex:1;min-width:0}.dico{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9px;flex:none}.dico.flg{background:var(--fld);font-size:11px;font-weight:800;color:var(--mu)}.dico.flg img{border-radius:2px}.dth{display:flex;align-items:center;gap:8px}.dth .dico{width:26px;height:26px;border-radius:8px}.dth .dico svg{width:16px;height:16px}.info.duty{background:linear-gradient(90deg,#f5821f,#ff9d3d);border:0;color:#fff;box-shadow:0 6px 18px rgba(245,130,31,.3)}.info.duty>b{color:#fff;display:inline-flex;align-items:center;gap:6px;font-size:15px}.info.duty>button.lk{color:#fff!important}.info.duty .dti{box-shadow:0 2px 6px rgba(0,0,0,.08)}.dti{display:inline-flex;align-items:center;gap:8px;font-weight:600}.dti small{font-weight:400;color:var(--mu)}.dti .dico{width:24px;height:24px;border-radius:7px}.dti .dico svg{width:15px;height:15px}.dcard .dl small{display:block;font-weight:400;color:var(--mu);font-size:11.5px}.dme{margin:0 0 12px;font-size:14px;color:var(--pr)}.pchip{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:13px;font-size:12.5px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}.pchip.me{background:var(--c);color:#fff}.dtt th{white-space:nowrap}.dtt th .sub{font-weight:400;font-size:11px}.dlt{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;line-height:1.15}.dch{font-size:12px;font-weight:600;color:var(--mu);white-space:nowrap}.dcard .dch{white-space:normal}.dcard .pchip{flex:none}.dcard .dlt{min-width:0}.dsb{display:block}.dsb .blg{opacity:.9}.dbr{flex-direction:row;align-items:center;gap:8px}.blg{display:block;object-fit:contain;flex:none}.dcard .dl{display:flex;align-items:center;gap:10px}.dcty{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--mu);line-height:1}.dcty img{border-radius:2px}.info.duty{flex-wrap:wrap;gap:8px}.info.duty .dti{background:var(--card);padding:0 14px;border-radius:12px;height:50px;min-width:136px;justify-content:center;gap:10px;box-sizing:border-box}.info.duty .dlt{align-items:center;gap:5px}[data-theme=dark] .blg{background:#fff;border-radius:5px;padding:2px 5px;box-sizing:content-box}.dtt td,.dtt th{text-align:center}.dtt td:first-child,.dtt th:first-child{text-align:left}.dtt .dth{justify-content:center}.dtt .gsep{border-left:2px solid var(--bd)}.dtt tr.wk1 td{border-top:2px solid var(--bd)}.dwd{display:inline-block;width:58px;color:var(--mu);font-size:12.5px}.ddn{font-weight:700}.dtt tr.we td{background:var(--gyb)!important;color:var(--mu);height:30px;padding-top:4px!important;padding-bottom:4px!important}.dtt .weh{font-size:12px;letter-spacing:.3px}.dtt tr.today td:first-child{box-shadow:inset 4px 0 0 #f5821f}.pchip{min-width:64px;justify-content:center}.pchip.dim{opacity:.4}.pchip.lv{background:transparent;color:var(--mu);border:1.5px dashed var(--bd);text-decoration:line-through;gap:5px}.pchip.lv i{font-style:normal;text-decoration:none;display:inline-block;font-size:10.5px;background:var(--dgr);color:#fff;border-radius:6px;padding:1px 5px}.lvt{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 9px;margin:2px;border-radius:12px;font-size:12px;font-weight:700;color:#fff;background:color-mix(in srgb,var(--dgr) 85%,#000)}.lvt button{border:0;background:rgba(255,255,255,.25);color:#fff;width:18px;height:18px;border-radius:50%;font-size:10px;cursor:pointer;padding:0;line-height:1}.dcard.lv{border-style:dashed}.dcr{display:inline-flex;flex-direction:column;align-items:flex-end;gap:3px;flex:none}.dcr small{font-size:11px;color:var(--mu)}.info.duty .dhp{flex-direction:column;gap:2px;height:auto;min-height:50px;padding:5px 14px}.info.duty .dhp em{font-style:normal;font-size:11px;font-weight:700;color:var(--dgr)}.info.duty .dlv{flex-direction:column;gap:1px;color:var(--tx)}.info.duty .dlv small{color:var(--mu)}.msel+.msel{margin-left:8px}tr.gsub td{background:var(--infb)!important;color:var(--inf);font-size:12.5px;font-weight:600;white-space:nowrap}.offs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 6px}.offs .v{font-size:24px;font-weight:700;white-space:nowrap}.lg{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:6px}.tb2{display:flex;align-items:flex-end;gap:2px;width:100%;max-width:34px;flex:1;justify-content:center}.tb2 i{flex:1}.wkr h3{flex-wrap:wrap}.wk-nv{display:inline-flex;align-items:center;gap:6px;margin-left:6px}.wk-nv button{width:30px;height:30px;border:1px solid var(--bd);border-radius:50%;background:var(--card);color:var(--tx);cursor:pointer;font-size:17px;line-height:1}.wk-nv button:disabled{opacity:.35;cursor:default}.wk-nv b{font-size:14px;white-space:nowrap}.wk-who{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--infb);color:var(--inf)}.wk-sel{height:34px;border-radius:10px;border:0;background:var(--fld);padding:0 10px;font:inherit}.wk-k{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}.wk-k>div{background:var(--fld);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:2px;min-width:0}.wk-k span{font-size:12.5px;color:var(--mu)}.wk-k b{font-size:28px;line-height:1.15}.wk-d{font-style:normal;font-size:12px;font-weight:700;color:var(--mu)}.wk-d.up{color:var(--ok)}.wk-d.dn{color:var(--dgr)}.wk-g{display:grid;grid-template-columns:1.2fr 1fr;gap:18px}.wk-g h4{margin:0 0 10px;font-size:14px}.wk-ch{display:flex;align-items:flex-end;gap:8px;height:170px}.wk-ch>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}.wk-ch em{font-style:normal;font-size:12px;font-weight:700;min-height:16px}.wk-ch small{font-size:11.5px;color:var(--mu);white-space:nowrap}.wk-ch .td small{color:var(--br);font-weight:700}.wk-b{position:relative;flex:1;width:100%;max-width:38px}.wk-b i,.wk-b b{position:absolute;left:0;right:0;bottom:0;border-radius:6px 6px 0 0}.wk-b i{background:color-mix(in srgb,var(--br) 30%,transparent)}.wk-b b{background:var(--ok)}.wk-lg{display:flex;gap:14px;margin-top:8px;font-size:12px;color:var(--mu)}.wk-lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.wk-r{display:grid;grid-template-columns:130px 1fr 40px;align-items:center;gap:10px;padding:5px 0;font-size:13px}.wk-r span{white-space:nowrap}.wk-r span i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.wk-r>div{height:10px;background:var(--fld);border-radius:99px;overflow:hidden}.wk-r>div i{display:block;height:100%;border-radius:99px}.wk-r b{text-align:right}@media(max-width:900px){.wk-k{grid-template-columns:repeat(3,minmax(0,1fr))}.wk-g{grid-template-columns:1fr}}.wk-pp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.wk-pp>div{border-radius:12px;padding:10px 14px;background:color-mix(in srgb,var(--c) 9%,var(--card));border-left:4px solid var(--c);display:flex;flex-direction:column;gap:2px;min-width:0}.wk-pp span{font-size:12.5px;color:var(--mu);white-space:nowrap}.wk-pp small{font-size:10.5px}.wk-pp b{font-size:24px;color:var(--c)}@media(max-width:900px){.wk-pp{grid-template-columns:repeat(3,minmax(0,1fr))}}.wk-fb{margin:0 0 14px}.wk-ch.many{gap:3px}.wk-ch.many small{font-size:10px}.wk-ch.many em{font-size:10px}.lti{flex:none}.ltt{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent);padding:1px 7px 1px 5px;border-radius:99px;vertical-align:1px}.ltm{display:inline-flex;align-items:center;gap:5px;color:var(--c)!important;margin-right:16px;font-size:22px;font-weight:700}.ltm:last-child{margin-right:0}.st .stv .ltm{font-size:22px!important;font-weight:700!important;color:var(--c)!important}.st .stv .ltm svg{width:17px;height:17px}.crinfo{margin-top:-4px;padding:8px 12px;border-radius:10px;background:var(--wnb);color:var(--wn);font-size:13px;font-weight:600}.crinfo.hid{display:none}tr.tot td{border-top:2px solid var(--bd);background:var(--infb)!important}.dtt tr.today td{background:color-mix(in srgb,var(--br) 10%,var(--card))!important;font-weight:600}
+.stk2{display:flex;flex-direction:column;align-items:flex-start;gap:4px}.jt2 td.nm{min-width:150px;white-space:normal}.jmeta{margin-top:4px;font-size:12.5px;color:var(--mu);display:flex;align-items:center;gap:4px;flex-wrap:wrap}.jmeta .flag{width:16px!important;height:12px!important;margin-right:3px!important}.jt2 .etag{white-space:nowrap;font-size:10.5px;padding:1px 7px}.jt2 td:last-child{width:1%;white-space:nowrap}
+.jt tr.rc{cursor:pointer}.jt tr.rc:hover td{background:color-mix(in srgb,var(--br) 7%,var(--card))!important}
+.jt th.inc,.jt td.inc{background:color-mix(in srgb,var(--okb) 65%,transparent)!important}.jt tbody tr:nth-child(even) td.inc{background:var(--okb)!important}
+
+.perbar{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px}.perbar label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu)}.perbar .in{width:150px}.perbar select.in{width:160px}
+.info{display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;border-radius:var(--r-md);background:var(--infb);color:var(--tx);padding:10px 14px;margin-bottom:14px;font-size:13px}
+.info>b{color:var(--inf);display:inline-flex;align-items:center;gap:6px;font-weight:600}.info>i{color:var(--mu);font-style:normal}
+.info svg{width:16px;height:16px}.mtag{display:inline-flex;align-items:center;height:24px;padding:0 10px;margin:2px 6px 2px 0;border-radius:999px;background:var(--erb);color:var(--er);font-size:12px;font-weight:600;white-space:nowrap}.lmt td{vertical-align:middle}.info.wn{background:var(--wnb)}.info.wn>b{color:var(--wn);display:inline-flex;align-items:center;gap:6px}.info .lk{font-weight:600}
+/* Payment */
+.paysum{display:grid;grid-template-columns:1fr 1fr;gap:10px}.paysum b{display:block;font-size:22px;font-weight:700;white-space:nowrap}.paysum span{font-size:12px;color:var(--mu)}
+.pbar{display:flex;height:8px;border-radius:var(--r-pill);overflow:hidden;background:var(--fld);margin:10px 0 6px}.pbar b{background:var(--suc)}.pbar i{background:var(--dgr)}.pbar u{background:var(--wn)}.paysum.p3{grid-template-columns:repeat(3,minmax(0,1fr))}.paysum.p3 b{font-size:20px}
+.bar{height:8px;border-radius:var(--r-pill);background:var(--fld);overflow:hidden;min-width:60px}.bar b{display:block;height:100%;border-radius:var(--r-pill);background:var(--c,var(--br))}
+/* Table */
+.scroll{overflow:hidden}
+table{width:100%;border-collapse:collapse;table-layout:auto}
+th{font-size:13px;font-weight:600;color:var(--mu);text-align:left;padding:9px 10px;white-space:nowrap;border-bottom:1px solid var(--bd)}
+td{font-size:13px;padding:9px 10px;border-bottom:1px solid var(--bd);white-space:nowrap}
+tbody tr:nth-child(even){background:rgba(120,140,170,.11)}tbody tr:hover{background:var(--infb)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td.nm{white-space:normal;min-width:140px}
+.pn:has(>.scroll){padding:6px 8px}
+/* Dialog */
+dialog{border:0;border-radius:var(--r-xl);padding:0;width:min(760px,94vw);background:var(--card);color:var(--tx);box-shadow:var(--sh-pop);overflow:visible}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+.dx{position:absolute;left:calc(100% + 10px);top:0;width:36px;height:36px;border-radius:50%;border:0;background:var(--card);box-shadow:var(--sh-1);display:grid;place-items:center;color:var(--tx);font-size:16px;cursor:pointer}
+@media(max-width:860px){.dx{left:auto;right:8px;top:8px;background:var(--fld);box-shadow:none}}
+.dlg{padding:20px;max-height:90vh;overflow:auto}
+.dlg h2{margin:0 0 14px;font-size:18px;font-weight:700}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:12px;font-size:13px;color:var(--mu)}
+.f>span .rq,.rq{color:var(--dgr);font-weight:600;margin-left:3px}
+.in{min-height:var(--h-md);height:var(--h-md);border-radius:var(--r-md);background:var(--fld);border:1px solid transparent;padding:0 12px;font-size:14px;color:var(--tx);width:100%}
+.in:focus{outline:2px solid var(--lt);border-color:var(--br)}
+.nf{position:relative;display:block}.nf .in{padding-right:44px}.nf::after{content:attr(data-u);position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:13px;pointer-events:none}
+.svg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}@media(max-width:600px){.svg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.svg button{border:1px solid transparent;border-radius:var(--r-md);background:var(--fld);padding:8px 12px;text-align:left;cursor:pointer;min-height:52px;color:var(--tx);transition:.15s}
+.svg button b{display:block;font-size:14px;font-weight:600}.svg button span{font-size:12px;color:var(--mu)}
+.svg button.on{background:var(--infb);border-color:var(--br)}.svg button.on b{color:var(--pr)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 12px}.four .c2{grid-column:span 2}.four .c3{grid-column:span 3}
+#dj{width:min(1120px,96vw)}.js-bd{display:grid!important;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.js-col{display:flex;flex-direction:column;gap:16px;min-width:0}fieldset.js.auto{background:color-mix(in srgb,var(--fld) 55%,var(--card));border-style:dashed}fieldset.js.auto .js-n{background:var(--gyb);color:var(--mu)}fieldset.js.auto>legend{color:var(--mu)}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.two .c2{grid-column:1/-1}@media(max-width:820px){.js-bd{grid-template-columns:1fr}}#fj{padding:0;max-height:92vh;display:flex;flex-direction:column;overflow:visible}
+.js-hd{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--bd);flex:none}.js-hd h2{margin:0!important;font-size:19px}
+.js-tm{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;background:color-mix(in srgb,var(--br) 12%,transparent);color:var(--pr);font-size:12.5px;font-weight:600}.js-tm::before{content:'';width:8px;height:8px;border-radius:50%;background:currentColor}
+.js-bd{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);padding:20px 24px;display:flex;flex-direction:column;gap:16px}
+fieldset.js{margin:0;border:1px solid var(--bd);border-radius:16px;padding:18px 20px 8px;background:var(--card);min-width:0}
+fieldset.js>legend{float:left;width:100%;padding:0;margin:0 0 14px;display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:600;color:var(--tx)}fieldset.js>legend~*{clear:both}
+.js-n{width:26px;height:26px;flex:none;border-radius:8px;background:color-mix(in srgb,var(--br) 12%,transparent);color:var(--pr);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.four .c4{grid-column:1/-1}
+.js-ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid var(--bd);flex:none}
+#dj{width:min(1480px,calc(100vw - 120px));background:transparent;box-shadow:none}@media(max-width:860px){#dj{width:96vw}}
+#dj #fj{flex-direction:row;gap:16px;align-items:stretch;max-height:92vh}
+.js-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card);border-radius:var(--r-xl);box-shadow:var(--sh-pop);overflow:hidden}
+.js-rm{flex:none;width:340px;display:flex;flex-direction:column;gap:10px;padding:18px;background:var(--card);border-radius:var(--r-xl);box-shadow:var(--sh-pop);border:2px solid color-mix(in srgb,#e8a317 55%,var(--card))}
+.js-rmh{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:600;color:var(--tx)}.js-rmh svg{color:#c27c0e}
+.js-rm textarea.in{flex:1;min-height:320px;resize:none;padding:14px;line-height:1.7;font-size:14.5px;border-radius:12px;background:color-mix(in srgb,#e8a317 10%,var(--card));border:0}
+fieldset.js.s1{background:color-mix(in srgb,#0096d6 6%,var(--card));border-color:color-mix(in srgb,#0096d6 28%,var(--card))}
+fieldset.js.s2{background:color-mix(in srgb,#11794a 6%,var(--card));border-color:color-mix(in srgb,#11794a 26%,var(--card))}
+fieldset.js.s3{background:color-mix(in srgb,#7c5cd6 6%,var(--card));border-color:color-mix(in srgb,#7c5cd6 26%,var(--card))}
+fieldset.js.s1 .js-n{background:#0096d6;color:#fff}fieldset.js.s2 .js-n{background:#11794a;color:#fff}fieldset.js.s3 .js-n{background:#7c5cd6;color:#fff}
+fieldset.js.s1 .in,fieldset.js.s2 .in,fieldset.js.s3 .in{background:var(--card)}
+@media(max-width:1100px){#dj #fj{flex-direction:column;overflow:auto}.js-main{flex:none;overflow:visible}.js-rm{width:auto}.js-rm textarea.in{min-height:180px}}
+
+@media(max-width:700px){.four .c3,.four .c4{grid-column:1/-1}}
+
+.in.em{background:var(--erb)}.split{display:block;font-size:12px;color:var(--inf);margin-top:2px}.f .split:empty{display:none}
+.lchip{display:inline-flex;align-items:center;gap:6px;margin-top:6px;align-self:flex-start;font-size:12px;color:var(--tx);background:var(--okb);border-radius:var(--r-pill);padding:2px 4px 2px 10px}.lchip b{color:var(--ok);font-weight:600}.lchip button{border:0;background:none;cursor:pointer;color:var(--mu);font-size:12px;width:20px;height:20px;border-radius:50%}.lchip button:hover{background:rgba(0,0,0,.06)}.ctag{color:var(--inf)!important;background:var(--infb)!important}.mono{font-family:ui-monospace,Menlo,monospace;font-weight:600}
+@media(max-width:700px){.four{grid-template-columns:1fr 1fr}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:600px){.two,.three{grid-template-columns:1fr}}
+.sug{position:relative}.sug ul{position:absolute;left:0;right:0;top:100%;margin:4px 0 0;padding:6px;list-style:none;background:var(--card);border:1px solid var(--bd);border-radius:var(--r-md);box-shadow:var(--sh-pop);z-index:3;max-height:240px;overflow:auto}
+.sug li{padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;font-weight:500;color:var(--tx)}.sug li:hover,.sug li.on{background:var(--infb)}.sug li span{display:block;font-size:12px;color:var(--mu);font-weight:400}
+.ltag{font-size:11px;font-weight:600;color:var(--wn);background:var(--wnb);border-radius:var(--r-pill);padding:1px 7px;margin-right:6px}
+.hint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:var(--r-md);background:var(--infb);padding:8px 12px;margin:-4px 0 12px;font-size:13px}
+.lnk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-radius:var(--r-md);background:var(--okb);padding:8px 12px;margin:-4px 0 12px;font-size:13px}.lnk b{color:var(--ok)}.lnk button{margin-left:auto}
+.sum{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--bd);padding-top:14px;margin-top:6px}
+details summary{cursor:pointer;font-weight:600;color:var(--pr);margin:2px 0 12px;font-size:13px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--nv);color:#fff;padding:10px 16px;border-radius:var(--r-md);font-size:13px;box-shadow:var(--sh-pop);z-index:99;opacity:0;transition:opacity .15s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:600px){.row{flex-wrap:wrap}.row .a{width:100%;justify-content:flex-end}.ct{padding:12px 14px 40px}.tb{position:static;padding:12px 14px 0;justify-content:flex-end}.topr{margin-right:0;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="app">
+ <nav class="sb" id="sb" hidden></nav>
+ <div class="mn">
+  <header class="tb">
+   <label class="role">ดูในมุมของ<select id="role" aria-label="ตำแหน่ง"></select></label>
+  </header>
+  <div class="mnav" id="mnav"></div>
+  <main class="ct" id="ct"></main>
+ </div>
+</div>
+
+<dialog id="dj" aria-labelledby="djt"><button class="dx" data-close aria-label="ปิด">✕</button><form class="dlg" id="fj" novalidate></form></dialog>
+<dialog id="dl" aria-labelledby="dlt"><button class="dx" data-close aria-label="ปิด">✕</button><form class="dlg" id="fl" novalidate></form></dialog>
+<dialog id="dc" aria-labelledby="dct"><button class="dx" data-close aria-label="ปิด">✕</button><form class="dlg" id="fc" novalidate></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const N=(v,d=0)=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const B=v=>'฿ '+N(Math.round(v));
+const TODAY=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
+const MLBL=new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+const DLBL=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const fd=s=>s?s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4):'';
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ---------- reference lists (from the TEXT sheet) ---------- */
+const MODES=[['AX','Courier Express','พัสดุด่วน'],['AE','Courier Economy','พัสดุประหยัด'],['AD','Document','เอกสาร'],['AG','Air Cargo','ทางอากาศ'],['TL','Truck LTL','รถ · ไม่เต็มคัน'],['TF','Truck FTL','รถ · เต็มคัน'],['SL','Sea LCL','เรือ · ไม่เต็มตู้'],['SF','Sea FCL','เรือ · เต็มตู้']];
+const SCOL=c=>c==='DOM'?'var(--gy)':c[0]==='E'?'var(--inf)':'var(--wn)';
+const CTY=[['USA','สหรัฐฯ'],['DEU','เยอรมนี'],['JPN','ญี่ปุ่น'],['SGP','สิงคโปร์'],['MYS','มาเลเซีย'],['GBR','อังกฤษ'],['CHN','จีน'],['AUS','ออสเตรเลีย'],['VNM','เวียดนาม'],['LAO','ลาว'],['FRA','ฝรั่งเศส'],['CAN','แคนาดา'],['NZL','นิวซีแลนด์'],['CHE','สวิตเซอร์แลนด์'],['KOR','เกาหลีใต้'],['HKG','ฮ่องกง'],['TWN','ไต้หวัน'],['IND','อินเดีย'],['ARE','สหรัฐอาหรับฯ'],['THA','ไทย']];
+const ISO3={ARE:'ae',AUS:'au',AUT:'at',AZE:'az',BEL:'be',BRN:'bn',BTN:'bt',CAN:'ca',CHE:'ch',CHL:'cl',CHN:'cn',COL:'co',DEU:'de',DNK:'dk',ESP:'es',FIN:'fi',FRA:'fr',GBR:'gb',GRC:'gr',GRL:'gl',HKG:'hk',HUN:'hu',IDN:'id',IND:'in',IRL:'ie',ISR:'il',ITA:'it',JPN:'jp',KAZ:'kz',KOR:'kr',KWT:'kw',LKA:'lk',MAC:'mo',MAR:'ma',MDV:'mv',MYS:'my',NLD:'nl',NOR:'no',NZL:'nz',PHL:'ph',PRT:'pt',SAU:'sa',SGP:'sg',SUR:'sr',SVK:'sk',SWE:'se',THA:'th',BKK:'th',PKT:'th',TUR:'tr',TWN:'tw',USA:'us',VNM:'vn',WSM:'ws',ZAF:'za',LAO:'la',KHM:'kh',MMR:'mm',POL:'pl',CZE:'cz',MEX:'mx',BRA:'br',ARG:'ar',RUS:'ru',QAT:'qa',OMN:'om',BHR:'bh',EGY:'eg',NGA:'ng',KEN:'ke',BGD:'bd',NPL:'np',PAK:'pk',ROU:'ro',BGR:'bg',HRV:'hr',SVN:'si',LUX:'lu',EST:'ee',LVA:'lv',LTU:'lt',ISL:'is',UKR:'ua',PER:'pe',FJI:'fj',PNG:'pg',MNG:'mn',UZB:'uz',JOR:'jo',LBN:'lb',IRN:'ir',IRQ:'iq',CYP:'cy',MLT:'mt',SRB:'rs',GEO:'ge',ARM:'am',ETH:'et',TZA:'tz',GHA:'gh',CIV:'ci',SEN:'sn',DZA:'dz',TUN:'tn',ECU:'ec',VEN:'ve',URY:'uy',PRY:'py',BOL:'bo',CRI:'cr',PAN:'pa',GTM:'gt',DOM:'do',JAM:'jm',TTO:'tt',PRI:'pr',NCL:'nc',PYF:'pf',GUM:'gu',TLS:'tl'};
+const C3DN=(()=>{try{return new Intl.DisplayNames(['th'],{type:'region'})}catch(e){return null}})();
+const c3=c=>{const k=String(c||'').trim().toUpperCase(),a=ISO3[k]||'';let n=k;if(a&&C3DN){try{n=C3DN.of(a.toUpperCase())||k}catch(e){}}return{k,a,n}};
+const c3h=(c,code)=>{const o=c3(c);if(!o.k)return '';return (o.a?`<img class="flag" src="https://flagcdn.com/w40/${o.a}.png" srcset="https://flagcdn.com/w80/${o.a}.png 2x" width="20" height="15" alt="" loading="lazy" style="vertical-align:-2px;margin-right:6px;border-radius:2px" onerror="this.remove()">`:'')+String(o.n).replace(/[&<>"]/g,'')+(code&&o.n!==o.k?` <small style="opacity:.6">${o.k}</small>`:'')};
+const SVM={AX:'Courier Express',AE:'Courier Economy',AD:'Document',AG:'Air Cargo',TL:'Truck LTL',TF:'Truck FTL',SL:'Sea LCL',SF:'Sea FCL'};
+const svDir=v=>{v=String(v||'').toUpperCase();return v==='DOM'||v==='DDM'?'ในประเทศ':v[0]==='I'?'นำเข้า':v[0]==='E'?'ส่งออก':''};
+const svType=v=>{v=String(v||'').toUpperCase();return v==='DOM'||v==='DDM'?'ในประเทศ':SVM[v.slice(1,3)]||v};
+const svMode=v=>{v=String(v||'').toUpperCase();if(!v)return '';if(v==='DOM'||v==='DDM')return 'ในประเทศ';const m=v.slice(1,3);return ['AX','AE','AD'].includes(m)?'Courier':m[0]==='A'?'Air':m[0]==='S'?'Sea':m[0]==='T'?'Truck':'อื่นๆ'};
+const normCh=v=>{const s=String(v||'').trim(),u=s.toUpperCase().replace(/\s+/g,' ');if(!s||s==='-')return '';if(u==='LINE@'||u==='LINE OA'||u==='LINE')return 'LINE';if(/^LINE ?(PRIVATE|ส่วนตัว)/.test(u))return 'LINE Private';if(/^(FB|FACEBOOK) ?(PAGE|ADS)|^MESSENGER$/.test(u))return 'Messenger';if(/^(FB|FACEBOOK|MESSENGER) ?(PRIVATE|ส่วนตัว)/.test(u))return 'Messenger Private';if(/^WHATS?APP?/.test(u))return 'WhatsApp';if(/^CALL[- ]?IN|โทรเข้า/.test(u))return 'Call in';if(/^CALL[- ]?OUT|โทรออก/.test(u))return 'Call out';if(/^E-?MAIL|อีเมล/.test(u))return 'Email';if(/^WEB/.test(u))return 'Website';if(/^TIK ?TOK/.test(u))return 'TikTok';if(/^(IG|INSTAGRAM)$/.test(u))return 'IG';if(/^WALK[- ]?IN/.test(u))return 'Walk-in';if(/^REFER|แนะนำ/.test(u))return 'Referral';if(u==='WECHAT')return 'WeChat';return s};
+const CH=['LINE','LINE Private','Messenger','Messenger Private','WhatsApp','Call in','Call out','Email','Website','TikTok','IG','Walk-in','Referral'];
+const CHX=['LINE@','LINE Private','FB PAGE','FB Private','CALL-IN','WHATAPP','E-MAIL','WEBSITE','WALK-IN (PLAZA)','WALK-IN (MIXT)','TIKTOK'];
+const BR=['CPL-INTER','IMTHAI','CLMV','CPLExJJ','CPLEx DEU','CPLExUSA','CPLEx GBP','OVERSEA'];
+const PT=['SPARE PART','CLOTHES','BEAUTY&PERSONAL CARE','INSTANT FOOD','PERSONAL EFFECT','ELECTRONIC','INDUSTRY EQUIPMENT','FASHION ACCESSORY','FOOD SUPPLEMENT','DECORATION','TOOLS','OTHER'];
+const STS=['OPEN','DROP OFF','PICKUP','PACKED','BOOKING','BOOKED','RELEASED'];
+const STC={OPEN:'gy','DROP OFF':'wn',PICKUP:'wn',REGISTER:'wn',PACKING:'wn',PACKED:'wn',PAYMENT:'wn',BOOKING:'inf',BOOKED:'inf',RELEASED:'ok',ISSUE:'er',CANCELED:'gy'};
+
+/* ---------- people & targets (sample; November figures match DATA SALES 2026 / Weekly) ---------- */
+const HB=(()=>{try{return parent!==window&&parent.HB}catch(e){return null}})();
+const ST=HB?HB.ST:{Y:'ปิดการขาย',N:'ยังไม่สนใจบริการ',S:'รอการตัดสินใจ',H:'มีโอกาสเปลี่ยนใจ'};
+let LV=[],SALES=[],CUS=[],J=[],LD=[],seq=1,ROLES=[],DBERR='';const CB={},CKD={HO:[],BR:[]};
+const comm=(v,s,cb)=>{cb=cb==null?v:cb;return !s.sal?[0,0]:v>=s.t2?[2,cb*.02]:v>=s.t1?[1,cb*.01]:[0,0]};
+const MK=[],MON=[];{const d=new Date();d.setDate(1);for(let i=8;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);MK.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'));MON.push(x.toLocaleDateString('th-TH',{month:'short'}))}}
+const CUR=MK[8],inM=(j,k)=>(j.rm||j.close||j.open||'').startsWith(k);
+const LST={[ST.S]:'var(--wn)',[ST.H]:'var(--inf)',[ST.Y]:'var(--ok)'};
+const ctyCode=v=>{if(!v)return '';const t=String(v).trim(),u=t.toUpperCase();const c=CTY.find(x=>x[0]===u||x[1]===t);return c?c[0]:t};
+const leadSv=r=>{const io=r.dir==='นำเข้า'?'I':'E',sv=Array.isArray(r.svc)?r.svc[0]:r.svc;return io+(sv==='Sea'?'SL':sv==='Truck'?'TL':'AX')};
+const sCode=v=>String(v||'').split(/\s+[-–]\s+|\s*\/\/\s*/)[0].trim().toUpperCase();
+const brN=v=>{const k=String(v||'').toUpperCase().replace(/[\s_-]/g,'');return ({CPL:'CPL-INTER',CPLINTER:'CPL-INTER',IMTH:'IMTHAI',IMTHAI:'IMTHAI',CPLEXDEU:'CPLEx DEU',CPLEXGBP:'CPLEx GBP',CPLEXUSA:'CPLEx USA',CLMV:'CLMV'})[k]||v||''};
+const fromRow=r=>({br2:brN(r.brand),rm:r.rep_month||'',ms:r.match_score,id:r.id,job:r.job_no||'',open:r.open_date||'',close:r.close_date||'',s:sCode(r.sales),as:sCode(r.assistant),cus:r.customer_name||'',cid:r.customer_id||null,lead:r.lead_id||'',sv:r.svc||'EAX',cty:r.country||'',inc:+r.income||0,net:+r.net||0,no:r.new_old||'',ch:normCh(r.channel),br:brN(r.branch)||'',st:r.status||'OPEN',pay:r.pay||'p',src:r.src||'',so:r.so||'',awb:r.awb||'',pt:r.product||'',remark:r.remark||'',promo:r.promo||'',fin:r.fin||'',erp:r.erp||'',cr:!!r.credit,cdue:r.credit_due||'',pf:r.profit==null?null:+r.profit});
+const toRow=o=>({brand:o.br2||null,job_no:o.job,open_date:o.open||null,close_date:o.close||null,sales:o.s,assistant:o.as||null,customer_name:o.cus,customer_id:o.cid||null,lead_id:o.lead||null,svc:o.sv,country:o.cty,income:o.inc||0,net:o.net||0,new_old:o.no||null,channel:o.ch||null,branch:o.br||null,status:o.st,pay:o.pay,src:o.src||null,so:o.so||null,awb:o.awb||null,product:o.pt||null,remark:o.remark||null,promo:o.promo||null,fin:o.fin||null,erp:o.erp||null,credit:!!o.cr,credit_due:o.cr&&o.cdue?o.cdue:null,profit:o.pf==null||o.pf===''?null:+o.pf});
+async function loadAll(){
+ const sb=HB.sb(),TN={A:'CPL-Inter',B:'CPLEx',C:'Offline Team'};
+ const all=async q=>{const f=await q(true).range(0,999);if(f.error)return{data:[],error:f.error};const n=f.count||0,P=[];for(let i=1000;i<n;i+=1000)P.push(q().range(i,i+999));const R=await Promise.all(P);return{data:(f.data||[]).concat(...R.map(x=>x.data||[])),error:null}};
+ const m0=(new Date().getFullYear()-1)+'-01',d0=m0+'-01',l0=(d=>(d.setDate(d.getDate()-90),d.toISOString().slice(0,10)))(new Date());
+ const lc='id,name,ads,channel,brand,sales,status,date,dir,svc,country,team,customer_id,fu,promo';
+ const [tg,jr,lr]=await Promise.all([sb.from('sales_targets').select('*'),
+  all(c=>sb.from('sales_jobs').select('*',c?{count:'exact'}:undefined).or(`rep_month.gte.${m0},close_date.gte.${d0},open_date.gte.${d0}`).order('id',{ascending:true})),
+  (async()=>{const f=x=>sb.from('leads').select(x).gte('date',l0).not('status','in',`("${ST.Y}","${ST.N}")`).order('date',{ascending:false}).limit(400);const r=await f(lc+',lead_type');return r.error?f(lc):r})()]);
+ DBERR=(tg.error||jr.error||{}).message||'';
+ const sal={},TG={};(tg.data||[]).forEach(x=>{const k=sCode(x.sales);sal[k]=+x.salary||0;TG[k]=x});
+ SALES=HB.sales().filter(o=>o.value).map(o=>({id:sCode(o.value),name:o.value,tm:o.team||'',team:TN[o.team]||o.team,br:o.team==='B'?'CPLExJJ':'CPL-INTER',sal:sal[sCode(o.value)]||0}));
+ SALES.forEach(s=>{const g=TG[s.id]||{};s.t1=+g.t1||s.sal*20;s.t2=+g.t2||s.sal*30;if(!s.sal&&(+g.t1||+g.t2))s.sal=1});
+ J=(jr.data||[]).map(fromRow);
+ try{const lv=await sb.from('duty_leave').select('*').order('d',{ascending:true});LV=lv.error?[]:(lv.data||[])}catch(e){LV=[]}
+ SALES.forEach(s=>s.trend=MK.map(k=>J.filter(j=>(j.s===s.id||j.as===s.id)&&inM(j,k)).reduce((a,j)=>a+share$(j),0)/1000));
+ LD=(lr.data||[]).filter(r=>r.status!==ST.N).map(r=>({raw:r,id:r.id,in:r.date,t:'',n:r.name||'',ph:'',ads:r.ads||r.channel||'',ch:r.channel||'',s:sCode(r.sales),sv:leadSv(r),cty:ctyCode(r.country),st:r.status||ST.S,cid:r.customer_id}));
+ const pre=TODAY.slice(2,4)+TODAY.slice(5,7)+'-';seq=1+Math.max(0,...J.filter(j=>j.job.startsWith(pre)).map(j=>+j.job.slice(5)||0));
+ ROLES=[...SALES.map(s=>[s.id,`${s.id} · ${s.team}`]),['HEAD','หัวหน้าเซลล์ (ทุกคน)'],['CEO','ผู้บริหาร']];
+}
+
+/* ---------- state ---------- */
+let ROLE='',PAGE='home',JV='mine',FIL='all';
+
+const me=()=>SALES.find(s=>s.id===ROLE);
+const isSales=()=>!!me();
+const isBoss=()=>{try{const p=HB.profile()||{};return ['admin','sales_lead'].includes(p.role)}catch(e){return false}};
+const mine=id=>J.filter(j=>j.s===id||j.as===id);
+const share=j=>j.as?.5:1;
+const monthJ=id=>mine(id).filter(j=>inM(j,CUR));
+const share$=j=>+j.net||(j.as?(+j.inc||0)/2:(+j.inc||0));
+let SM='';const netOf=(id,m)=>J.filter(j=>(j.s===id||j.as===id)&&inM(j,m||CUR)).reduce((a,j)=>a+share$(j),0);
+const commBase=id=>netOf(id);
+const pend=l=>l.filter(j=>j.pay==='p');
+const openJ=l=>l.filter(j=>j.st!=='RELEASED'&&j.st!=='BOOKED');
+
+/* ---------- sidebar ---------- */
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',job:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',lead:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/>',cus:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/>',off:'<path d="M4 7h16v12H4zM9 7V5h6v2"/>',mk:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h10M7 13h6"/>',db:'<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>',ann:'<path d="M3 10v4h4l6 4V6L7 10z"/>',dot:'<circle cx="12" cy="12" r="3"/>'};
+const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]||IC.dot}</svg>`;
+function renderNav(){
+ const s=me(),team=s&&s.team;
+ const G=[['',[['home','หน้าหลัก',isSales()?openJ(mine(ROLE)).length+(CB[ROLE]||[]).filter(x=>!x[4]).length:0]]],
+  ['งานขาย',[...(ROLE==='HEAD'||ROLE==='CEO'?[['rep','รายงานยอดขายทีม']]:[]),['lead','Lead'],['cus','ลูกค้า'],...(team==='Offline Team'||ROLE==='HEAD'?[['off','Offline Team']]:[])]],
+  ['การตลาด',[['mk','Marketing'],['db','แดชบอร์ด']]],['บริษัท',[['ann','ประกาศ'],['of','ออฟฟิศ'],['cl','Classroom'],['fo','ฟอร์ม']]]];
+ $('mnav').innerHTML=[['home','หน้าหลัก'],...(ROLE==='HEAD'||ROLE==='CEO'?[['rep','รายงานยอดขายทีม']]:[])].map(([k,t])=>`<button class="btn sm${(PAGE===k||(k==='home'&&PAGE==='job'))?' p':''}" data-p="${k}">${t}</button>`).join('');
+ $('sb').innerHTML='<div class="lg">CPL GROUP</div>'+G.map(([g,L])=>(g?`<div class="gh">${g}</div>`:'')+L.map(([k,t,b])=>`<button class="nv${(PAGE===k||(k==='home'&&PAGE==='job'))?' on':''}" data-p="${k}">${svgI(k)}<span>${t}</span>${b?`<span class="bd">${b}</span>`:''}</button>`).join('')).join('');
+}
+const navClick=e=>{const b=e.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;if(['home','job','rep','lead','cus','db'].includes(p)){PAGE=p;render()}else toast('หน้านี้ใช้ของเดิมในระบบจริง')};$('sb').addEventListener('click',navClick);$('mnav').addEventListener('click',navClick);
+$('role').onchange=e=>{ROLE=e.target.value;PAGE='home';try{localStorage.setItem('hb-role',ROLE)}catch(er){}render()};
+
+/* ---------- pieces ---------- */
+const SI={
+ person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+ check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ no:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+ bell:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+ doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>',
+ pct:'<path d="M5 19L19 5"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/>',
+ baht:'<path d="M9 4.5v15M9 6h4.2a3.1 3.1 0 0 1 0 6.200H9m4.600 0a3.200 3.200 0 0 1 0 6.400H9M12 2.500V6m0 12v3.500"/>',
+ weight:'<path d="M6 8h12l2 12H4z"/><circle cx="12" cy="5" r="2"/>',
+ cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+ bld:'<path d="M4 21V5l8-2v18"/><path d="M12 9h8v12"/><path d="M8 8v.01M8 12v.01M8 16v.01M16 13v.01M16 17v.01"/>',
+ play:'<circle cx="12" cy="12" r="9"/><path d="M10 8.500l5 3.500-5 3.500z"/>',
+ post:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+ trend:'<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+ star:'<path d="M12 3l2.700 5.600 6.100.9-4.400 4.300 1 6.100L12 17l-5.400 2.900 1-6.100L3.200 9.500l6.100-.9z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'};
+const siK=l=>{l=String(l);if(/ยังไม่ผูก/.test(l))return'person';if(/ยังไม่ใส่ยอด|Pending/.test(l))return'clock';if(/ค้างชำระ/.test(l))return'bell';if(/ยอด|รายได้/.test(l))return'baht';if(/เวลาตอบ/.test(l))return'clock';if(/เทียบ|เป้า/.test(l))return'trend';if(/ใส่ยอดแล้ว|ปิดจาก/.test(l))return'check';if(/ลูกค้า|Lead/i.test(l))return'person';if(/งาน/.test(l))return'doc';return''};
+const siI=l=>{const k=siK(l);return k?`<i class="sti" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${SI[k]}</svg></i>`:''};
+const kpi=(L)=>`<div class="stats">${L.map(([v,l,c,a])=>`<${a?`button type="button" data-kp="${a}"`:'div'} class="st${a?' clk':''}"><b${c==='var(--dgr)'?' style="color:var(--dgr)"':''}>${siI(l)}<span class="stv">${v}</span></b><span>${l}</span></${a?'button':'div'}>`).join('')}</div>`;
+function offCard(s){const sm=SM||CUR,si=MK.indexOf(sm),v=netOf(s.id,sm),pf=pfOf(s.id,sm),mg=v?pf/v*100:0,tr=MK.map(k=>[netOf(s.id,k),pfOf(s.id,k)]),mx=Math.max(1,...tr.map(x=>x[0]));
+ const bars=`<div class="trend">${tr.map(([a,b],i)=>`<div title="${MON[i]} · ยอดขาย ${B(a)} · กำไร ${B(b)}"><em>${a>=1000?N(a/1000)+'K':''}</em><span class="tb2"><i style="height:${Math.max(2,a/mx*100)}%;--c:${i===si?'var(--br)':'var(--lt)'};opacity:${i===si?1:.55}"></i><i style="height:${Math.max(b>0?2:0,b/mx*100)}%;--c:var(--ok);opacity:${i===si?1:.55}"></i></span><span>${MON[i]}</span></div>`).join('')}</div>`;
+ return `<div class="pn col"><h3>ยอดขายและกำไร <select class="msel" id="tg_m" aria-label="เดือน">${MK.map(k=>`<option value="${k}"${k===sm?' selected':''}>${new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</option>`).slice().reverse().join('')}</select></h3>
+ <div class="offs"><div><div class="v">${B(v)}</div><div class="sub"><i class="lg" style="--c:var(--br)"></i>ยอดขาย</div></div><div><div class="v" style="color:var(--ok)">${B(pf)}</div><div class="sub"><i class="lg" style="--c:var(--ok)"></i>กำไร</div></div><div><div class="v" style="color:var(--inf)">${v?Math.round(mg*10)/10+'%':'—'}</div><div class="sub">% กำไร</div></div></div>${bars}</div>`}
+function target(s){
+ if(s.tm==='C')return offCard(s);
+ const sm=SM||CUR,si=MK.indexOf(sm),v=netOf(s.id,sm),[r,c]=comm(v,s,v),mx=Math.max(1,...s.trend),sh=mine(s.id).filter(j=>j.as&&inM(j,sm)).length;
+ const bars=`<div class="trend" aria-label="ยอด 9 เดือน">${s.trend.map((x,i)=>`<div title="${MON[i]} · ${B(x*1000)}"><em>${x>=1?N(x)+'K':''}</em><i style="height:${Math.max(2,x/mx*100)}%;--c:${i===si?'var(--br)':'var(--lt)'};opacity:${i===si?1:.55}"></i><span>${MON[i]}</span></div>`).join('')}</div>`;
+ let top;
+ if(s.sal){const m=Math.max(s.t2*1.1,v*1.02),p=x=>Math.min(100,x/m*100),nx=v>=s.t2?'ได้ขั้นสูงสุดแล้ว':v>=s.t1?`อีก <b>${B(s.t2-v)}</b> ถึงขั้น 2%`:`อีก <b>${B(s.t1-v)}</b> ถึงขั้น 1%`;
+  top=`<div class="tgt"><div><div class="v">${B(v)}</div><div class="goal${v>=s.t2?' done':''}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>${nx}</span></div>${sh?`<div class="sub">งานร่วม ${sh} งาน</div>`:''}</div><div style="text-align:right"><div class="v" style="font-size:20px;color:${r?'var(--ok)':'var(--mu)'}">${B(r?c:0)}</div><div class="sub">ค่าคอม${r?' '+r+'%':''}</div></div>
+  <div class="meter"><i style="width:${p(v)}%"></i><u class="${v>=s.t1?'on':''}" style="left:${p(s.t1)}%"><em>${N(s.t1/1000)}K · 1%</em></u><u class="${v>=s.t2?'on':''}" style="left:${p(s.t2)}%"><em>${N(s.t2/1000)}K · 2%</em></u></div></div>`}
+ else top=`<div class="tgt"><div><div class="v">${B(v)}</div><div class="sub">${sh?`งานร่วม ${sh} งาน`:'&nbsp;'}</div></div></div>`;
+ return `<div class="pn col"><h3>ยอดขายสุทธิ <select class="msel" id="tg_m" aria-label="เดือน">${MK.map((k,i)=>`<option value="${k}"${k===sm?' selected':''}>${new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</option>`).slice().reverse().join('')}</select><button class="r gear" data-sal="${esc(s.id)}" aria-label="ตั้งค่าเป้า" title="ตั้งค่าเป้า"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></h3>${top}${bars}</div>`}
+const isDone=j=>['BOOKED','RELEASED','CANCELED'].includes(j.st);
+const dleft=j=>j.close?Math.round((Date.parse(j.close)-Date.parse(TODAY))/864e5):null;
+const dueTxt=d=>d==null?'ยังไม่กำหนด':d<0?`เลย ${-d} วัน`:d===0?'วันนี้':d===1?'พรุ่งนี้':`อีก ${d} วัน`;
+const dueCol=d=>d==null?'var(--mu)':d<0?'var(--dgr)':d<=1?'var(--wn)':'var(--inf)';const dueCls=d=>d==null?'':d<0?'er':d<=1?'wn':'inf';
+const ERP_T=['EARTH'];let ERP_ON=true;const erpSync=()=>{ERP_ON=true};
+const cleft=j=>j.cdue?Math.round((Date.parse(j.cdue)-Date.parse(TODAY))/864e5):null;
+const erpTag=j=>j.erp==='closed'?'<div><span class="etag ok">ERP ✓</span></div>':j.erp==='follow'?'<div><span class="etag er">ตาม Booking ปิด ERP</span></div>':'';
+const finCell=j=>j.fin==='ok'?'<span class="etag ok">ตรงกับบัญชี</span>':j.fin==='diff'?'<span class="etag er">ไม่ตรงบัญชี</span>':'<span class="etag gy">ยังไม่ตรวจ</span>';
+const erpCell=j=>j.erp==='closed'?'<span class="etag ok">Closed ERP</span>':j.erp==='follow'?'<span class="etag er">ตาม Booking</span>':'<span class="etag gy">ยังไม่ปิด ERP</span>';
+const crTag=j=>{if(!j.cr)return '<div><span class="etag gy">เงินสด / โอน</span></div>';const d=cleft(j),c=j.pay==='d'?'gy':d==null?'wn':d<0?'er':d<=7?'wn':'inf';return `<div><span class="etag ${c}">เครดิต${j.cdue?' · '+fd(j.cdue).slice(0,5):''}${j.pay!=='d'&&d!=null?' · '+dueTxt(d):''}</span></div>`};
+const crDue=L=>L.filter(j=>j.cr&&j.pay!=='d'&&(!j.cdue||cleft(j)<=7)).sort((a,b)=>(a.cdue||'0').localeCompare(b.cdue||'0'));
+function crAlert(L){const A=crDue(L);if(!A.length)return '';const D=A.slice(0,3),more=A.length-D.length;
+ return `<div class="info cr"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>ครบกำหนดชำระเครดิต</b>${D.map(j=>`<span>${jnoB(j)} ${esc(j.cus)} · ${j.cdue?dueTxt(cleft(j)):'ยังไม่ใส่วันครบกำหนด'} · ${B(j.inc||j.net)}</span>`).join('<i>·</i>')}${more?`<button class="r lk" data-kp="job|cr" style="margin-left:auto;font-weight:600">+${more} งาน</button>`:''}</div>`}
+function crCard(L){const A=L.filter(j=>j.cr&&j.pay!=='d').sort((a,b)=>(a.cdue||'9999').localeCompare(b.cdue||'9999'));if(!A.length)return '';const D=A.slice(0,6),tot=A.reduce((t,j)=>t+(+(j.inc||j.net)||0),0);
+ const tg=j=>{const d=cleft(j);return d==null?'<span class="etag gy">ยังไม่ใส่วันครบกำหนด</span>':`<span class="etag ${d<0?'er':d<=7?'wn':'inf'}">${dueTxt(d)}</span>`};
+ return `<div class="pn" style="margin:14px 0 0"><h3>ลูกค้าเครดิต · ${N(A.length)} งาน · ${B(tot)}${A.length>D.length?`<button class="r" data-kp="job|cr">ดูทั้งหมด</button>`:''}</h3><div class="scroll"><table class="jt lmt"><thead><tr><th>Job No.</th><th>ลูกค้า</th><th class="n">ยอด</th><th>ครบกำหนด</th><th>สถานะ</th><th></th></tr></thead><tbody>${D.map(j=>`<tr class="rc" data-ej="${j.id}"><td>${jnoB(j)}</td><td><b>${esc(j.cus)}</b></td><td class="n">${B(j.inc||j.net)}</td><td>${j.cdue?fd(j.cdue):'—'}</td><td>${tg(j)}</td><td class="n"><button type="button" class="btn sm" data-ej="${j.id}">แก้ไข</button></td></tr>`).join('')}</tbody></table></div></div>`}
+const erpFollow=L=>L.filter(j=>j.erp==='follow');
+function erpAlert(L){erpSync();if(!ERP_ON)return '';const A=erpFollow(L);if(!A.length)return '';const D=A.slice(0,6);
+ return `<div class="pn" style="margin:14px 0 0"><h3>ตาม Booking ปิด ERP · ${N(A.length)}${A.length>D.length?`<button class="r" data-kp="job|erpf">ดูทั้งหมด</button>`:''}</h3><div class="scroll"><table class="jt lmt"><thead><tr><th>Close Date</th><th>Job No.</th><th>ลูกค้า</th><th>สถานะงาน</th><th>ERP</th><th></th></tr></thead><tbody>${D.map(j=>`<tr class="rc" data-ej="${j.id}"><td>${fd(j.close)}</td><td>${jnoB(j)}</td><td><b>${esc(j.cus)}</b></td><td><span class="jst ${STC[j.st]}">${j.st}</span></td><td>${erpCell(j)}</td><td class="n"><button type="button" class="btn sm" data-ej="${j.id}">แก้ไข</button></td></tr>`).join('')}</tbody></table></div></div>`}
+const isOffS=id=>((SALES.find(x=>x.id===id)||{}).tm)==='C';const pfOf=(id,m)=>J.filter(j=>(j.s===id||j.as===id)&&inM(j,m||CUR)).reduce((a,j)=>a+(+j.pf||0)*(j.as?.5:1),0);
+function ltIco(k,z){const P={new:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',active:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',winback:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};return `<svg class="lti" viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.new}</svg>`}
+const LTC={new:'#0096d6',active:'#2fb170',winback:'#f08a24'},LTL={new:'New',active:'Active',winback:'Win-back'};
+const jLT=j=>j.no==='ใหม่'||j.no==='New'||!j.no?'new':j.no==='Win-back'?'winback':'active';
+const ltTag=j=>{const k=jLT(j);return `<span class="ltt" style="--c:${LTC[k]}">${ltIco(k,11)}${LTL[k]}</span>`};
+const ltMini=L=>['new','active','winback'].map(k=>`<span class="ltm" style="--c:${LTC[k]}">${ltIco(k,15)}${N(L.filter(j=>jLT(j)===k).length)}</span>`).join('');
+const sNm=c=>(SALES.find(x=>x.id===c)||{}).name||c;
+const shTag=j=>{if(!j.as)return '';const o=`${sNm(j.s)} Owner`,a=`${sNm(j.as)} Assistant`,t=ROLE===j.as?o:ROLE===j.s?a:`${o} · ${a}`;return `<span class="shr">${t} · 50%</span>`};
+const dueList=L=>L.filter(j=>!isDone(j)).sort((a,b)=>(a.close||'9999').localeCompare(b.close||'9999'));
+function lastClose(L){const C=dueList(L).slice(0,5);
+ return `<div class="pn col"><h3>Close Date ใกล้ถึง<button class="r" data-kp="job|open">ดูทั้งหมด</button></h3>${C.map(j=>{const d=dleft(j);return `<div class="row"><div class="due ${dueCls(d)}"><b>${j.close?fd(j.close).slice(0,5):'—'}</b><span>${dueTxt(d)}</span></div><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${jnoB(j)}<span class="code" style="--c:${SCOL(j.sv)}">${j.sv}</span><span class="s">${c3h(j.cty)}</span>${shTag(j)}</div><h4>${esc(j.cus)}</h4></div><div class="pills"><span class="jst ${STC[j.st]}">${j.st}</span><span class="pay ${j.pay}">${j.pay==='d'?'ชำระแล้ว':'ค้างชำระ'}</span></div><div class="a"><button class="btn sm" data-ej="${j.id}">เปิด</button></div></div>`}).join('')||'<div class="empty">ไม่มีเคสที่ต้องดู</div>'}</div>`}
+const LMISS=r=>{const m=[];if(!r)return m;if(!String(r.ads||'').trim())m.push('Ads');if(!String(r.channel||'').trim())m.push('ช่องทาง');if(!String(r.country||'').trim())m.push('ประเทศ');if(!(Array.isArray(r.svc)?r.svc.length:String(r.svc||'').trim()))m.push('บริการ');if(!String(r.brand||'').trim())m.push('แบรนด์');if(!r.fu&&r.status!==ST.Y)m.push('วันติดตาม');return m};
+function leadAlert(sid){const A=LD.filter(l=>l.s===sid).map(l=>[l,LMISS(l.raw)]).filter(x=>x[1].length);if(!A.length)return '';const D=A.slice(0,5);
+ return `<div class="pn" style="margin:14px 0 0">
+<h3>Lead ข้อมูลไม่ครบ · ${N(A.length)}${A.length>D.length?`<button class="r" data-go="F">ดูทั้งหมด</button>`:''}</h3><div class="scroll"><table class="jt lmt"><thead><tr><th>วันที่</th><th>ลูกค้า</th><th>ข้อมูลที่ยังขาด</th><th></th></tr></thead><tbody>${D.map(([l,m])=>`<tr class="rc" data-ld2="${l.id}"><td>${fd(l.in)}</td><td><b>${esc(l.n||'—')}</b>${l.ads?`<div class="sub">${esc(l.ads)}</div>`:''}</td><td>${m.map(x=>`<span class="mtag">${x}</span>`).join('')}</td><td class="n"><button type="button" class="btn sm p" data-ld2="${l.id}">กรอกข้อมูล</button></td></tr>`).join('')}</tbody></table></div></div>`}
+function dueAlert(L){const A=dueList(L).filter(j=>j.close&&dleft(j)>=0&&dleft(j)<=1);if(!A.length)return '';const D=A.slice(0,3),more=A.length-D.length;
+ return `<div class="info"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Close Date</b>${D.map(j=>`<span>${jnoB(j)} ${esc(j.cus)} · ${dueTxt(dleft(j))}</span>`).join('<i>·</i>')}${more?`<button class="r lk" data-kp="job|due" style="margin-left:auto;color:var(--pr);font-weight:600">+${more} งาน</button>`:''}</div>`}
+function payCard(L,cap){cap=cap||5;const pd=L.filter(j=>j.pay==='p'&&j.inc),dn=L.filter(j=>j.pay==='d'&&j.inc),pc=pd.filter(j=>j.cr),pn=pd.filter(j=>!j.cr),sm=a=>a.reduce((t,j)=>t+j.inc,0),sp=sm(pn),sc=sm(pc),sd=sm(dn),tt=sp+sc+sd||1;
+ const age=j=>j.close?Math.round((Date.parse(TODAY)-Date.parse(j.close))/864e5):null;
+ return `<div class="pn"><h3>สถานะการชำระเงินของลูกค้า<button class="r" data-go="job">ดูทั้งหมด</button></h3>
+ <div class="paysum p3"><div><b style="color:var(--ok)">${B(sd)}</b><span>ชำระแล้ว · ${dn.length} งาน</span></div><div><b style="color:var(--dgr)">${B(sp)}</b><span>ค้างชำระ · ${pn.length} งาน</span></div><div><b style="color:var(--wn)">${B(sc)}</b><span>ค้างชำระเครดิต · ${pc.length} งาน</span></div></div>
+ <div class="pbar"><b style="width:${sd/tt*100}%"></b><i style="width:${sp/tt*100}%"></i><u style="width:${sc/tt*100}%"></u></div>
+ ${pd.sort((a,b)=>(a.close||'9').localeCompare(b.close||'9')).slice(0,cap).map(j=>{const a=age(j);return `<div class="row"><div style="flex:1"><h4>${esc(j.cus)}</h4><div class="s">${jnoB(j)} · Close Date ${j.close?fd(j.close):'—'}</div></div>${j.cr?'<span class="etag wn" style="margin:0">เครดิต</span>':''}<b style="white-space:nowrap">${B(j.inc)}</b><div class="a"><button class="btn sm ok" data-pay="${j.id}">รับชำระแล้ว</button></div></div>`}).join('')||'<div class="empty">ไม่มียอดค้างชำระ</div>'}</div>`}
+const jnoB=j=>j.ro?`<span class="ro">Lead</span>`:`<span class="jno">${j.job}</span>`;
+const cusB=j=>j.cid?`<button class="lk" data-cu2="${j.cid}">${esc(j.cus)}</button>`:esc(j.cus);
+const jobRow=j=>`<div class="row"><span class="code" style="--c:${SCOL(j.sv)}">${j.sv}</span><div style="flex:1;min-width:0"><div style="display:flex;gap:6px;align-items:center">${jnoB(j)}<h4>${cusB(j)}</h4></div><div class="s">${ltTag(j)} ${j.as?shTag(j)+' ':''}${c3h(j.cty)} · ${j.inc?B(j.inc):'ยังไม่ใส่ยอด'} · Close Date ${j.close?fd(j.close):'—'}</div></div><div class="a"><button class="jst ${STC[j.st]}" data-adv="${j.id}" title="กดเพื่อเลื่อนสถานะ">${j.st}</button><button class="pay ${j.pay}" data-pay="${j.id}">${j.pay==='d'?'ชำระแล้ว':'ค้างชำระ'}</button><button class="btn sm" data-ej="${j.id}">${j.inc?'แก้ไข':'ใส่ยอด'}</button></div></div>`;
+function checklist(br){const L=CKD[br==='CPLExJJ'?'BR':'HO'];return `<div class="pn"><h3>Checklist วันนี้<span class="sub" style="margin-left:auto;font-weight:400">${L.filter(x=>x[1]>=x[2]).length}/${L.length} เสร็จ</span></h3>${L.map(([t,a,b],i)=>`<div class="ck${a>=b?' y':''}" data-ck="${i}"><i>${a>=b?'✓':''}</i>${t}<span class="pb"><b style="width:${Math.min(100,a/b*100)}%"></b></span><em>${a}/${b}</em></div>`).join('')}</div>`}
+
+/* ---------- homes ---------- */
+let RP={p:'w',f:'',t:''};
+const addK=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return dKey(x)};
+const monK=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return dKey(x)};
+const RPL=[['w','สัปดาห์นี้'],['lw','สัปดาห์ที่แล้ว'],['7','7 วันล่าสุด'],['30','30 วันล่าสุด'],['m','เดือนนี้'],['pm','เดือนที่แล้ว'],['c','กำหนดเอง']];
+const rpRange=()=>{const t=TODAY,m0=t.slice(0,8)+'01';switch(RP.p){case 'w':{const a=monK(t);return[a,addK(a,4)]}case 'lw':{const a=addK(monK(t),-7);return[a,addK(a,4)]}case '7':return[addK(t,-6),t];case '30':return[addK(t,-29),t];case 'm':{const d=new Date(+t.slice(0,4),+t.slice(5,7),0);return[m0,dKey(d)]}case 'pm':{const a=new Date(+t.slice(0,4),+t.slice(5,7)-2,1),b=new Date(+t.slice(0,4),+t.slice(5,7)-1,0);return[dKey(a),dKey(b)]}default:return[RP.f||t,RP.t||RP.f||t]}};
+const nDays=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5)+1;
+async function wkRep(sid){const box=$('wkR');if(!box)return;const sb=HB.sb(),td=TODAY,[w0,w1]=rpRange(),len=nDays(w0,w1),wk=RP.p==='w'||RP.p==='lw',p0=addK(w0,wk?-7:-len),p1=addK(p0,len-1),key=w0+w1;
+ const st=new Date(p0+'T00:00:00').toISOString(),en=new Date(addK(w1,1)+'T00:00:00').toISOString();let L=[];
+ for(let i=0;i<20;i++){const r=await sb.from('so_call_logs').select('call_id,actor,result,status,note,created_at').gte('created_at',st).lt('created_at',en).order('created_at').range(i*1000,i*1000+999);if(r.error||!r.data)break;L=L.concat(r.data);if(r.data.length<1000)break}
+ if(!$('wkR')||rpRange().join('')!==key)return;
+ const loc=x=>dKey(new Date(x.created_at)),mine=L.filter(x=>sCode(x.actor)===sid),cur=mine.filter(x=>loc(x)>=w0&&loc(x)<=w1),prv=mine.filter(x=>loc(x)>=p0&&loc(x)<=p1);
+ const fin=A=>{const m=new Map();A.forEach(x=>m.set(String(x.call_id),x));return [...m.values()]},F=fin(cur),FP=fin(prv);
+ const ok=F.filter(x=>x.result==='ok'),cS=k=>ok.filter(x=>x.status===k).length,cR=r=>F.filter(x=>x.result===r).length;
+ let DL=[];try{for(let i=0;i<10;i++){const r=await sb.from('so_deals').select('*').eq('team','C').range(i*1000,i*1000+999);if(r.error||!r.data)break;DL=DL.concat(r.data);if(r.data.length<1000)break}}catch(_){}DL=DL.filter(d=>sCode(d.sales)===sid);const inR=v=>{const k=(v||'').slice(0,10);return k>=w0&&k<=w1},nwC=DL.filter(d=>inR(d.created_at)).length,dD=d=>(d.data&&typeof d.data==='object')?d.data:{},MAN=DL.filter(d=>inR(d.created_at)&&dD(d).src!=='call'&&!dD(d).call_id),mInt=MAN.filter(d=>d.stage!=='lost'),mNo=MAN.filter(d=>d.stage==='lost');
+ const ids=[...new Set(ok.filter(x=>x.status==='int').map(x=>x.call_id))],cm=new Map();if(ids.length){try{const r=await sb.from('so_calls').select('id,company,contact,phone').in('id',ids);(r.data||[]).forEach(c=>cm.set(String(c.id),c))}catch(_){}}
+ if(!$('wkR')||rpRange().join('')!==key)return;
+ const diff=(a,b)=>b?`<em class="wk-d ${a>=b?'up':'dn'}">${a>=b?'▲':'▼'} ${Math.abs(Math.round((a-b)/b*100))}%</em>`:'';
+ const K=[['โทรทั้งหมด',cur.length,'var(--br)',diff(cur.length,prv.length)],['เบอร์ที่โทร',F.length,'',diff(F.length,FP.length)],['ติดต่อได้',ok.length,'var(--ok)',F.length?`<em class="wk-d">${Math.round(ok.length/F.length*100)}%</em>`:''],['สนใจ',cS('int')+mInt.length,'#11794a',mInt.length?`<em class="wk-d">โทร ${cS('int')} · ช่องทางอื่น ${mInt.length}</em>`:''],['โทรกลับ',cS('cb'),'var(--inf)',''],['Client ใหม่',nwC,'#7c5cd6','']];
+ const DWs=['อา','จ','อ','พ','พฤ','ศ','ส'],byM=len>62;let buckets;
+ if(byM){const ms=[];for(let d=w0.slice(0,7);d<=w1.slice(0,7);){ms.push(d);const x=new Date(+d.slice(0,4),+d.slice(5,7),1);d=dKey(x).slice(0,7)}buckets=ms.map(m=>[m,x=>loc(x).startsWith(m),new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('th-TH',{month:'short'})])}
+ else{const ds=[];for(let d=w0;d<=w1;d=addK(d,1)){const w=new Date(d+'T00:00:00').getDay();if(w!==0&&w!==6)ds.push(d)}buckets=ds.map(d=>[d,x=>loc(x)===d,len<=14?DWs[new Date(d+'T00:00:00').getDay()]+' '+(+d.slice(8)):String(+d.slice(8))])}
+ const dv=buckets.map(([,f])=>{const A=cur.filter(f);return [A.length,A.filter(x=>x.result==='ok').length]}),mx=Math.max(1,...dv.map(x=>x[0]));
+ const chart=`<div class="wk-ch${buckets.length>14?' many':''}">${buckets.map(([k,,l],i)=>`<div class="${k===td?'td':''}" title="${l} · โทร ${dv[i][0]} · ติดต่อได้ ${dv[i][1]}"><em>${dv[i][0]||''}</em><span class="wk-b"><i style="height:${dv[i][0]/mx*100}%"></i><b style="height:${dv[i][1]/mx*100}%"></b></span><small>${l}</small></div>`).join('')}</div><div class="wk-lg"><span><i style="background:color-mix(in srgb,var(--br) 30%,transparent)"></i>โทร</span><span><i style="background:var(--ok)"></i>ติดต่อได้</span></div>`;
+ const RT=[['สนใจ',cS('int')+mInt.length,'#11794a'],['โทรกลับ',cS('cb'),'#0096d6'],['ไม่สนใจ',cS('no')+mNo.length,'#64748b'],['ขอไม่ให้ติดต่อ',cS('dnc'),'#7f1d1d'],['ไม่รับสาย',cR('noans'),'#f0a23a'],['ติดต่อไม่ได้',cR('bad'),'#d33'],['ลูกค้า Online',cR('online'),'#7c5cd6']],rm=Math.max(1,F.length+MAN.length);
+ const bars=RT.map(([l,v,c])=>`<div class="wk-r"><span><i style="background:${c}"></i>${l}</span><div><i style="width:${v/rm*100}%;background:${c}"></i></div><b>${N(v)}</b></div>`).join('');
+ const IL=ok.filter(x=>x.status==='int').map(x=>({x,c:cm.get(String(x.call_id))||{},d:loc(x)})).concat(mInt.map(d=>({x:{call_id:'',note:dD(d).note||''},c:{company:d.company,contact:dD(d).ct||'',phone:dD(d).ph||'',ch:dD(d).ch||''},d:(d.created_at||'').slice(0,10)}))).sort((a,b)=>a.d.localeCompare(b.d));
+ const SLB={lead:['ยังไม่ติดต่อ','#94a3b8'],visit:['ติดต่อแล้ว','#0096d6'],quote:['ส่ง QT ครั้งที่ 1','#f07d22'],nego:['ส่ง QT ครั้งที่ 2','#e0611a'],q3:['ส่ง QT ครั้งที่ 3','#c2410c'],closed:['ปิดดีล','#11794a'],lost:['ปิดไม่สำเร็จ','#d33'],dormant:['พักไว้','#64748b']};
+ const dk=v=>String(v||'').trim().toLowerCase(),dm=new Map(DL.map(d=>[dk(d.company),d])),stTag=st=>{const z=SLB[st||'lead']||SLB.lead;return `<span class="jst" style="background:color-mix(in srgb,${z[1]} 14%,transparent);color:${z[1]}">${z[0]}</span>`};
+ const pc=k=>DL.filter(d=>(d.stage||'lead')===k).length,pcl=k=>DL.filter(d=>d.stage===k&&inR(d.closed_at)).length;
+ const PIPE=[['visit',pc('visit')],['quote',pc('quote')],['nego',pc('nego')],['q3',pc('q3')],['closed',pcl('closed')],['lost',pcl('lost')]];
+ const pipe=`<div class="wk-pp">${PIPE.map(([k,v])=>`<div style="--c:${SLB[k][1]}"><span>${SLB[k][0]}${k==='closed'||k==='lost'?' <small>ในช่วงนี้</small>':''}</span><b>${N(v)}</b></div>`).join('')}</div>`;
+ const il=IL.length?`<div class="scroll"><table class="jt lmt"><thead><tr><th>วันที่</th><th>บริษัท</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>ผลการคุย</th></tr></thead><tbody>${IL.map(({x,c,d})=>`<tr class="rc" data-cl="${esc(x.call_id)}" data-co="${esc(c.company||'')}"><td>${fd(d)}</td><td><b>${esc(c.company||'—')}</b><div class="sub">${c.ch?esc(c.ch):'Tele sales'}</div></td><td>${esc([c.contact,c.phone].filter(Boolean).join(' · ')||'—')}</td><td>${dm.has(dk(c.company))?stTag(dm.get(dk(c.company)).stage):'—'}</td><td class="sub">${esc(x.note||'—')}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีลูกค้าที่สนใจในช่วงนี้</div>';
+ const bar=`<div class="fgbar wk-fb"><div class="fg fg-per"><span class="fg-l"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ช่วงเวลา</span></span><div class="fg-b"><select id="rp_p">${RPL.map(([k,t])=>`<option value="${k}"${RP.p===k?' selected':''}>${t}</option>`).join('')}</select><input id="rp_f" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(w0)}"><span class="fg-dash">–</span><input id="rp_t" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(w1)}"></div></div></div>`;
+ box.innerHTML=`<h3>สรุปการโทร<span class="wk-who">${esc(sNm(sid))}</span></h3>${bar}
+ <div class="wk-k">${K.map(([l,v,c,x])=>`<div><span>${l}</span><b${c?` style="color:${c}"`:''}>${N(v)}</b>${x}</div>`).join('')}</div>
+ <div class="wk-g"><div><h4>${byM?'จำนวนการโทรรายเดือน':'จำนวนการโทรรายวัน'}</h4>${chart}</div><div><h4>ผลการติดต่อ</h4>${bars}</div></div>
+ <h4 style="margin:16px 0 8px">สถานะ Pipeline</h4>${pipe}
+ <h4 style="margin:16px 0 8px">ลูกค้าที่สนใจ · ${N(IL.length)}</h4>${il}`}
+document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#wkR tr[data-cl]');if(!r)return;try{parent.hbCall(r.dataset.cl,r.dataset.co)}catch(_){}});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#wkR'))return;if(t.id==='rp_p'){RP={p:t.value,f:'',t:''};if(t.value==='c'){const[a,b]=rpRange();RP.f=a;RP.t=b}}else if(t.id==='rp_f'||t.id==='rp_t'){const v=iso(t.value);if(!v)return;const[a,b]=rpRange();RP={p:'c',f:t.id==='rp_f'?v:a,t:t.id==='rp_t'?v:b};if(RP.t<RP.f)RP.t=RP.f}else return;const s=me();if(s)wkRep(s.id)});
+function homeSales(){
+ const s=me(),M=J.filter(j=>j.s===s.id&&inM(j,CUR)),A=mine(s.id),pd=A.filter(j=>j.pay==='p'),nl=M.filter(j=>!j.lead);
+ const head=``;
+ const k=kpi([[N(M.length),'งานเดือนนี้','','job|all'],[ltMini(M),'New · Active · Win-back','','job|new'],[pd.length+' · '+B(pd.reduce((a,j)=>a+(+j.net||+j.inc||0),0)),'ค้างชำระ',pd.length?'var(--dgr)':'','job|p'],[N(nl.length),'ยังไม่ผูก Lead','','job|nl']]);
+ const NC=A.filter(j=>!j.close&&j.st!=='CANCELED').sort((a,b)=>(b.open||'').localeCompare(a.open||'')),OP=NC.slice(0,5);
+ const jobs=`<div class="pn col"><h3>ยังไม่มี Close Date · ${N(NC.length)}${NC.length>OP.length?'<button class="r" data-kp="job|nc">ดูทั้งหมด</button>':''}</h3>${OP.map(jobRow).join('')||'<div class="empty">ไม่มีงานที่ยังไม่ใส่ Close Date</div>'}</div>`;
+ const myL=LD.filter(l=>l.s===s.id&&l.st!==ST.Y&&!J.some(j=>String(j.lead)===String(l.id))).slice(0,6);
+ const ld=myL.length?`<div class="pn"><h3>Lead ที่กำลังดูแล<button class="r" data-go="lead">ดูทั้งหมด</button></h3><div>${myL.map(l=>`<div class="row"><div class="t">${fd(l.in).slice(0,5)}</div><div style="flex:1;min-width:0"><h4><button class="lk" data-ld2="${l.id}">${esc(l.n)}</button></h4><div class="s">${esc(l.ads)} · ${esc(l.st)}</div></div><div class="a"><button class="btn sm" data-lj="${l.id}">ปิดการขาย</button></div></div>`).join('')}</div></div>`:'';
+ const wk=s.tm==='C'?(setTimeout(()=>wkRep(s.id),0),'<div class="pn wkr" id="wkR" style="margin:14px 0"><h3>สรุปการโทร</h3><div class="empty">…</div></div>'):'';
+ return head+dutyToday()+k+wk+`<div class="grid g2e">${target(s)}${payCard(A,5)}</div>`+crCard(A)+`${ld?`<div class="grid g2e">${jobs}${ld}</div>`:jobs}`+erpAlert(A)+(s.tm==='C'?'':leadAlert(s.id));
+}
+let HP='',RY='';
+const thM=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+const thY=y=>'ทั้งปี '+(+y+543);
+const perOpts=()=>{const now=new Date(),y0=now.getFullYear(),out=[];for(let y=y0;y>=y0-1;y--){out.push([String(y),thY(y)]);for(let m=(y===y0?now.getMonth()+1:12);m>=1;m--){const k=y+'-'+String(m).padStart(2,'0');out.push([k,thM(k)])}}return out};
+const prevP=p=>p.length===4?String(+p-1):(d=>dKey(d).slice(0,7))(new Date(+p.slice(0,4),+p.slice(5)-2,1));
+const perLbl=p=>p.length===4?'ปี '+(+p+543):new Date(+p.slice(0,4),+p.slice(5)-1,1).toLocaleDateString('th-TH',{month:'short'});
+const mIn=p=>p.length===4?Array.from({length:p===String(new Date().getFullYear())?new Date().getMonth()+1:12},(_,i)=>p+'-'+String(i+1).padStart(2,'0')):[p];
+const commP=(id,s,p)=>mIn(p).reduce((a,m)=>{const v=netOf(id,m),[r,c]=comm(v,s,v);return [Math.max(a[0],r),a[1]+c]},[0,0]);
+function offRows(list){const P=HP||CUR,pv=prevP(P);return list.map(s=>{const v=netOf(s.id,P),pf=mIn(P).reduce((a,m)=>a+pfOf(s.id,m),0),L=mine(s.id).filter(j=>inM(j,P)),mg=v?pf/v*100:0,vp=netOf(s.id,pv);return `<tr><td class="nm"><b>${esc(s.name||s.id)}</b><div class="sub">${esc(s.team)}</div></td><td class="n">${N(v)}</td><td class="n" style="color:var(--ok);font-weight:600">${N(pf)}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1;--c:var(--ok)"><b style="width:${Math.max(0,Math.min(100,mg))}%"></b></div><b style="width:42px;text-align:right">${v?Math.round(mg)+'%':'—'}</b></div></td><td class="n">—</td><td class="n">${L.length}</td><td class="n">${pend(L).length}</td><td class="n">${L.filter(j=>!j.inc).length}</td><td class="n">${v>=vp?'▲':'▼'} ${vp?Math.abs(Math.round((v-vp)/vp*100)):0}%</td></tr>`}).join('')}
+function teamRows(list){const P=HP||CUR,nM=mIn(P).length,pv=prevP(P);return list.map(s=>{const v=netOf(s.id,P),L=mine(s.id).filter(j=>inM(j,P)),T2=s.t2*nM,T1=s.t1*nM,p=T2?v/T2*100:0,vp=netOf(s.id,pv);return `<tr><td class="nm"><b>${esc(s.name||s.id)}</b><div class="sub">${esc(s.team)}</div></td><td class="n">${N(v)}</td><td class="n">${s.sal?N(T2):'—'}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1;--c:${p>=100?'var(--ok)':p>=T1/T2*100?'var(--br)':'var(--wn)'}"><b style="width:${Math.min(100,p)}%"></b></div><b style="width:42px;text-align:right">${Math.round(p)}%</b></div></td><td class="n">${(([r,c])=>c?`<b style="color:var(--ok)">${nM>1?'':r+'% · '}${N(c)}</b>`:'—')(commP(s.id,s,P))}</td><td class="n">${L.length}</td><td class="n">${pend(L).length}</td><td class="n">${L.filter(j=>!j.inc).length}</td><td class="n">${v>=vp?'▲':'▼'} ${vp?Math.abs(Math.round((v-vp)/vp*100)):0}%</td></tr>`}).join('')}
+function homeHead(){
+ const P=HP||CUR,nM=mIn(P).length,tot=SALES.reduce((a,s)=>a+netOf(s.id,P),0),tg=SALES.filter(s=>s.tm!=='C').reduce((a,s)=>a+s.t2*nM,0)||1,pd=pend(J);
+ const alerts=[...dueList(J).filter(j=>j.close&&dleft(j)<=1).map(j=>[`${sNm(j.s)} · ${j.job} · ${j.cus}`,`Close Date ${fd(j.close)} (${dueTxt(dleft(j))}) · ${j.st}`,'var(--ac)']),...pd.filter(j=>j.inc).map(j=>[`${sNm(j.s)} · ${j.cus}`,`ค้างชำระ ${B(j.inc)}`,'var(--dgr)'])].slice(0,6);
+ const groups=['CPL-Inter','CPLEx','Offline Team'].map(t=>[t,SALES.filter(s=>s.team===t)]);
+ return ``+
+ kpi([[B(tot),'ยอดสุทธิทั้งทีม','var(--ok)'],[SALES.some(s=>s.t2)?Math.round(tot/tg*100)+'%':'—','ของเป้ารวม','var(--br)'],[pd.length+' งาน','ค้างชำระ','var(--dgr)'],[J.filter(j=>!j.inc).length+' งาน','ยังไม่ใส่ยอด','var(--wn)']])+
+ `<div class="grid" style="margin-top:14px"><div class="pn"><h3>เป้ารายคน · ขั้นคอมคำนวณจากเงินเดือน (20 เท่า = 1%, 30 เท่า = 2%)<select class="msel" id="hp_p" aria-label="ช่วงเวลา">${perOpts().map(([k,l])=>`<option value="${k}"${k===P?' selected':''}>${l}</option>`).join('')}</select></h3><div class="scroll"><table><thead><tr><th>เซลล์</th><th class="n">ยอดสุทธิ</th><th class="n">เป้า 2% (30 เท่า${nM>1?' × '+nM+' เดือน':''})</th><th>ความคืบหน้า</th><th class="n">${nM>1?'คอมรวม':'ขั้นคอม'}</th><th class="n">งาน</th><th class="n">ค้างชำระ</th><th class="n">รอใส่ยอด</th><th class="n">เทียบ ${perLbl(prevP(P))}</th></tr></thead><tbody>${groups.map(([g,L])=>g==='Offline Team'?`<tr class="gsub"><td style="background:var(--infb);font-weight:600;color:var(--inf)">${g}</td><td class="n">ยอดขาย</td><td class="n">กำไร</td><td>% กำไร</td><td class="n"></td><td class="n">งาน</td><td class="n">ค้างชำระ</td><td class="n">รอใส่ยอด</td><td class="n">เทียบ ${perLbl(prevP(P))}</td></tr>`+offRows(L):`<tr><td colspan="9" style="background:var(--infb);font-weight:600;color:var(--inf)">${g}</td></tr>`+teamRows(L)).join('')}</tbody></table></div></div>
+ <div class="pn"><h3>ต้องตามต่อ</h3>${alerts.map(([a,b,c])=>`<div class="row"><span class="chip" style="--c:${c}">!</span><div><h4>${esc(a)}</h4><div class="s">${esc(b)}</div></div></div>`).join('')||'<div class="empty">ไม่มี</div>'}</div></div>`+crCard(J);
+}
+function homeMkt(){
+ const ads=[['Ads: Inbox',21],['Ads: Promotion PLXM3M',13],['Ads: EX/IM Singapore',7],['ลูกค้าเก่า',5],['Ads: Import from China',4]],mx=21;
+ return ``+
+ kpi([[38,'Lead เข้าวันนี้','var(--br)'],['14 นาที','เวลาตอบเฉลี่ย','var(--inf)'],[B(642400),'ยอดปิดจาก Ads เดือนนี้','var(--ok)'],[3,'Pending (ปิดแล้วไม่ใส่ยอด)','var(--wn)']])+
+ `<div class="grid g2" style="margin-top:14px"><div class="pn"><h3>Lead เดือนนี้ แยกตาม Ads</h3>${ads.map(([a,v])=>`<div class="row"><div style="width:190px;flex:none">${esc(a)}</div><div class="bar" style="flex:1"><b style="width:${v/mx*100}%;--c:var(--br)"></b></div><b style="width:30px;text-align:right">${v}</b></div>`).join('')}</div>
+ <div class="pn"><h3>งาน Marketing วันนี้</h3>${[['ส่งงาน ZIMP · Content 23–27 พ.ย.','กำหนดส่งวันนี้'],['ยิงแอด Black Friday','เริ่ม 24–30 พ.ย.'],['สรุปผล Q4','ประชุม 02/12']].map(([a,b])=>`<div class="row"><div><h4>${a}</h4><div class="s">${b}</div></div></div>`).join('')}</div></div>`;
+}
+function homeCeo(){
+ const br=[['CPL-Inter',SALES.filter(s=>s.team==='CPL-Inter'),'var(--br)'],['CPLEx',SALES.filter(s=>s.team==='CPLEx'),'var(--ac)'],['Offline Team',SALES.filter(s=>s.team==='Offline Team'),'var(--ok)']].map(([a,L,c])=>[a,L.reduce((x,s)=>x+netOf(s.id),0),c]);
+ const tot=br.reduce((a,b)=>a+b[1],0)||1,months=MK.map(k=>J.filter(j=>inM(j,k)).reduce((a,j)=>a+j.net,0)),mx=Math.max(1,...months),pv=months[7];
+ return ``+
+ kpi([[B(months[8]),'ยอดขายเดือนนี้','var(--ok)'],[pv?((months[8]-pv)/pv*100).toFixed(1)+'%':'—','เทียบเดือนก่อน','var(--br)'],[B(months.reduce((a,b)=>a+b,0)),'ยอด 9 เดือน','var(--pr)'],[pend(J).length+' งาน','ค้างชำระ','var(--dgr)']])+
+ `<div class="grid g2" style="margin-top:14px"><div class="pn"><h3>ยอดขายรายเดือน</h3><div class="trend" style="height:200px">${months.map((v,i)=>`<div title="${B(v)}"><i style="height:${Math.max(2,v/mx*100)}%;--c:${i===8?'var(--ok)':'var(--lt)'}"></i><span>${MON[i]}</span></div>`).join('')}</div></div>
+ <div class="pn"><h3>ยอดสุทธิแยกทีม</h3>${br.map(([a,v,c])=>`<div class="row"><div style="width:110px;flex:none;font-weight:600">${a}</div><div class="bar" style="flex:1;--c:${c}"><b style="width:${v/tot*100}%"></b></div><b style="white-space:nowrap">${B(v)}</b></div>`).join('')}</div></div>`;
+}
+
+/* ---------- linked pages ---------- */
+const MG=sv=>sv==='DOM'?'ในประเทศ':['AX','AE','AD'].includes(sv.slice(1))?'Courier':sv[1]==='A'?'Air':sv[1]==='S'?'Sea':'Truck';
+const MGC={Courier:'var(--br)',Air:'var(--inf)',Sea:'var(--pr)',Truck:'var(--ok)','ในประเทศ':'var(--gy)'};
+const cname=k=>(CTY.find(c=>c[0]===k)||[k,k])[1];
+function bars(rows,col){const mx=Math.max(1,...rows.map(x=>x[1]));return rows.map(([a,v,c,n])=>`<div class="row"><div style="width:150px;flex:none">${esc(a)}</div><div class="bar" style="flex:1;--c:${c||col}"><b style="width:${v/mx*100}%"></b></div><b style="white-space:nowrap;min-width:96px;text-align:right">${B(v)}</b><span class="s" style="width:52px;text-align:right">${n} งาน</span></div>`).join('')||'<div class="empty">ยังไม่มีข้อมูล</div>'}
+const grp=(L,f)=>{const m={};L.forEach(j=>{const k=f(j);m[k]=m[k]||[0,0];m[k][0]+=+j.net||0;m[k][1]++});return Object.entries(m).sort((a,b)=>b[1][0]-a[1][0])};
+function pageDb(){
+ const L=(isSales()?mine(ROLE):J).filter(j=>inM(j,CUR)),W=L.filter(j=>j.net),tot=W.reduce((a,j)=>a+(!isSales()||j.s===ROLE?j.net:0),0);
+ const fromLead=W.filter(j=>j.lead),nw=W.filter(isNewJ);
+ return ``+
+ kpi([[B(tot),'ยอดสุทธิ','var(--ok)'],[W.length+' งาน','งานที่ใส่ยอดแล้ว','var(--br)'],[nw.length+' ราย','ลูกค้าใหม่','var(--inf)'],[fromLead.length+' งาน','ปิดจาก Lead','var(--wn)']])+
+ `<div class="grid g2" style="margin-top:14px">
+ <div class="pn"><h3>แยกตามบริการ</h3>${bars(grp(W,j=>MG(j.sv)).map(([k,[v,n]])=>[k,v,MGC[k],n]))}</div>
+ <div class="pn"><h3>ส่งออก / นำเข้า</h3>${bars(grp(W,j=>j.sv==='DOM'?'ในประเทศ':j.sv[0]==='E'?'ส่งออก':'นำเข้า').map(([k,[v,n]])=>[k,v,k==='ส่งออก'?'var(--br)':k==='นำเข้า'?'var(--ac)':'var(--gy)',n]))}</div>
+ <div class="pn"><h3>ประเทศ</h3>${bars(grp(W,j=>j.cty).slice(0,6).map(([k,[v,n]])=>[cname(k),v,'var(--inf)',n]))}</div>
+ <div class="pn"><h3>ที่มาของงาน</h3>${bars(grp(W,j=>j.src||'ไม่ระบุ').map(([k,[v,n]])=>[k,v,k==='ลูกค้าเก่า'?'var(--gy)':'var(--wn)',n]))}</div></div>`;
+}
+let LFIL='all';
+function pageLead(){
+ const base=isSales()?LD.filter(l=>l.s===ROLE):LD,L=base.filter(l=>LFIL==='all'||l.st===LFIL);
+ const jl=l=>J.filter(j=>String(j.lead)===String(l.id));
+ return ``+
+ kpi([[base.length,'Lead ทั้งหมด','var(--br)'],...Object.keys(LST).map(k=>[base.filter(l=>l.st===k).length,k,LST[k]])])+
+ `<div style="margin:14px 0" class="chips">${['all',...Object.keys(LST)].map(k=>`<button class="${LFIL===k?'on':''}" data-lfil="${k}">${k==='all'?'ทั้งหมด':k}</button>`).join('')}</div>
+ <div class="pn" style="padding:6px 8px"><div class="scroll"><table class="jt"><thead><tr><th>วันที่รับ</th><th>ชื่อ</th><th>Ads / ช่องทาง</th><th>สนใจ</th>${isSales()?'':'<th>เซลล์</th>'}<th>สถานะ</th><th>งานปิดการขาย</th><th></th></tr></thead><tbody>${L.map(l=>{const js=jl(l);return `<tr><td>${fd(l.in)}</td><td class="nm"><b>${esc(l.n)}</b></td><td>${esc(l.ads)}</td><td><span class="code" style="--c:${SCOL(l.sv)}">${l.sv}</span> ${l.cty}</td>${isSales()?'':`<td>${l.s}</td>`}<td><span class="chip" style="--c:${LST[l.st]||'var(--gy)'}">${l.st}</span></td><td>${js.map(j=>`<button class="jlk" data-ej="${j.id}">${jnoB(j)} ${j.net?B(j.net):'ยังไม่ใส่ยอด'}</button>`).join('')||'—'}</td><td>${l.st==='ไม่สนใจ'?'':`<button class="btn sm${js.length?'':' p'}" data-lj="${l.id}">${js.length?'+ งานใหม่':'ปิดการขาย'}</button>`}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">ไม่มี Lead</td></tr>'}</tbody></table></div></div>`;
+}
+let COPEN='';
+function pageCus(){
+ const L=(isSales()?CUS.filter(c=>c.s===ROLE||J.some(j=>j.cus===c.n&&(j.s===ROLE||j.as===ROLE))):CUS.filter(c=>c.last)).slice(0,400);
+ const jc=c=>J.filter(j=>j.cid===c.id||j.cus===c.n);
+ return `
+ <div class="pn" style="padding:6px 8px"><div class="scroll"><table class="jt"><thead><tr><th>รหัส</th><th>ลูกค้า</th><th>ช่องทาง</th><th>สาขา</th>${isSales()?'':'<th>เซลล์</th>'}<th class="n">งาน</th><th class="n">ยอดสุทธิรวม</th><th class="n">ค้างชำระ</th><th>งานล่าสุด</th><th></th></tr></thead><tbody>${L.map(c=>{const js=jc(c).sort((a,b)=>b.open.localeCompare(a.open)),lj=js[0],pd=js.filter(j=>j.pay==='p'&&j.inc).reduce((a,j)=>a+j.inc,0),op=COPEN===c.code;
+  return `<tr><td>${c.code}</td><td class="nm"><b>${esc(c.n)}</b></td><td>${esc(c.ch)}</td><td>${c.br}</td>${isSales()?'':`<td>${c.s}</td>`}<td class="n">${js.length}</td><td class="n">${N(js.reduce((a,j)=>a+(+j.net||0),0),2)}</td><td class="n" style="${pd?'color:var(--dgr);font-weight:700':''}">${pd?N(pd,2):'—'}</td><td>${lj?`<span class="jno">${lj.job}</span> <span class="code" style="--c:${SCOL(lj.sv)}">${lj.sv}</span> ${c3h(lj.cty)}`:'—'}</td><td><button class="btn sm" data-cx="${c.code}">${op?'ซ่อน':'ดูงาน'}</button></td></tr>`+
+  (op?`<tr><td colspan="10" style="background:var(--card);white-space:normal">${js.map(jobRow).join('')||'<div class="empty">ยังไม่มีงาน</div>'}<div style="margin-top:8px"><button class="btn sm p" data-cj="${c.code}">+ ลงงานปิดการขายให้ลูกค้านี้</button></div></td></tr>`:'')}).join('')}</tbody></table></div></div>`;
+}
+
+/* ---------- jobs page ---------- */
+let JP={p:'m',f:'',t:''},JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};
+let _jq=null;document.addEventListener('input',e=>{if(e.target.id!=='jf_q')return;JF.q=e.target.value;FIL='keep';clearTimeout(_jq);_jq=setTimeout(()=>{render();const x=$('jf_q');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},250)});
+const iso=v=>{const m=String(v||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
+const mEnd=k=>{const[y,m]=k.split('-').map(Number);return k+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')};
+function jpRange(){const t=TODAY,ym=t.slice(0,7),add=(k,n)=>{const[y,m]=k.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+ const ago=n=>{const d=new Date(t);d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};if(JP.p==='7')return[ago(6),t];if(JP.p==='30')return[ago(29),t];if(JP.p==='m')return[ym+'-01',mEnd(ym)];if(JP.p==='pm'){const k=add(ym,-1);return[k+'-01',mEnd(k)]}if(JP.p==='3')return[add(ym,-2)+'-01',mEnd(ym)];if(JP.p==='y')return[t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31'];if(JP.p==='c')return[JP.f,JP.t];return['','']}
+const jd=j=>j.rm?((j.close||'').slice(0,7)===j.rm?j.close:j.rm+'-15'):(j.close||j.open||'');
+const inJP=j=>{if(JF.cd==='none'&&!j.close)return true;const[a,b]=jpRange(),d=jd(j);return(!a||d>=a)&&(!b||d<=b)};
+const PERL=[['7','7 วันล่าสุด'],['30','30 วันล่าสุด'],['m','เดือนนี้'],['pm','เดือนที่แล้ว'],['y','ปีนี้'],['all','ทั้งหมด'],['c','กำหนดเอง']];
+const perBar=()=>{const[a,b]=jpRange();return `<div class="fgbar"><div class="fg fg-q"><span class="fg-l"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>ค้นหา</span></span><div class="fg-b"><input id="jf_q" type="search" autocomplete="off" placeholder="Job No. / ลูกค้า / AWB" value="${esc(JF.q||'')}"></div></div><div class="fg fg-per"><span class="fg-l"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ช่วงเวลา</span></span><div class="fg-b"><select id="jp_p">${PERL.map(([k,t])=>`<option value="${k}"${JP.p===k?' selected':''}>${t}</option>`).join('')}</select><input id="jp_f" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(a)}"><span class="fg-dash">–</span><input id="jp_t" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(b)}"></div></div>${fgSel('สถานะ Job','jf_st',[['','ทุกสถานะ'],['open','ยังไม่ปิด'],...STA.map(x=>[x,x])],JF.st,FI.tag)}${fgSel('Close Date','jf_cd',[['','ทั้งหมด'],['has','ใส่แล้ว'],['none','ยังไม่ใส่']],JF.cd,'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}${fgSel('การชำระเงิน','jf_pay',[['','ทั้งหมด'],['p','Pending'],['d','Done']],JF.pay,FI.pay)}${fgSel('งาน','jf_x',[['','ทั้งหมด'],['o','ยังไม่ใส่ยอด'],['nl','ยังไม่ผูก Lead'],['new','ลูกค้าใหม่'],['old','ลูกค้าเก่า'],['cr','เครดิต']],JF.x,FI.doc)}${fgSel('ERP','jf_erp',[['','ทั้งหมด'],['closed','Closed job ERP'],['follow','ต้องตาม Booking'],['none','ยังไม่ระบุ']],JF.erp,FI.doc)}${fgSel('Financial','jf_fin',[['','ทั้งหมด'],['ok','ตรงกับบัญชี'],['diff','ไม่ตรงบัญชี'],['none','ยังไม่ตรวจ']],JF.fin,FI.pay)}${JF.st||JF.pay||JF.x||JF.erp||JF.fin||JF.q||JF.cd?`<button type="button" class="btn sm fxc" data-jfx>ล้างตัวกรอง</button>`:''}</div>`};
+const FI={tag:'<path d="M20 12l-8 8-9-9V3h8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',pay:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/>'};
+const fgSel=(l,id,O,v,ic)=>`<div class="fg"><span class="fg-l"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ic}</svg><span>${l}</span></span><div class="fg-b"><select id="${id}" class="one">${O.map(([k,t])=>`<option value="${k}"${v===k?' selected':''}>${t}</option>`).join('')}</select></div></div>`;
+
+/* ---------- duty roster (CPL-Inter social channels) ---------- */
+const DT_P=['EARTH','MIND','OAT'],DT_B=['MIND','EARTH','OAT'],DT_ANCHOR='2026-11-27',DT_TASK=[['fb','Facebook'],['line','LINE'],['call','Call-in · Mail · Booking ERP']];
+const dutyOk=()=>{const m=me();return m?(m.tm==='A'||DT_P.includes(m.id)):true};
+let DTM='';
+const wdIndex=d=>{const a=new Date(DT_ANCHOR+'T00:00:00'),b=new Date(d+'T00:00:00');let n=0;const s=a<=b?1:-1;const x=new Date(a);while(x.toISOString().slice(0,10)!==b.toISOString().slice(0,10)&&Math.abs(n)<4000){x.setDate(x.getDate()+s);const w=x.getDay();if(w!==0&&w!==6)n+=s}return n};
+const mod=(a,n)=>((a%n)+n)%n;
+const dutyOf=d=>{const n=wdIndex(d),o={};DT_TASK.forEach(([k],i)=>o[k]=DT_B[mod(i-n,3)]);o.imthai=mod(n,2)?'MIND':'EARTH';o.clmv=mod(n,2)?'EARTH':'MIND';o.deu='EARTH';o.usa='MIND';return o};
+const dKey=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const DCOL={EARTH:'#0096d6',MIND:'#8e5bd6',OAT:'#e07a1f'};
+const pchip=(n,mine,lv,dim)=>`<span class="pchip${mine?' me':''}${lv?' lv':''}${dim?' dim':''}" style="--c:${DCOL[n]||'var(--mu)'}">${esc(n)}${lv?'<i>ลา</i>':''}</span>`;
+const DIC={fb:['#1877F2','<path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.7c0-.9.3-1.5 1.5-1.5h1.5V4.6c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.2H8v3h2.6V21z" fill="#fff"/>'],
+ line:['#06C755','<path d="M12 4.5c-4.7 0-8.5 3-8.5 6.8 0 3.4 3 6.2 7.1 6.7.3.1.7.2.8.4.1.2.1.6 0 .8l-.1.8c0 .2-.2.9.8.5s5.4-3.2 7.4-5.5c1.3-1.4 1.9-2.9 1.9-4.6C20.5 7.5 16.7 4.5 12 4.5z" fill="#fff"/><path d="M8 9.5v3.3h1.8M10.8 9.5v3.3M12.6 12.8V9.5l2.2 3.3V9.5M17.6 9.5h-1.7v3.3h1.7M15.9 11.1h1.6" stroke="#06C755" stroke-width=".9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'],
+ call:['#0f9d8a','<path d="M8.5 4.5l2 3.5-1.6 1.3a9 9 0 0 0 5.8 5.8l1.3-1.6 3.5 2-.8 2.8c-.2.6-.8 1-1.5.9A13.5 13.5 0 0 1 4.8 6.8c-.1-.7.3-1.3.9-1.5z" fill="#fff"/>'],
+ imthai:['#c2185b','<path d="M4.5 8.5L12 4.5l7.5 4v7L12 19.5l-7.5-4z" stroke="#fff" stroke-width="1.7" fill="none" stroke-linejoin="round"/><path d="M4.5 8.5L12 12.5l7.5-4M12 12.5v7" stroke="#fff" stroke-width="1.7" fill="none"/>'],
+ clmv:['#f08a24','<circle cx="12" cy="12" r="7.5" stroke="#fff" stroke-width="1.7" fill="none"/><path d="M4.5 12h15M12 4.5c2.2 2.2 2.2 12.8 0 15M12 4.5c-2.2 2.2-2.2 12.8 0 15" stroke="#fff" stroke-width="1.5" fill="none"/>']};
+const dIco=k=>k==='deu'||k==='usa'?`<span class="dico flg"><img src="https://flagcdn.com/w40/${k==='deu'?'de':'us'}.png" alt="" width="22" height="16" onerror="this.replaceWith(document.createTextNode('${k==='deu'?'DE':'US'}'))"></span>`:`<span class="dico" style="background:${DIC[k][0]}"><svg viewBox="0 0 24 24" width="18" height="18">${DIC[k][1]}</svg></span>`;
+const DCOLS=[['fb','Facebook','CPL-Inter'],['line','LINE','CPL-Inter'],['call','Call-in · Mail · Booking ERP','CPL-Inter'],['imthai','IMTHAI',''],['clmv','CLMV',''],['deu','CPLEx DEU',''],['usa','CPLEx USA','']];
+const BLG={cplinter:['CPL-Inter',900,87],imthai:['IMTHAI',720,135],clmv:['CLMV',720,151],cplex:['CPLEx',720,128]},DBR={imthai:'imthai',clmv:'clmv',deu:'cplex',usa:'cplex'};
+const blogo=(b,h,w)=>{const r=BLG[b][1]/BLG[b][2];let W=Math.round(h*r);if(w&&W>w){W=w;h=Math.round(w/r)}return `<img class="blg" src="assets/logo-${b}.png" alt="${BLG[b][0]}" style="width:${W}px;height:${h}px">`};
+const dLbl=([k,l],sz)=>{const b=DBR[k]||'cplinter',h=sz==='s'?(DBR[k]&&!(k==='deu'||k==='usa')?18:14):sz==='m'?15:17,w=sz==='s'?84:sz==='m'?92:100;
+ const sub=DBR[k]?(k==='deu'||k==='usa'?`<span class="dcty"><img src="https://flagcdn.com/w40/${k==='deu'?'de':'us'}.png" alt="" width="16" height="12" onerror="this.remove()">${k==='deu'?'DEU':'USA'}</span>`:''):`<span class="dch">${l}</span>`;
+ return `${DBR[k]?'':dIco(k)}<span class="dlt">${blogo(b,h,w)}${sub}</span>`};
+const lvOf=d=>LV.filter(x=>x.d===d);const lvP=d=>[...new Set(lvOf(d).map(x=>x.person))];
+const lvHelp=(d,p)=>DT_P.filter(x=>x!==p&&!lvP(d).includes(x));
+const canLv=p=>isBoss()||(me()||{}).id===p;
+let DTH=null;
+function dutyToday(){const m=me();if(!m||!DT_P.includes(m.id))return '';const t=new Date(TODAY+'T00:00:00').getDay();if(t===0||t===6)return '';const o=dutyOf(TODAY),off=lvP(TODAY),L=DCOLS.filter(([k])=>o[k]===m.id);
+ const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+ let it;if(off.includes(m.id))it=`<span class="dti dlv"><b>วันนี้ลา</b><small>${lvHelp(TODAY,m.id).join(', ')||'—'} ดูแทน</small></span>`;
+ else{const H=DCOLS.filter(([k])=>off.includes(o[k])&&lvHelp(TODAY,o[k]).includes(m.id));if(!L.length&&!H.length)return '';
+  it=L.map(c=>`<span class="dti">${dLbl(c,'s')}</span>`).join('')+H.map(c=>`<span class="dti dhp">${dLbl(c,'s')}<em>ช่วยดู · ${esc(o[c[0]])} ลา</em></span>`).join('')}
+ return `<div class="info duty"><b>${ico}เวรวันนี้</b>${it}<button class="r lk" data-sub="duty" style="margin-left:auto;font-weight:600">ตารางเวร</button></div>`}
+function pageDuty(){
+ const today=TODAY,wk=new Date(today+'T00:00:00').getDay(),isWE=wk===0||wk===6,me_=(me()||{}).id||'',t=dutyOf(today),offT=lvP(today);
+ const cols=DCOLS,hl=DTH===null?(DT_P.includes(me_)?me_:''):DTH;
+ const mine=cols.filter(([k])=>t[k]===me_);
+ const card=c=>{const k=c[0],p=t[k],lv=offT.includes(p);return `<div class="dcard${p===me_&&!lv?' me':''}${lv?' lv':''}"><span class="dl">${dLbl(c,'l')}</span><span class="dcr">${pchip(p,p===me_&&!lv,lv)}${lv?`<small>${lvHelp(today,p).join(', ')} ช่วยดู</small>`:''}</span></div>`};
+ const m=DTM||today.slice(0,7),[y,mo]=m.split('-').map(Number),days=[];for(let d=new Date(y,mo-1,1);d.getMonth()===mo-1;d.setDate(d.getDate()+1))days.push(dKey(d));
+ const MO=[];{const d=new Date();for(let i=-(d.getMonth()+(d.getFullYear()-2026)*12);i<=6;i++){const x=new Date(d.getFullYear(),d.getMonth()+i,1);MO.push(dKey(x).slice(0,7))}}
+ const dl=d=>{const x=new Date(d+'T00:00:00');return `<span class="dwd">${x.toLocaleDateString('th-TH',{weekday:'short'})}</span><span class="ddn">${x.getDate()}</span>`};
+ const cell=(p,off)=>{const lv=off.includes(p);return pchip(p,!lv&&!!hl&&p===hl,lv,!!hl&&p!==hl&&!lv)};
+ const row=d=>{const w=new Date(d+'T00:00:00').getDay(),off=lvP(d),L=lvOf(d);
+  if(w===0||w===6)return `<tr class="we${d===today?' today':''}"><td>${dl(d)}</td><td colspan="${cols.length}" class="weh">วันหยุด</td><td>${lvCell(L)}</td></tr>`;
+  const o=dutyOf(d);return `<tr class="${d===today?'today':''}${w===1?' wk1':''}"><td>${dl(d)}</td>${cols.map(([k],i)=>`<td class="${i===3?'gsep':''}">${cell(o[k],off)}</td>`).join('')}<td>${lvCell(L)}</td></tr>`};
+ const lvCell=L=>L.map(x=>`<span class="lvt" style="--c:${DCOL[x.person]||'var(--mu)'}" title="${esc(x.note||'')}">${esc(x.person)} ลา${canLv(x.person)?`<button type="button" data-lvx="${x.id}" aria-label="ลบ">✕</button>`:''}</span>`).join('');
+ return `<div class="pn"><h3>เวรวันนี้ · ${new Date(today+'T00:00:00').toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'})}${isWE?' <span class="etag gy" style="margin-left:8px">วันหยุด</span>':''}</h3>${isWE?'<div class="empty">เสาร์-อาทิตย์ไม่มีเวร</div>':`${me_&&mine.length?`<div class="dme">เวรของฉัน: <b>${mine.map(x=>x[1]).join(', ')}</b>${offT.includes(me_)?' · <b style="color:var(--dgr)">วันนี้ลา</b>':''}</div>`:''}<div class="dgrid">${cols.map(card).join('')}</div>`}</div>
+ <div class="pn" style="margin-top:14px"><h3>ตารางเวร <select class="msel" id="dt_m" aria-label="เดือน">${MO.map(k=>`<option value="${k}"${k===m?' selected':''}>${new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</option>`).join('')}</select><select class="msel" id="dt_h" aria-label="ไฮไลต์">${[['','ทุกคน'],...DT_P.map(x=>[x,x])].map(([v,l])=>`<option value="${v}"${v===hl?' selected':''}>${v?'ไฮไลต์ '+l:'ไฮไลต์: ทุกคน'}</option>`).join('')}</select><button type="button" class="btn sm" data-lv style="margin-left:auto">+ ลงวันลา</button></h3>
+ <div class="scroll"><table class="jt dtt"><thead><tr><th>วันที่</th>${cols.map((c,i)=>`<th class="${i===3?'gsep':''}"><div class="dth">${dLbl(c,'m')}</div></th>`).join('')}<th>ลา</th></tr></thead><tbody>${days.map(row).join('')}</tbody></table></div></div>`}
+function pageJob(){
+ const base=(isSales()?mine(ROLE):J).filter(inJP);
+ if(FIL!=='keep'){JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};if(FIL==='p')JF.pay='p';else if(['open','new','nl','o','due','cr'].includes(FIL))JF.x=FIL;else if(FIL==='nc')JF.cd='none';else if(FIL==='erpf')JF.erp='follow';else if(STA.includes(FIL))JF.st=FIL;FIL='keep'}
+ const L=base.filter(j=>(!JF.st||(JF.st==='open'?!isDone(j):j.st===JF.st))&&(!JF.pay||j.pay===JF.pay)&&(!JF.erp||(JF.erp==='none'?!j.erp:j.erp===JF.erp))&&(!JF.cd||(JF.cd==='none'?!j.close:!!j.close))&&(!JF.fin||(JF.fin==='none'?!j.fin:j.fin===JF.fin))&&(!JF.q||[j.job,j.cus,j.awb,j.so,j.cty,j.sv].some(x=>String(x||'').toLowerCase().includes(JF.q.toLowerCase())))&&(!JF.x||(JF.x==='open'?!isDone(j):JF.x==='new'?isNewJ(j):JF.x==='old'?!isNewJ(j):JF.x==='due'?!isDone(j)&&j.close&&dleft(j)<=1&&dleft(j)>=0:JF.x==='nl'?!j.lead:JF.x==='o'?!j.inc:JF.x==='cr'?j.cr:JF.x==='nc'?!j.close&&j.st!=='CANCELED':true))).sort((a,b)=>(b.open||'').localeCompare(a.open||''));
+ const sc=!isSales();
+ const sum=base.reduce((a,j)=>a+(sc?(+j.inc||+j.net||0):share$(j)),0);
+ return ``+
+ kpi([[N(base.length),'งาน','','job|all'],[B(sum),'รายได้สุทธิ','','job|all'],[N(pend(base).length),'ค้างชำระ',pend(base).length?'var(--dgr)':'','job|p'],[N(base.filter(j=>!j.lead).length),'ยังไม่ผูก Lead','','job|nl']])+
+ `<div style="margin-top:14px">${perBar()}</div>
+ <div class="pn" style="padding:6px 8px"><div class="scroll"><table class="jt jt2"><thead><tr><th>Close Date</th><th>Job No.</th><th>ลูกค้า</th>${sc?'<th>เซลล์</th>':''}<th class="n inc">รายได้</th><th>สถานะงาน</th><th>ชำระเงิน</th><th>ERP / Financial</th><th></th></tr></thead><tbody>${L.map(j=>`<tr class="rc" data-ej="${j.id}"><td>${j.close?fd(j.close):'—'}</td><td>${jnoB(j)}<div class="jmeta"><span class="code" style="--c:${SCOL(j.sv)}">${j.sv}</span></div></td><td class="nm"><b>${cusB(j)}</b><div class="jmeta">${ltTag(j)} ${c3h(j.cty)}${(j.br2||j.br)?` · ${esc(j.br2||j.br)}`:''}</div>${!sc&&j.as?`<div>${shTag(j)}</div>`:''}</td>${sc?`<td>${j.as?`<div>${esc(sNm(j.s))} Owner</div><span class="shr">${esc(sNm(j.as))} Assistant</span>`:esc(sNm(j.s))}</td>`:''}<td class="n inc">${j.inc?N(j.inc,2):'—'}${j.as&&j.inc?`<div class="split">Net · ${N(share$(j),2)}</div>`:''}</td><td><button class="jst ${STC[j.st]}" data-adv="${j.id}">${j.st}</button></td><td><button class="pay ${j.pay}" data-pay="${j.id}">${j.pay==='d'?'ชำระแล้ว':'ค้างชำระ'}</button>${crTag(j)}</td><td><div class="stk2">${erpCell(j)}${finCell(j)}</div></td><td><button class="btn sm" data-ej="${j.id}">${j.inc?'แก้ไข':'ใส่ยอด'}</button></td></tr>`).join('')||`<tr><td colspan="14" class="empty">ไม่มีงาน</td></tr>`}</tbody></table></div></div>`;
+}
+function pageRep(){
+ const y0=new Date().getFullYear(),Y=RY||String(y0),ms=Array.from({length:12},(_,i)=>Y+'-'+String(i+1).padStart(2,'0')),cur=CUR;
+ const V=s=>ms.map(m=>m>cur?null:netOf(s.id,m));
+ const rows=SALES.map(s=>{const v=V(s),mx=Math.max(0,...v.map(x=>x||0)),t=v.reduce((a,x)=>a+(x||0),0);return `<tr><td class="nm"><b>${esc(s.name||s.id)}</b><div class="sub">${esc(s.team)}</div></td>${v.map(x=>`<td class="n" style="${x&&x===mx?'background:var(--okb);color:var(--ok);font-weight:600':''}">${x?N(x):'—'}</td>`).join('')}<td class="n"><b>${N(t)}</b></td></tr>`}).join('');
+ const tt=ms.map(m=>m>cur?null:SALES.reduce((a,s)=>a+netOf(s.id,m),0)),ta=tt.reduce((a,x)=>a+(x||0),0);
+ return `<div class="pn" style="padding:8px 10px"><h3 style="margin:6px 4px 8px">ยอดสุทธิรายเดือน<select class="msel" id="rp_y" aria-label="ปี">${[y0,y0-1].map(y=>`<option value="${y}"${String(y)===Y?' selected':''}>${'ปี '+(y+543)}</option>`).join('')}</select></h3><div class="scroll"><table><thead><tr><th>เซลล์</th>${ms.map(m=>`<th class="n">${new Date(+m.slice(0,4),+m.slice(5)-1,1).toLocaleDateString('th-TH',{month:'short'})}</th>`).join('')}<th class="n">รวม</th></tr></thead><tbody>${rows}<tr class="tot"><td><b>รวมทั้งทีม</b></td>${tt.map(x=>`<td class="n"><b>${x?N(x):'—'}</b></td>`).join('')}<td class="n"><b>${N(ta)}</b></td></tr></tbody></table></div></div>`;
+}
+
+const tabList=()=>[['home','ภาพรวม'],['job','งานปิดการขาย'],...(isSales()?[['my','งานของฉัน']]:[['rep','รายงานรายเดือน'],...(isBoss()?[['my','งานของฉัน']]:[])]),...(dutyOk()?[['duty','ตารางเวร']]:[]),...((isSales()&&(me()||{}).tm==='C'&&(()=>{try{return (HB.profile()||{}).role==='sales'}catch(e){return false}})())||(()=>{try{return (HB.profile()||{}).role==='sales_lead'}catch(e){return false}})()?[['so:TS','Tele sales'],['so:T','Clients'],['so:P','Pipeline'],['so:D','ภาพรวมทีม']]:[])];window.hbTabs=()=>tabList();
+function tabGrp(L,on,bt){const g=(()=>{try{return (HB.profile()||{}).role==='sales_lead'}catch(e){return false}})()&&L.some(x=>x[0].startsWith('so:'))&&L.some(x=>!x[0].startsWith('so:'));const B=([k,t])=>bt(k,t,on(k));if(!g)return{g,h:L.map(B).join('')};const R=(o,lab)=>`<div class="tg-r"><span class="tg-l${o?' off':''}">${o?'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M3 9h18"/><path d="M10 20v-6h4v6"/></svg>':'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'}${lab}</span>${L.filter(x=>x[0].startsWith('so:')===o).map(B).join('')}</div>`;return{g,h:R(false,'Online Team')+R(true,'Offline Team')}}
+const subTabs=()=>{const r=tabGrp(tabList(),k=>PAGE===k,(k,t,on)=>`<button class="${on?'on':''}" data-sub="${k}" role="tab">${t}</button>`);return `<div class="seg tabs2${r.g?' tgw':''}" style="margin-bottom:16px" role="tablist">${r.h}</div>`};
+function render(){try{erpSync()}catch(e){}
+ renderNav();
+ const c=$('ct');
+ c.innerHTML=`<div class="topr">${subTabs()}<span class="dtop">${DLBL}</span>${isBoss()?`<label class="vsel"><span>เซลล์</span><select id="vs_r" aria-label="เลือกเซลล์">${[['HEAD','ทุกคน'],...SALES.map(x=>[x.id,(x.name||x.id)+' · '+x.team])].map(([k,t])=>`<option value="${esc(k)}"${ROLE===k||(k==='HEAD'&&!isSales())?' selected':''}>${esc(t)}</option>`).join('')}</select></label>${PAGE==='job'?'<button class="btn p" data-nj>+ ลงงานปิดการขาย</button>':''}`:(PAGE==='job'||(PAGE==='home'&&isSales())?'<button class="btn p" data-nj>+ ลงงานปิดการขาย</button>':'')}</div>`+(PAGE==='duty'?pageDuty():PAGE==='job'?pageJob():PAGE==='rep'?pageRep():PAGE==='lead'?pageLead():PAGE==='cus'?pageCus():PAGE==='db'?pageDb():isSales()?homeSales():ROLE==='HEAD'?homeHead():homeCeo());
+}
+
+/* ---------- job entry ---------- */
+let PROFIT_OK=true,F={},SUG=[],BRAND_OK=true,ERP_OK=true,PROMO_OK=true,FIN_OK=true;
+const vatNet=(inc,br)=>br&&br.startsWith('CPLEx')?Math.round(inc/1.07*100)/100:inc;
+const SVC=['EAX','EAE','EAD','EAG','ETL','ETF','ESL','ESF','IAX','IAE','IAD','IAG','ITL','ITF','ISL','ISF','DOM','WH'];
+const CC=['DEU','USA','JPN','SGP','MYS','THA','GBR','AUS','CHN','HKG','CHE','TWN','PHL','NZL','ITA','KOR','CAN','VNM','ESP','NLD','IDN','FRA','SWE','IND','ARE','DNK','BEL','NOR','MAC','KWT','PRT','IRL','LAO','KHM','MMR','AUT','FIN','ISR','TUR','GRC','ZAF','SAU','QAT','BRA','MEX','POL','CZE','LKA','BGD','NPL','BRN','SVK','CHL','KAZ'];
+const STA=['PACKING','PAYMENT','BOOKED','RELEASED','ISSUE','CANCELED'];
+const opt=(L,v,e)=>(e!=null?`<option value="">${e}</option>`:'')+L.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}"${String(v)===String(k)?' selected':''}>${esc(t)}</option>`}).join('');
+const withV=(L,v)=>v&&!L.some(x=>(Array.isArray(x)?x[0]:x)===v)?[v,...L]:L;
+const meName=()=>{try{const n=(HB.profile()||{}).name||'';const m=SALES.find(s=>s.id===sCode(n));return m&&m.id}catch(e){return ''}};
+const prList=()=>{let a=[];try{a=HB.promos(((SALES.find(x=>x.id===F.s)||{}).tm)||'')||[]}catch(e){}return a};
+const chList=()=>{let a=[];try{a=HB.channels()||[]}catch(e){}return [...new Set([...a,...CH])]};
+const ctyOpt=v=>withV(CC,v).map(k=>[k,k+' · '+c3(k).n]);
+const brList=()=>{let a=[];try{a=HB.brands()||[]}catch(e){}return a.length?a:['CPL-INTER','CPLEx','CLMV','IMTHAI','CPLEx DEU','CPLEx GBP']};
+const LTJ={new:'New',repeat_inquiry:'New',active:'Active',winback:'Win-back'};const noN=v=>v==='ใหม่'?'New':v||'New';const isNewJ=j=>j.no==='ใหม่'||j.no==='New';
+const nextNo=()=>TODAY.slice(2,4)+TODAY.slice(5,7)+'-'+String(seq).padStart(4,'0');
+function openJob(j,lead){
+ const sid=meName()||(isSales()?ROLE:(SALES[0]||{}).id||'');
+ F=j?{...j}:{s:sid,cus:'',sv:'',cty:'',inc:'',net:'',no:'New',ch:'',br2:'',st:'PACKING',pay:'p',open:TODAY,close:'',awb:'',remark:'',as:'',lead:'',src:'',cid:null,br:(SALES.find(x=>x.id===sid)||{}).br||'CPL-INTER'};
+ F._edit=!!j;F.no=noN(F.no);if(lead)pickLead(lead,true);drawJob();if(j&&j.lead&&F.no==='เก่า'){HB.sb().from('leads').select('lead_type').eq('id',j.lead).single().then(({data})=>{if(data&&LTJ[data.lead_type]&&F.id===j.id&&F.no==='เก่า'){F.no=LTJ[data.lead_type];drawJob()}},()=>{})}$('dj').showModal();setTimeout(()=>$(j?'jinc':'jcus').focus(),50);
+}
+const fld=(l,html,o={})=>`<label class="f${o.c?' c'+o.c:''}"><span>${l}${o.rq?' <b class="rq">*</b>':''}</span>${html}</label>`;
+const dIn=(id,v)=>`<input class="in" id="${id}" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(v)}">`;
+function drawJob(){
+ erpSync();const isI=F.st==='ISSUE',sec=(n,t,b,cls)=>`<fieldset class="js${cls?' '+cls:''}"><legend><span class="js-n">${n}</span>${t}</legend><div class="two">${b}</div></fieldset>`;
+ const erpF=ERP_ON?fld('สถานะ ERP',`<select class="in" id="jerp">${opt([['','ยังไม่ระบุ'],['follow','ต้องตาม Booking ปิด ERP'],['closed','Closed job ERP']],F.erp||'')}</select>`):'';
+ $('fj').innerHTML=`<div class="js-main"><div class="js-hd"><h2 id="djt">${F._edit?'แก้ไขงาน '+esc(F.job):'ลงงานปิดการขาย'}</h2>${F.s?`<span class="js-tm">${esc(F.s)}</span>`:''}</div>
+ <div class="js-bd"><div class="js-col">
+ ${sec(1,'ข้อมูลงาน',`<div class="f sug c2"><span>Customer Name <b class="rq">*</b></span><input class="in" id="jcus" autocomplete="off" value="${esc(F.cus)}"><ul id="jsug" hidden></ul>${F.lead?`<div class="lchip"><b>Lead</b>${esc(F._ln||'#'+F.lead)}<button type="button" data-unl aria-label="ยกเลิก Lead" title="ยกเลิก Lead">✕</button></div>`:''}</div>
+  ${fld('Job No.',`<input class="in mono" id="jno" value="${esc(F.job||nextNo())}">`,{rq:1})}
+  ${fld('สถานะ Job',`<select class="in" id="jst">${opt(withV(STA,F.st),F.st)}</select>`)}
+  ${fld('Service',`<select class="in mono" id="jsv">${opt(withV(SVC,F.sv).map(k=>[k,k+' · '+(svDir(k)==='ในประเทศ'?'ในประเทศ':svDir(k)+' '+svType(k))]),F.sv,'—')}</select>`,{rq:1})}
+  ${fld('Country',`<select class="in mono" id="jcty">${opt(ctyOpt(F.cty),F.cty,'—')}</select>`,{rq:1})}
+  ${fld('Open Date',dIn('jopen',F.open))}
+  ${fld('Closed Date',dIn('jclose',F.close),{rq:1})}
+  ${fld('AWB/BL No.',`<input class="in mono" id="jawb" value="${esc(F.awb)}">`,{c:2})}
+`,'s1')}
+ ${sec(3,'ERP &amp; Financial Check',`${erpF}${fld('ตรวจยอดกับบัญชี',`<select class="in" id="jfin">${opt([['','ยังไม่ตรวจ'],['ok','ตรงกับบัญชี'],['diff','ไม่ตรงบัญชี']],F.fin||'')}</select>`)}`,'s3')}
+ </div><div class="js-col">
+ ${sec(2,'ยอดเงินและผู้รับผิดชอบ',`${fld('Sales',`<select class="in" id="jsl">${opt(withV(SALES.map(x=>[x.id,x.name||x.id]),F.s),F.s)}</select>`,{rq:1})}
+  ${fld('Assist',`<select class="in" id="jas">${opt(SALES.filter(x=>x.id!==F.s).map(x=>[x.id,x.name||x.id]),F.as,'—')}</select>`)}
+  ${fld(isOffS(F.s)?'ยอดขาย':'Income',`<span class="nf" data-u="บาท"><input class="in" id="jinc" inputmode="decimal" value="${F.inc?N(F.inc,2):''}"></span><span class="split" id="jsplit">${F.as&&F.inc?`Net · ${F.s} ${N(F.inc/2,2)} / ${F.as} ${N(F.inc/2,2)}`:''}</span>`,{c:isOffS(F.s)?1:2})}${isOffS(F.s)?fld('กำไร',`<span class="nf" data-u="บาท"><input class="in" id="jpf" inputmode="decimal" value="${F.pf!=null&&F.pf!==''?N(F.pf,2):''}"></span>`):''}
+  ${fld('สถานะการชำระเงิน',`<select class="in" id="jpay">${opt([['p','Pending'],['d','Done']],F.pay)}</select>`)}
+  ${fld('ชำระแบบ',`<select class="in" id="jcr">${opt([['','เงินสด / โอน'],['1','เครดิต']],F.cr?'1':'')}</select>`)}
+  ${F.cr?fld('เครดิต (วัน)',`<span class="nf" data-u="วัน"><input class="in" id="jcdays" inputmode="numeric" maxlength="3" value="${crDays()??''}"></span>`)+fld('ครบกำหนดชำระ',dIn('jcdue',F.cdue),{rq:1})+`<div class="crinfo c2${F.cdue?'':' hid'}" id="jcinfo">${crInfo()}</div>`:''}
+  ${fld('โปรโมชันที่ใช้',`<select class="in" id="jpromo">${opt(withV(prList(),F.promo),F.promo||'','ไม่ได้ใช้โปรโมชัน')}</select>`,{c:2})}`,'s2')}
+ ${sec(4,'ข้อมูลจาก Lead',`${fld('ประเภทลูกค้า',`<select class="in" id="jnew">${opt([['New','New'],['Active','Active'],['Win-back','Win-back'],...(F.no==='เก่า'?[['เก่า','เก่า (ไม่ระบุ)']]:[])],F.no||'New')}</select>`)}
+  ${fld('ช่องทาง',`<select class="in" id="jch">${opt(withV(chList().filter(c=>c!=='Walk-in'||/CPLEx/i.test((SALES.find(x=>x.id===F.s)||{}).team||'')),F.ch),F.ch,'—')}</select>`)}
+  ${fld('Brand',`<select class="in" id="jbrand">${opt(withV(brList(),F.br2),F.br2,'—')}</select>`,{c:2})}`,'auto')}
+ </div></div>
+ <div class="js-ft"><button type="button" class="btn" data-close>ยกเลิก</button><button class="btn p" type="submit">บันทึก</button></div></div>
+ <aside class="js-rm"><label class="js-rmh" for="jrem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Remark${isI?'<b class="rq">*</b>':''}</label><textarea class="in" id="jrem">${esc(F.remark)}</textarea></aside>`;
+}
+const pnum=v=>+String(v).replace(/[^\d.]/g,'')||0;
+function pickLead(l,q){
+ F.lead=l.id;F._ln=l.name;if(!F._edit||!F.cus)F.cus=l.name||F.cus;F.cid=l.customer_id||F.cid;F.ch=l.channel||F.ch;F.br2=brN(l.brand)||F.br2;F.src=l.ads||F.src;if(l.promo&&!F.promo)F.promo=l.promo;
+ F.no=l.ads==='ลูกค้าเก่า'&&(!l.lead_type||l.lead_type==='new'||l.lead_type==='repeat_inquiry')?'Active':l.lead_type&&LTJ[l.lead_type]?LTJ[l.lead_type]:'New';
+ const c=ctyCode(l.country);if(!F.cty&&CC.includes(c))F.cty=c;if(!F.sv)F.sv=leadSv(l);
+ if(!q)drawJob()}
+function pickCus(c){F.cus=c.name;F.cid=c.id;const l=J.filter(x=>String(x.cid)===String(c.id)&&x.close&&x.id!==F.id).map(x=>x.close).sort().pop();F.no=!l?'New':(Date.parse(TODAY)-Date.parse(l))/864e5<=90?'Active':'Win-back';drawJob()}
+const fj=$('fj');
+let _sq=0,_st=null;
+async function cusSearch(q){const id=++_sq,sb=HB.sb(),like='%'+q.replace(/[%_,()]/g,' ').trim()+'%';
+ const lc='id,name,ads,channel,brand,sales,status,date,dir,svc,country,team,customer_id,fu,promo';
+ let lr=await sb.from('leads').select(lc+',lead_type').ilike('name',like).order('date',{ascending:false}).limit(6);if(lr.error)lr=await sb.from('leads').select(lc).ilike('name',like).order('date',{ascending:false}).limit(6);
+ const cr=await sb.from('customers').select('id,name,owner').ilike('name',like).limit(4);
+ if(id!==_sq)return;const ul=$('jsug');if(!ul)return;
+ SUG=[...(lr.data||[]).map(x=>({k:'l',x})),...(cr.data||[]).map(x=>({k:'c',x}))];
+ ul.hidden=!SUG.length;ul.innerHTML=SUG.map((o,i)=>o.k==='l'?`<li data-sg="${i}"${i?'':' class="on"'}><b class="ltag">Lead</b>${esc(o.x.name)}<span>${fd(o.x.date)} · ${esc(o.x.ads||o.x.channel||'')} · ${esc(o.x.sales||'')} · ${esc(o.x.status||'')}</span></li>`:`<li data-sg="${i}"${i?'':' class="on"'}><b class="ltag ctag">ลูกค้า</b>${esc(o.x.name)}<span>${esc(o.x.owner||'')}</span></li>`).join('')}
+const pickSug=i=>{const o=SUG[+i];if(!o)return;$('jsug').hidden=true;if(o.k==='l')pickLead(o.x);else pickCus(o.x)};
+const crBase=()=>F.close||F.open||TODAY,dAddI=(d,n)=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return dKey(x)};
+const crDays=()=>F.cdue?Math.round((Date.parse(F.cdue)-Date.parse(crBase()))/864e5):null;
+const crInfo=()=>{if(!F.cdue)return '';const d=crDays(),l=Math.round((Date.parse(F.cdue)-Date.parse(TODAY))/864e5);return `เครดิต ${d} วัน นับจาก ${F.close?'Closed Date':F.open?'Open Date':'วันนี้'} · ครบ ${fd(F.cdue)} · ${l<0?'เลยมา '+(-l)+' วัน':l===0?'ครบวันนี้':'อีก '+l+' วัน'}`};
+const crSync=src=>{const i=$('jcinfo');if(i){i.textContent=crInfo();i.classList.toggle('hid',!F.cdue)}if(src!=='days'){const d=$('jcdays');if(d)d.value=crDays()??''}if(src!=='due'){const u=$('jcdue');if(u)u.value=F.cdue?fd(F.cdue):''}};
+fj.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='jcdays'){t.value=t.value.replace(/\D/g,'').slice(0,3);F.cdue=t.value?dAddI(crBase(),+t.value):'';crSync('days');return}
+ if(t.id==='jcus'){F.cus=t.value;F.cid=null;clearTimeout(_st);const q=t.value.trim();if(q.length<2){$('jsug').hidden=true;return}_st=setTimeout(()=>cusSearch(q),220);return}
+ if(t.id==='jinc'){F.inc=pnum(t.value);const sp=$('jsplit');if(sp)sp.textContent=F.as&&F.inc?`Net · ${F.s} ${N(F.inc/2,2)} / ${F.as} ${N(F.inc/2,2)}`:'';return}
+ if(t.id==='jnet'){F.net=pnum(t.value);return}
+ if(t.id==='jpf'){F.pf=t.value.trim()===''?'':pnum(t.value);return}
+ if(t.id==='jcdue'){let v=t.value.replace(/\D/g,'').slice(0,8);t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v;const m=t.value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);F.cdue=m?m[3]+'-'+m[2]+'-'+m[1]:'';crSync('due');return}
+ if(t.id==='jclose'||t.id==='jopen'){let v=t.value.replace(/\D/g,'').slice(0,8);t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v;const m=t.value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);F[t.id==='jclose'?'close':'open']=m?m[3]+'-'+m[2]+'-'+m[1]:'';if(F.cr&&m){const d=+(($('jcdays')||{}).value||'');if(d){F.cdue=dAddI(crBase(),d);crSync('days')}else crSync('due')}return}
+ const m={jno:'job',jawb:'awb',jrem:'remark'};if(m[t.id])F[m[t.id]]=t.value});
+fj.addEventListener('change',e=>{const t=e.target,m={jfin:'fin',jpromo:'promo',jerp:'erp',jas:'as',jsl:'s',jsv:'sv',jcty:'cty',jnew:'no',jch:'ch',jbrand:'br2',jpay:'pay',jst:'st'};if(t.id==='jcr'){F.cr=t.value==='1';return drawJob()}if(m[t.id]){F[m[t.id]]=t.value;
+ if(t.id==='jst'||t.id==='jas'||t.id==='jsl'){if(t.id==='jsl'&&F.as===F.s)F.as='';drawJob()}if(t.id==='jsl'){const s=SALES.find(x=>x.id===t.value);if(s)F.br=s.br}}});
+fj.addEventListener('focusout',e=>{if(e.target.id==='jcus')setTimeout(()=>{if(document.activeElement!==$('jcus')){const u=$('jsug');if(u)u.hidden=true;_sq++}},200)});
+fj.addEventListener('keydown',e=>{if(e.target.id==='jcus'&&e.key==='Enter'){e.preventDefault();const li=$('jsug').querySelector('li.on');if(li&&!$('jsug').hidden)pickSug(li.dataset.sg)}});
+fj.addEventListener('click',e=>{const b=e.target.closest('button,li');if(!b)return;const d=b.dataset;
+ if(d.sg!=null)return pickSug(d.sg);if(d.unl!=null){F.lead='';F._ln='';drawJob()}});
+fj.addEventListener('submit',async e=>{e.preventDefault();
+ const need=[['jcus',!F.cus.trim()],['jsv',!F.sv],['jcty',!F.cty],['jno',!(F.job||(F._edit?'':nextNo())).trim()],['jclose',!F.close],['jrem',F.st==='ISSUE'&&!String(F.remark||'').trim()],['jcdue',!!F.cr&&!F.cdue]].filter(x=>x[1]);
+ fj.querySelectorAll('.in.em').forEach(x=>x.classList.remove('em'));need.forEach(([id])=>$(id)&&$(id).classList.add('em'));
+ if(need.length){$(need[0][0]).focus();toast('กรอกช่องที่มี * ให้ครบ');return}
+ const no=(F.job||nextNo()).trim();
+ const o={job:no,s:F.s,as:F.as||'',lead:F.lead||'',cid:F.cid||null,src:F.src||'',cus:F.cus.trim(),sv:F.sv,cty:F.cty,inc:+F.inc||0,net:F.as?(+F.inc||0)/2:(+F.inc||0),no:F.no||'New',ch:F.ch,br:F.br,br2:F.br2,st:F.st,pay:F.pay,open:F.open,close:F.close,pt:F.pt,awb:F.awb,so:F.so,remark:F.remark,promo:F.promo||'',fin:F.fin||'',erp:ERP_ON?(F.erp||''):(F.erp||''),cr:!!F.cr,cdue:F.cr?F.cdue||'':'',pf:isOffS(F.s)?(F.pf===''||F.pf==null?null:+F.pf):null};
+ const btn=fj.querySelector('[type=submit]');btn.disabled=true;const sb=HB.sb();
+ try{
+  if(!F._edit&&!o.cid){const{data:ex}=await sb.from('customers').select('id').ilike('name',o.cus).limit(1);if(ex&&ex[0])o.cid=ex[0].id;else{const{data:c}=await sb.from('customers').insert({name:o.cus,owner:o.s||null}).select('id').single();if(c)o.cid=c.id}}
+  let row=toRow(o);if(!BRAND_OK)delete row.brand;if(!PROMO_OK)delete row.promo;if(!FIN_OK)delete row.fin;if(!PROFIT_OK)delete row.profit;if(!ERP_OK){delete row.erp;delete row.credit;delete row.credit_due}
+  const go=()=>F._edit?sb.from('sales_jobs').update(row).eq('id',F.id).select().single():sb.from('sales_jobs').insert(row).select().single();
+  let{data,error}=await go();
+  if(error&&/\bfin\b/.test(error.message||'')){FIN_OK=false;delete row.fin;({data,error}=await go())}
+  if(error&&/promo/.test(error.message||'')){PROMO_OK=false;delete row.promo;({data,error}=await go())}if(error&&/profit/.test(error.message||'')){PROFIT_OK=false;delete row.profit;({data,error}=await go())}
+  if(error&&/brand/.test(error.message||'')){BRAND_OK=false;delete row.brand;({data,error}=await go())}
+  if(error&&/erp|credit/.test(error.message||'')){ERP_OK=false;delete row.erp;delete row.credit;delete row.credit_due;({data,error}=await go())}
+  if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return}
+  const nj=data?fromRow(data):fromRow({...toRow(o),id:F.id});if(F._edit){const k=J.findIndex(x=>String(x.id)===String(F.id));if(k>=0)J[k]=nj}else{J.unshift(nj);seq++}
+  if(!F._edit&&o.lead){try{const{data:l}=await sb.from('leads').select('status,deal_amt,detail,customer_id').eq('id',o.lead).single();if(l){const dt={...(l.detail||{})},g=MG(o.sv),sv=g==='Sea'?'Sea':g==='Truck'?'Truck':'Air',dir=o.sv[0]==='I'?'นำเข้า':'ส่งออก',up={status:ST.Y};
+   if(!+l.deal_amt&&!(dt.deals||[]).length){up.deal_amt=o.net||o.inc||0;up.deal_date=o.close;dt.cl={dir,svc:sv,cty:cname(o.cty)}}else dt.deals=[...(dt.deals||[]),{d:o.close,a:o.net||o.inc||0,dr:dir,s:sv,c:cname(o.cty)}];
+   up.detail=dt;if(!l.customer_id&&o.cid)up.customer_id=o.cid;await sb.from('leads').update(up).eq('id',o.lead)}}catch(e){}}
+  SALES.forEach(s=>s.trend=MK.map(k=>J.filter(j=>(j.s===s.id||j.as===s.id)&&inM(j,k)).reduce((a,j)=>a+share$(j),0)/1000));
+  toast(F._edit?'บันทึกแล้ว':'ลงงาน '+no+' แล้ว');$('dj').close();render();
+ }finally{btn.disabled=false}
+});
+
+/* ---------- new customer (quick) ---------- */
+let SALID='';
+function openSal(id){SALID=id;const s=SALES.find(x=>x.id===id),g=s.sal>1?s.sal:0;$('fc').innerHTML=`<h2 id="dct">ตั้งค่าเป้า · ${esc(id)}</h2><div class="sub" style="margin-bottom:14px">${esc(s.team)}</div><div class="f"><span>เงินเดือน (บาท) <b class="rq">*</b></span><span class="nf" data-u="บาท"><input class="in" id="csal" inputmode="decimal" value="${g?N(g):''}"></span></div><div class="two"><div class="f"><span>เป้าขั้น 1% (บาท) <b class="rq">*</b></span><span class="nf" data-u="บาท"><input class="in" id="ct1" inputmode="decimal" value="${s.t1&&g?N(s.t1):''}"></span></div><div class="f"><span>เป้าขั้น 2% (บาท) <b class="rq">*</b></span><span class="nf" data-u="บาท"><input class="in" id="ct2" inputmode="decimal" value="${s.t2&&g?N(s.t2):''}"></span></div></div><div class="sum"><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn" data-close>ยกเลิก</button><button class="btn p" type="submit">บันทึก</button></span></div>`;$('dc').showModal();setTimeout(()=>$('csal').focus(),50);
+ $('csal').oninput=()=>{const v=pnum($('csal').value);if(!$('ct1').dataset.t)$('ct1').value=v?N(v*20):'';if(!$('ct2').dataset.t)$('ct2').value=v?N(v*30):''};['ct1','ct2'].forEach(k=>$(k).addEventListener('input',()=>{$(k).dataset.t=1;const v=pnum($(k).value);$(k).value=v?N(v):''}))}
+$('fc').addEventListener('submit',async e=>{e.preventDefault();const v=pnum($('csal').value);if(!v){toast('กรุณาใส่เงินเดือน');return}
+ const t1=pnum($('ct1').value)||v*20,t2=pnum($('ct2').value)||v*30;if(t2<t1){toast('เป้าขั้น 2% ต้องมากกว่าขั้น 1%');return}
+ let{error}=await HB.sb().from('sales_targets').upsert({sales:SALID,salary:v,t1,t2,updated_at:new Date().toISOString()});if(error&&/t1|t2/.test(error.message||''))({error}=await HB.sb().from('sales_targets').upsert({sales:SALID,salary:v,updated_at:new Date().toISOString()}));if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return}
+ $('dc').close();toast('บันทึกแล้ว');await reload()});
+document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
+
+/* ---------- page actions ---------- */
+$('ct').addEventListener('change',e=>{const t=e.target;if(t.id==='vs_r'){ROLE=t.value;PAGE=PAGE==='duty'&&!dutyOk()?'home':PAGE;try{localStorage.setItem('hb-role',ROLE)}catch(er){}return render()}if(t.id==='tg_m'){SM=t.value;return render()}if(t.id==='hp_p'){HP=t.value;return render()}if(t.id==='rp_y'){RY=t.value;return render()}if(t.id==='dt_m'){DTM=t.value;return render()}if(t.id==='dt_h'){DTH=t.value;return render()}if(t.id==='jf_st'||t.id==='jf_pay'||t.id==='jf_x'||t.id==='jf_erp'||t.id==='jf_fin'||t.id==='jf_cd'){JF[t.id.slice(3)]=t.value;FIL='keep';return render()}if(t.id==='jp_p'){JP={p:t.value,f:'',t:''};return render()}if(t.id==='jp_f'||t.id==='jp_t'){const v=iso(t.value);if(!v)return;const[a,b]=jpRange();JP={p:'c',f:t.id==='jp_f'?v:a,t:t.id==='jp_t'?v:b};render()}});
+$('ct').addEventListener('input',e=>{const t=e.target;if(t.id==='jp_f'||t.id==='jp_t'){let v=t.value.replace(/\D/g,'').slice(0,8);t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v}});
+$('ct').addEventListener('click',e=>{const sb=e.target.closest('[data-sub]');if(sb){if(sb.dataset.sub==='my'){try{HB.go('F')}catch(er){}return}if(sb.dataset.sub.startsWith('so:')){try{parent.hbSo(sb.dataset.sub.slice(3))}catch(er){}return}PAGE=sb.dataset.sub;return render()}const b=e.target.closest('[data-nj],[data-nc],[data-adv],[data-pay],[data-ej],[data-go],[data-jv],[data-fil],[data-ck],[data-cbd],[data-ld],[data-lj],[data-lfil],[data-cx],[data-cj],[data-sal],[data-ld2],[data-cu2],[data-kp],[data-jfx]');if(!b)return;const d=b.dataset;
+ if(d.nj!=null)return openJob();if(d.lj)return openJob(null,(LD.find(x=>String(x.id)===d.lj)||{}).raw);if(d.sal)return openSal(d.sal);if(d.lfil){LFIL=d.lfil;return render()}if(d.cx){COPEN=COPEN===d.cx?'':d.cx;return render()}if(d.cj)return openJob(null,null,CUS.find(c=>c.code===d.cj));
+ if(b.hasAttribute('data-jfx')){JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};FIL='keep';return render()}if(d.kp){const[p,f]=d.kp.split('|');if(PAGE!=='job')JP={p:'m',f:'',t:''};PAGE=p;FIL=f||'all';return render()}if(d.go==='lead'){try{HB.go('L')}catch(e){}return}if(d.go==='F'){try{HB.go('F')}catch(e){}return}if(d.go){PAGE=d.go;return render()}if(d.ld2){try{HB.lead(+d.ld2||d.ld2)}catch(e){}return}if(d.cu2){try{HB.cus(d.cu2)}catch(e){}return}if(d.jv){JV=d.jv;return render()}if(d.fil){FIL=d.fil;return render()}
+ const j=J.find(x=>String(x.id)===(d.adv||d.pay||d.ej));
+ if(j&&j.ro&&(d.adv||d.pay))return toast('รายการนี้มาจาก Lead');if(j&&j.ro&&d.ej)return openJob({...j,id:null,job:'',ro:0,_conv:1});
+ if(d.adv&&j){const i=STS.indexOf(j.st),st=STS[Math.min(STS.length-1,i+1)];return upd(j,{status:st},()=>{j.st=st;toast(j.job+' → '+st)})}
+ if(d.pay&&j){const p=j.pay==='d'?'p':'d';return upd(j,{pay:p},()=>{j.pay=p;toast(j.job+(p==='d'?' ชำระแล้ว':' ค้างชำระ'))})}
+ if(d.ej&&j)return openJob(j);
+ if(d.ck!=null){const L=CKD[(me()||{}).br==='CPLExJJ'?'BR':'HO'][+d.ck];L[1]=L[1]>=L[2]?0:L[2];return render()}
+ if(d.cbd!=null){CB[ROLE].splice(+d.cbd,1);toast('บันทึกผลการโทรแล้ว');return render()}
+ if(d.ld!=null){b.closest('.row').remove();toast('ย้ายไปติดตามแล้ว')}
+});
+async function upd(j,o,ok){const{error}=await HB.sb().from('sales_jobs').update(o).eq('id',j.id);if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return}ok();render()}
+function openLv(){const mi=(me()||{}).id,P=isBoss()?DT_P:DT_P.filter(x=>x===mi);if(!P.length){toast('ลงวันลาได้เฉพาะเจ้าของเวร');return}
+ $('fl').innerHTML=`<h2 id="dlt">ลงวันลา</h2><div class="f"><span>คนที่ลา <b class="rq">*</b></span><select class="in" id="lv_p">${P.map(x=>`<option value="${x}"${x===mi?' selected':''}>${x}</option>`).join('')}</select></div><div class="two"><div class="f"><span>ตั้งแต่วันที่ <b class="rq">*</b></span>${dIn('lv_f',TODAY)}</div><div class="f"><span>ถึงวันที่</span>${dIn('lv_t','')}</div></div><div class="f"><span>หมายเหตุ</span><input class="in" id="lv_n" maxlength="120"></div><div class="sum"><span style="margin-left:auto;display:flex;gap:8px"><button type="button" class="btn" data-close>ยกเลิก</button><button class="btn p" type="submit">บันทึก</button></span></div>`;$('dl').showModal()}
+$('fl').addEventListener('submit',async e=>{e.preventDefault();const p=$('lv_p').value,a=iso($('lv_f').value),b=iso($('lv_t').value)||a;if(!p||!a){toast('กรุณาใส่วันที่ลา');return}if(b<a){toast('วันที่สิ้นสุดต้องไม่ก่อนวันเริ่ม');return}
+ const ds=[];for(let d=new Date(a+'T00:00:00');dKey(d)<=b&&ds.length<62;d.setDate(d.getDate()+1)){const w=d.getDay();if(w!==0&&w!==6)ds.push(dKey(d))}
+ const ex=new Set(LV.filter(x=>x.person===p).map(x=>x.d)),rows=ds.filter(d=>!ex.has(d)).map(d=>({d,person:p,note:$('lv_n').value.trim()||null,created_by:(HB.profile()||{}).name||null}));
+ if(!rows.length){$('dl').close();toast('มีวันลานี้อยู่แล้ว');return}
+ const{error}=await HB.sb().from('duty_leave').insert(rows);if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return}$('dl').close();toast('ลงวันลาแล้ว');await reload()});
+$('ct').addEventListener('click',async e=>{if(e.target.closest('[data-lv]'))return openLv();const x=e.target.closest('[data-lvx]');if(!x)return;const{error}=await HB.sb().from('duty_leave').delete().eq('id',x.dataset.lvx);if(error){toast('ลบไม่สำเร็จ: '+error.message);return}toast('ลบวันลาแล้ว');await reload()});
+async function reload(){await loadAll();render()}
+(async()=>{
+ try{const pd=parent.document.documentElement,t=pd.dataset.theme;if(t)document.documentElement.dataset.theme=t;const cs=parent.getComputedStyle(pd),me=document.documentElement.style;['bg','card','fld','tx','mu','bd','br','pr','lt','nv','ac','ok','okb','wn','wnb','er','erb','inf','infb','gy','gyb','dgr','suc','sh','sh-1','sh-pop','sh-pr','sh-raise','r-xs','r-sm','r-md','r-lg','r-xl'].forEach(k=>{const v=cs.getPropertyValue('--'+k).trim();if(v)me.setProperty('--'+k,v)});if(cs.getPropertyValue('--sh').trim())me.setProperty('--sh-1',cs.getPropertyValue('--sh').trim());document.documentElement.style.colorScheme=t==='dark'?'dark':'light'}catch(e){}
+ if(!HB||!HB.profile()){$('ct').innerHTML='<div class="empty">ไม่มีสิทธิ์เข้าถึง</div>';return}
+ $('ct').innerHTML='<div class="empty">กำลังโหลด…</div>';
+ await loadAll();
+ let r0='';try{r0=localStorage.getItem('hb-role')||''}catch(e){}
+ ROLE=ROLES.some(x=>x[0]===r0)?r0:'HEAD';
+ {const p=HB.profile()||{};if(p.role==='sales_lead'&&!r0)ROLE='HEAD';if(!['admin','sales_lead'].includes(p.role)){const nm=sCode(p.name);if(!SALES.some(x=>x.id===nm))SALES.push({id:nm,name:nm,team:'',br:'CPL-INTER',sal:0,trend:MK.map(()=>0)});ROLES=[[nm,nm]];ROLE=nm;document.body.classList.add('notb')}}
+ $('role').innerHTML=ROLES.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');$('role').value=ROLE;
+ document.body.classList.add('notb');window.hbPage=p=>{PAGE=p;render()};window.hbSetRole=v=>{ROLE=v;PAGE='home';try{localStorage.setItem('hb-role',ROLE)}catch(er){}render()};try{(parent.HB_roles||(()=>{}))(ROLES,ROLE)}catch(e){}
+ render();if(DBERR)toast('โหลดข้อมูลงานไม่สำเร็จ: '+DBERR);
+})();
+}
+
+/* custom dropdown for every <select> */
+(()=>{const esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');let M=null,S=null,items=[],hi=-1;const CK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+ const close=()=>{if(M){M.remove();M=null}if(S){S.classList.remove('ddopen');S=null}};
+ const pick=i=>{const o=items[i];if(!o||!S)return;const sel=S;if(sel.value!==o.v){sel.value=o.v;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}close();sel.focus()};
+ const mark=i=>{hi=i;M.querySelectorAll('.dd-o').forEach(e=>e.classList.toggle('hi',+e.dataset.i===i));const e=M.querySelector(`.dd-o[data-i="${i}"]`);if(e){const L=e.parentNode;if(e.offsetTop<L.scrollTop)L.scrollTop=e.offsetTop;else if(e.offsetTop+e.offsetHeight>L.scrollTop+L.clientHeight)L.scrollTop=e.offsetTop+e.offsetHeight-L.clientHeight}};
+ const paint=q=>{const L=M.querySelector('.dd-l'),k=(q||'').trim().toLowerCase(),mono=S.classList.contains('mono');
+  const vis=items.map((o,i)=>[o,i]).filter(([o])=>!k||o.t.toLowerCase().includes(k)||o.v.toLowerCase().includes(k));
+  L.innerHTML=vis.length?vis.map(([o,i])=>`<div class="dd-o${mono?' mono':''}${o.v===S.value?' on':''}${o.v===''?' e':''}" data-i="${i}"><span>${esc(o.t)}</span>${CK}</div>`).join(''):'<div class="dd-n">ไม่พบ</div>';
+  mark(vis.length?(vis.find(([o])=>o.v===S.value)||vis[0])[1]:-1)};
+ const place=()=>{if(!M||!S)return;const r=S.getBoundingClientRect(),h=M.offsetHeight,vh=innerHeight,vw=innerWidth;
+  M.style.minWidth=r.width+'px';const w=M.offsetWidth;let left=Math.min(r.left,vw-w-8),top=r.bottom+6;if(top+h>vh-8&&r.top-h-6>8)top=r.top-h-6;
+  const pr=M.offsetParent&&M.offsetParent!==document.body?M.offsetParent.getBoundingClientRect():{left:0,top:0};M.style.left=(Math.max(8,left)-pr.left)+'px';M.style.top=(top-pr.top)+'px'};
+ const open=sel=>{close();if(sel.disabled)return;S=sel;S.classList.add('ddopen');items=[...sel.options].map(o=>({v:o.value,t:o.textContent}));
+  M=document.createElement('div');M.className='dd';M.setAttribute('role','listbox');const srch=items.length>10;
+  M.innerHTML=(srch?'<input class="dd-q" placeholder="ค้นหา">':'')+'<div class="dd-l"></div>';(sel.closest('dialog')||document.body).appendChild(M);paint('');place();
+  if(srch){const q=M.querySelector('.dd-q');q.addEventListener('input',()=>{paint(q.value);place()});setTimeout(()=>q.focus(),0)}
+  M.addEventListener('mousedown',e=>{if(!e.target.closest('.dd-q'))e.preventDefault()});
+  M.addEventListener('mousemove',e=>{const o=e.target.closest('.dd-o');if(o&&+o.dataset.i!==hi)mark(+o.dataset.i)});
+  M.addEventListener('click',e=>{const o=e.target.closest('.dd-o');if(o)pick(+o.dataset.i)})};
+ document.addEventListener('mousedown',e=>{const sel=e.target.closest('select');if(sel&&!sel.multiple){e.preventDefault();if(S===sel){close();return}sel.focus();open(sel);return}if(M&&!M.contains(e.target))close()},true);
+ document.addEventListener('keydown',e=>{
+  if(M){const vis=[...M.querySelectorAll('.dd-o')].map(x=>+x.dataset.i),p=vis.indexOf(hi);
+   if(e.key==='Escape'){e.preventDefault();const s=S;close();s&&s.focus()}
+   else if(e.key==='ArrowDown'){e.preventDefault();if(vis.length)mark(vis[Math.min(vis.length-1,p+1)])}
+   else if(e.key==='ArrowUp'){e.preventDefault();if(vis.length)mark(vis[Math.max(0,p-1)])}
+   else if(e.key==='Enter'){e.preventDefault();pick(hi)}
+   else if(e.key==='Tab')close();return}
+  const sel=e.target;if(sel&&sel.tagName==='SELECT'&&!sel.multiple&&(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'||e.key==='ArrowUp')&&!e.altKey){e.preventDefault();open(sel)}},true);
+ addEventListener('resize',close);document.addEventListener('scroll',e=>{if(M&&!M.contains(e.target))close()},true);
+})();
+
+(function(){const NV=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');let pop=null,inp=null,vy,vm;
+const MT=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'],ME=['January','February','March','April','May','June','July','August','September','October','November','December'],WT=['อา','จ','อ','พ','พฤ','ศ','ส'],WE=['Su','Mo','Tu','We','Th','Fr','Sa'];
+const p2=n=>String(n).padStart(2,'0');
+function cur(){const m=(NV.get.call(inp)||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?{d:+m[1],m:+m[2]-1,y:+m[3]}:null}
+function close(){if(pop){pop.remove();pop=null;inp=null}}
+function pair(){let e=inp;for(let i=0;i<4&&e;i++){e=e.parentElement;if(!e)break;const L=[...e.querySelectorAll('input[data-dmy]')];if(L.length===2)return L.find(x=>x!==inp)}return null}
+function rng(){const q=pair();if(!q)return null;const pv=x=>{const m=(NV.get.call(x)||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?+m[3]*10000+(+m[2]-1)*100+(+m[1]):null};const a=pv(inp),b=pv(q);if(a==null||b==null||a===b)return null;return[Math.min(a,b),Math.max(a,b)]}
+function draw(){const RG=rng(),c=cur(),t=new Date(),W=false?WE:WT,M=false?ME:MT;const f=new Date(vy,vm,1).getDay(),n=new Date(vy,vm+1,0).getDate(),pn=new Date(vy,vm,0).getDate();let h='<div class="cph"><b>'+M[vm]+' '+vy+'</b><span><button type="button" data-a="p">‹</button><button type="button" data-a="n">›</button></span></div><div class="cpg">'+W.map(x=>'<i>'+x+'</i>').join('');
+for(let i=0;i<42;i++){let d,m=vm,y=vy,o='';if(i<f){d=pn-f+i+1;m--;o=' o'}else if(i>=f+n){d=i-f-n+1;m++;o=' o'}else d=i-f+1;if(m<0){m=11;y--}if(m>11){m=0;y++}
+if(RG){const k=y*10000+m*100+d;if(k>=RG[0]&&k<=RG[1])o+=' r'+(k===RG[0]?' rs':'')+(k===RG[1]?' re':'')}if(c&&c.d===d&&c.m===m&&c.y===y)o+=' s';else if(t.getDate()===d&&t.getMonth()===m&&t.getFullYear()===y)o+=' t';h+='<button type="button" class="cd'+o+'" data-v="'+p2(d)+'/'+p2(m+1)+'/'+y+'">'+d+'</button>'}
+h+='</div><div class="cpf"><button type="button" data-a="t">'+(false?'Today':'วันนี้')+'</button></div>';pop.innerHTML=h}
+function place(){const r=inp.getBoundingClientRect(),w=pop.offsetWidth,hh=pop.offsetHeight;let x=Math.min(Math.max(8,r.left),innerWidth-w-8),y=r.bottom+6;if(y+hh>innerHeight-8)y=Math.max(8,r.top-hh-6);const cb=pop.offsetParent&&pop.offsetParent!==document.body?pop.offsetParent.getBoundingClientRect():{left:0,top:0};pop.style.left=(x-cb.left)+'px';pop.style.top=(y-cb.top)+'px'}
+function pick(v){NV.set.call(inp,v);inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));const i=inp;close();i.focus({preventScroll:true})}
+function open(i){if(inp===i)return;close();inp=i;const c=cur(),t=new Date();vy=c?c.y:t.getFullYear();vm=c?c.m:t.getMonth();pop=document.createElement('div');pop.className='cpop';pop.addEventListener('mousedown',e=>e.preventDefault());pop.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v)return pick(b.dataset.v);const a=b.dataset.a;if(a==='t'){const x=new Date();return pick(p2(x.getDate())+'/'+p2(x.getMonth()+1)+'/'+x.getFullYear())}vm+=a==='n'?1:-1;if(vm<0){vm=11;vy--}if(vm>11){vm=0;vy++}draw()});(i.closest('dialog')||document.body).appendChild(pop);draw();place()}
+document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[data-dmy]'))open(t);else if(!(pop&&pop.contains(t)))close()});
+document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input[data-dmy]'))open(t);else if(pop&&t.isConnected&&!pop.contains(t))close()});
+document.addEventListener('input',e=>{if(pop&&e.target===inp){const c=cur();if(c){vy=c.y;vm=c.m}draw()}});
+document.addEventListener('keydown',e=>{if(pop&&(e.key==='Escape'||e.key==='Tab')){if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}close()}},true);
+addEventListener('resize',close);document.addEventListener('scroll',()=>{if(pop)place()},true);
+})();
+
+/* ===== column banding (numeric columns) ===== */
+(function(){if(window.__CG)return;window.__CG=1;
+const st=document.createElement('style');st.textContent='th.cgb,td.cgb{box-shadow:inset 0 0 0 9999px rgba(0,150,214,.06)!important}html[data-theme=dark] th.cgb,html[data-theme=dark] td.cgb{box-shadow:inset 0 0 0 9999px rgba(120,180,255,.07)!important}';document.head.appendChild(st);
+function run(tb){if(!tb.tHead)return;const hr=tb.tHead.rows[tb.tHead.rows.length-1];if(!hr)return;const map=[];let ci=0,n=0;
+ [...hr.cells].forEach(c=>{const num=c.classList.contains('num')||c.classList.contains('n');const on=num&&(n++%2===0);c.classList.toggle('cgb',on);for(let s=0;s<(c.colSpan||1);s++)map[ci++]=on});
+ if(!n)return;
+ [...tb.tBodies].forEach(b=>[...b.rows].forEach(r=>{let i=0;[...r.cells].forEach(c=>{c.classList.toggle('cgb',!!map[i]&&r.cells.length>1);i+=c.colSpan||1})}))}
+let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;document.querySelectorAll('table').forEach(t=>{if(!t.closest('#vL'))run(t)})})};
+new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sch()})();
+
+<\/script>
+</body>
+</html>
+</script>
+<script>
+function hbLoad(fr){let h=hbLoad._h;if(!h){h=hbLoad._h=document.getElementById('hbsrc').textContent.replace(/<\\\/script/gi,'</script')}fr.removeAttribute('src');fr.removeAttribute('srcdoc');fr.srcdoc=h;fr.dataset.at=Date.now()}
 </script>
 </body>
 </html>
