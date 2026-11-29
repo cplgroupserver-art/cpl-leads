@@ -176,6 +176,19 @@ fieldset.js>legend{float:left;width:100%;padding:0;margin:0 0 14px;display:flex;
 .js-n{width:26px;height:26px;flex:none;border-radius:8px;background:color-mix(in srgb,var(--br) 12%,transparent);color:var(--pr);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .four .c4{grid-column:1/-1}
 .js-ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid var(--bd);flex:none}
+#dj{width:min(1480px,calc(100vw - 120px));background:transparent;box-shadow:none}@media(max-width:860px){#dj{width:96vw}}
+#dj #fj{flex-direction:row;gap:16px;align-items:stretch;max-height:92vh}
+.js-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card);border-radius:var(--r-xl);box-shadow:var(--sh-pop);overflow:hidden}
+.js-rm{flex:none;width:340px;display:flex;flex-direction:column;gap:10px;padding:18px;background:var(--card);border-radius:var(--r-xl);box-shadow:var(--sh-pop);border:2px solid color-mix(in srgb,#e8a317 55%,var(--card))}
+.js-rmh{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:600;color:var(--tx)}.js-rmh svg{color:#c27c0e}
+.js-rm textarea.in{flex:1;min-height:320px;resize:none;padding:14px;line-height:1.7;font-size:14.5px;border-radius:12px;background:color-mix(in srgb,#e8a317 10%,var(--card));border:0}
+fieldset.js.s1{background:color-mix(in srgb,#0096d6 6%,var(--card));border-color:color-mix(in srgb,#0096d6 28%,var(--card))}
+fieldset.js.s2{background:color-mix(in srgb,#11794a 6%,var(--card));border-color:color-mix(in srgb,#11794a 26%,var(--card))}
+fieldset.js.s3{background:color-mix(in srgb,#7c5cd6 6%,var(--card));border-color:color-mix(in srgb,#7c5cd6 26%,var(--card))}
+fieldset.js.s1 .js-n{background:#0096d6;color:#fff}fieldset.js.s2 .js-n{background:#11794a;color:#fff}fieldset.js.s3 .js-n{background:#7c5cd6;color:#fff}
+fieldset.js.s1 .in,fieldset.js.s2 .in,fieldset.js.s3 .in{background:var(--card)}
+@media(max-width:1100px){#dj #fj{flex-direction:column;overflow:auto}.js-main{flex:none;overflow:visible}.js-rm{width:auto}.js-rm textarea.in{min-height:180px}}
+
 @media(max-width:700px){.four .c3,.four .c4{grid-column:1/-1}}
 
 .in.em{background:var(--erb)}.split{display:block;font-size:12px;color:var(--inf);margin-top:2px}.f .split:empty{display:none}
@@ -625,7 +638,7 @@ const dIn=(id,v)=>`<input class="in" id="${id}" data-dmy autocomplete="off" inpu
 function drawJob(){
  erpSync();const isI=F.st==='ISSUE',sec=(n,t,b,cls)=>`<fieldset class="js${cls?' '+cls:''}"><legend><span class="js-n">${n}</span>${t}</legend><div class="two">${b}</div></fieldset>`;
  const erpF=ERP_ON?fld('สถานะ ERP',`<select class="in" id="jerp">${opt([['','ยังไม่ระบุ'],['follow','ต้องตาม Booking ปิด ERP'],['closed','Closed job ERP']],F.erp||'')}</select>`):'';
- $('fj').innerHTML=`<div class="js-hd"><h2 id="djt">${F._edit?'แก้ไขงาน '+esc(F.job):'ลงงานปิดการขาย'}</h2>${F.s?`<span class="js-tm">${esc(F.s)}</span>`:''}</div>
+ $('fj').innerHTML=`<div class="js-main"><div class="js-hd"><h2 id="djt">${F._edit?'แก้ไขงาน '+esc(F.job):'ลงงานปิดการขาย'}</h2>${F.s?`<span class="js-tm">${esc(F.s)}</span>`:''}</div>
  <div class="js-bd"><div class="js-col">
  ${sec(1,'ข้อมูลงาน',`<div class="f sug c2"><span>Customer Name <b class="rq">*</b></span><input class="in" id="jcus" autocomplete="off" value="${esc(F.cus)}"><ul id="jsug" hidden></ul>${F.lead?`<div class="lchip"><b>Lead</b>${esc(F._ln||'#'+F.lead)}<button type="button" data-unl aria-label="ยกเลิก Lead" title="ยกเลิก Lead">✕</button></div>`:''}</div>
   ${fld('Job No.',`<input class="in mono" id="jno" value="${esc(F.job||nextNo())}">`,{rq:1})}
@@ -635,8 +648,8 @@ function drawJob(){
   ${fld('Open Date',dIn('jopen',F.open))}
   ${fld('Closed Date',dIn('jclose',F.close),{rq:1})}
   ${fld('AWB/BL No.',`<input class="in mono" id="jawb" value="${esc(F.awb)}">`,{c:2})}
-  ${fld('Remark',`<input class="in" id="jrem" value="${esc(F.remark)}">`,{c:2,rq:isI})}`)}
- ${sec(3,'ERP &amp; Financial Check',`${erpF}${fld('ตรวจยอดกับบัญชี',`<select class="in" id="jfin">${opt([['','ยังไม่ตรวจ'],['ok','ตรงกับบัญชี'],['diff','ไม่ตรงบัญชี']],F.fin||'')}</select>`)}`)}
+`,'s1')}
+ ${sec(3,'ERP &amp; Financial Check',`${erpF}${fld('ตรวจยอดกับบัญชี',`<select class="in" id="jfin">${opt([['','ยังไม่ตรวจ'],['ok','ตรงกับบัญชี'],['diff','ไม่ตรงบัญชี']],F.fin||'')}</select>`)}`,'s3')}
  </div><div class="js-col">
  ${sec(2,'ยอดเงินและผู้รับผิดชอบ',`${fld('Sales',`<select class="in" id="jsl">${opt(withV(SALES.map(x=>[x.id,x.name||x.id]),F.s),F.s)}</select>`,{rq:1})}
   ${fld('Assist',`<select class="in" id="jas">${opt(SALES.filter(x=>x.id!==F.s).map(x=>[x.id,x.name||x.id]),F.as,'—')}</select>`)}
@@ -644,12 +657,13 @@ function drawJob(){
   ${fld('สถานะการชำระเงิน',`<select class="in" id="jpay">${opt([['p','Pending'],['d','Done']],F.pay)}</select>`)}
   ${fld('ชำระแบบ',`<select class="in" id="jcr">${opt([['','เงินสด / โอน'],['1','เครดิต']],F.cr?'1':'')}</select>`)}
   ${F.cr?fld('เครดิต (วัน)',`<span class="nf" data-u="วัน"><input class="in" id="jcdays" inputmode="numeric" maxlength="3" value="${crDays()??''}"></span>`)+fld('ครบกำหนดชำระ',dIn('jcdue',F.cdue),{rq:1})+`<div class="crinfo c2${F.cdue?'':' hid'}" id="jcinfo">${crInfo()}</div>`:''}
-  ${fld('โปรโมชันที่ใช้',`<select class="in" id="jpromo">${opt(withV(prList(),F.promo),F.promo||'','ไม่ได้ใช้โปรโมชัน')}</select>`,{c:2})}`)}
+  ${fld('โปรโมชันที่ใช้',`<select class="in" id="jpromo">${opt(withV(prList(),F.promo),F.promo||'','ไม่ได้ใช้โปรโมชัน')}</select>`,{c:2})}`,'s2')}
  ${sec(4,'ข้อมูลจาก Lead',`${fld('ประเภทลูกค้า',`<select class="in" id="jnew">${opt([['New','New'],['Active','Active'],['Win-back','Win-back'],...(F.no==='เก่า'?[['เก่า','เก่า (ไม่ระบุ)']]:[])],F.no||'New')}</select>`)}
   ${fld('ช่องทาง',`<select class="in" id="jch">${opt(withV(chList().filter(c=>c!=='Walk-in'||/CPLEx/i.test((SALES.find(x=>x.id===F.s)||{}).team||'')),F.ch),F.ch,'—')}</select>`)}
   ${fld('Brand',`<select class="in" id="jbrand">${opt(withV(brList(),F.br2),F.br2,'—')}</select>`,{c:2})}`,'auto')}
  </div></div>
- <div class="js-ft"><button type="button" class="btn" data-close>ยกเลิก</button><button class="btn p" type="submit">บันทึก</button></div>`;
+ <div class="js-ft"><button type="button" class="btn" data-close>ยกเลิก</button><button class="btn p" type="submit">บันทึก</button></div></div>
+ <aside class="js-rm"><label class="js-rmh" for="jrem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Remark${isI?'<b class="rq">*</b>':''}</label><textarea class="in" id="jrem">${esc(F.remark)}</textarea></aside>`;
 }
 const pnum=v=>+String(v).replace(/[^\d.]/g,'')||0;
 function pickLead(l,q){
