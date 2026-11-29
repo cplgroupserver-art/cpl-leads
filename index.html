@@ -8170,5 +8170,49 @@ new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});s
 function hbReload(fr){let pg='';try{const b=fr.contentDocument.querySelector('.tabs2 button.on[data-sub]');pg=b?b.dataset.sub:''}catch(_){}hbLoad(fr);if(!pg||pg==='home'||pg.startsWith('so:'))return;fr.addEventListener('load',()=>{let n=0;const go=()=>{try{const w=fr.contentWindow;if(typeof w.hbPage==='function'&&typeof w.hbTabs==='function'){if(w.hbTabs().some(x=>x[0]===pg))w.hbPage(pg);return}}catch(_){}if(++n<40)setTimeout(go,150)};go()},{once:true})}
 function hbLoad(fr){let h=hbLoad._h;if(!h){h=hbLoad._h=document.getElementById('hbsrc').textContent.replace(/<\\\/script/gi,'</script')}fr.removeAttribute('src');fr.removeAttribute('srcdoc');fr.srcdoc=h;fr.dataset.at=Date.now()}
 </script>
+<style id="railcss">
+/* compact icon rail (Canva-style) on desktop */
+@media(min-width:801px){
+body{padding-left:92px!important}body.sbc{padding-left:0!important}
+nav.tabs{width:92px!important;padding:12px 6px 12px!important;align-items:stretch;gap:2px!important;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
+html:not(#_) body nav.tabs>.logo{width:auto!important;height:124px!important;min-height:0!important;aspect-ratio:auto!important;margin:-12px -6px 10px!important;padding:0!important;background-size:auto 56px!important;background-position:center 58px!important;background-repeat:no-repeat!important;border-radius:0 0 20px 20px!important;flex:none}
+body:not(.sbc) #sbt{left:26px!important;top:14px!important}
+nav.tabs>button[id]{position:relative;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:3px!important;min-height:50px;padding:6px 2px!important;font-size:11px!important;line-height:1.25!important;text-align:center;white-space:normal!important;border-radius:14px!important;word-break:break-word}
+nav.tabs>button[id]>svg{width:22px!important;height:22px!important;flex:none;margin:0!important}
+nav.tabs>button[id] #tFt{font-size:inherit}
+nav.tabs .navgh{font-size:0!important;height:1px!important;min-height:0!important;width:44px;margin:6px auto!important;padding:0!important;background:currentColor;opacity:.22;overflow:hidden}
+nav.tabs .navsep{display:none}
+nav.tabs #ndot,nav.tabs #fdot{position:absolute!important;top:6px;right:14px;margin:0!important}
+#acct{position:sticky;bottom:0;margin:auto -6px -12px!important;padding:8px 4px 12px!important;background:inherit!important;border:0!important;background:none!important;cursor:pointer;justify-content:center}
+#acct .ai{display:none!important}nav.tabs{background-attachment:local}#acct .av{width:40px;height:40px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+#lang,#thm,#fxm,#fxp{display:none!important}
+}
+#nvpop{position:fixed;left:100px;bottom:14px;z-index:400;width:280px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:8px}
+#nvpop .np-h{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}
+#nvpop .np-h .av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pr,#1a56db);color:#fff;font-weight:700}
+#nvpop .np-h b{display:block;font-size:14px}#nvpop .np-h em{font-style:normal;font-size:12px;color:var(--mu)}
+#nvpop button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--tx);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+#nvpop button:hover{background:var(--fld)}#nvpop button svg{flex:none;width:18px;height:18px;color:var(--mu)}#nvpop button span{flex:1}#nvpop button small{color:var(--mu);font-size:12px}
+#nvpop .np-x{border-top:1px solid var(--bd);margin-top:6px;padding-top:6px}#nvpop .np-x button{color:var(--er,#b42318)}#nvpop .np-x button svg{color:inherit}
+@media(max-width:800px){#nvpop{display:none!important}}
+</style>
+<script>
+/* account menu for the icon rail: language, light/dark, colour theme, sign out */
+(function(){const acct=document.getElementById('acct');if(!acct)return;let pop=null;
+const ic={l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a2 2 0 0 1 0-4h1.5a2 2 0 0 0 0-4"/></svg>',o:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>'};
+const T=(a,b)=>typeof TT==='function'?TT(a,b):a,txt=id=>{const e=document.getElementById(id);return e?e.textContent.replace(/\s+/g,' ').trim():''};
+function close(){if(pop){pop.remove();pop=null}}
+function open(){close();if(matchMedia('(max-width:800px)').matches)return;pop=document.createElement('div');pop.id='nvpop';pop.setAttribute('role','menu');
+ const av=document.getElementById('av'),wn=document.getElementById('wn'),wr=document.getElementById('wr');
+ const row=(k,ico,lab,val,hide)=>hide?'':`<button type="button" data-np="${k}" role="menuitem">${ico}<span>${lab}</span>${val?`<small>${val}</small>`:''}</button>`;
+ pop.innerHTML=`<div class="np-h"><span class="av">${av?av.innerHTML:''}</span><span><b>${wn?wn.textContent:''}</b><em>${wr?wr.textContent:''}</em></span></div>`+
+  row('lang',ic.l,T('ภาษา','Language'),txt('lang'),!document.getElementById('lang'))+row('thm',ic.t,T('โหมดสว่าง / มืด','Light / dark'),txt('thm'),!document.getElementById('thm'))+row('fxm',ic.c,T('ธีมสี','Colour theme'),'',!document.getElementById('fxm'))+
+  `<div class="np-x">${row('lo',ic.o,T('ออกจากระบบ','Sign out'),'',!document.getElementById('lo'))}</div>`;
+ document.body.append(pop)}
+acct.addEventListener('click',e=>{e.stopPropagation();pop?close():open()});
+document.addEventListener('click',e=>{if(!pop)return;const b=e.target.closest('#nvpop [data-np]');if(b){const k=b.dataset.np,t=document.getElementById(k);close();if(t)t.click();return}if(!e.target.closest('#nvpop'))close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+})();
+</script>
 </body>
 </html>
