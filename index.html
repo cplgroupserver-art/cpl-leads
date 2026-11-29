@@ -3211,15 +3211,14 @@ input[type=search]::-webkit-search-decoration{-webkit-appearance:none}
 (function(){
 const CU={list:[],cts:{},ls:{},ok:false,loaded:false,sel:null,edit:[],q:'',own:''};window.CU=CU;
 const H=s=>esc(s==null?'':String(s)),DAY=864e5,N=v=>Math.round(+v||0).toLocaleString('th-TH');
-async function pg(q){let o=[],i=0;for(;;){const{data,error}=await q().range(i,i+999);if(error)return null;o=o.concat(data||[]);if(!data||data.length<1000)break;i+=1000}return o}
+async function pg(q){const P=1000;let o=[],i=0,n=1;for(;;){const rs=await Promise.all(Array.from({length:n},(_,k)=>q().range(i+k*P,i+k*P+P-1)));for(const r of rs){if(r.error)return null;o=o.concat(r.data||[])}i+=n*P;if(rs.some(r=>!r.data||r.data.length<P))break;n=4}return o}
 async function cuLoad(force){
  if(CU.loaded&&!force)return CU.ok;
  try{return await cuLoad0()}catch(e){CU.ok=false;CU.loaded=true;return false}}
 async function cuLoad0(){
- const ad=await pg(()=>sb.from('customers').select('*').order('name').order('id'));
+ const[ad,bd,l]=await Promise.all([pg(()=>sb.from('customers').select('*').order('name').order('id')),pg(()=>sb.from('customer_contacts').select('*').order('created_at').order('id')),pg(()=>sb.from('leads').select(cols()+',customer_id').not('customer_id','is',null).order('id'))]);
  if(!ad){CU.ok=false;CU.loaded=true;return false}const a={data:ad};
- const b={data:await pg(()=>sb.from('customer_contacts').select('*').order('created_at').order('id'))||[]};
- const l=await pg(()=>sb.from('leads').select(cols()+',customer_id').not('customer_id','is',null));
+ const b={data:bd||[]};CU.at=Date.now();
  const off=!!profile&&profile.role==='sales'&&profile.team==='C',adm=!!profile&&profile.role==='admin',vis=r=>adm||(off?r.team==='C':r.team!=='C'),any=new Set((l||[]).map(r=>r.customer_id));const cs=new Set(salesFor('C')),ownOk=c=>adm||(off?cs.has(c.owner):!cs.has(c.owner));
  CU.ls={};(l||[]).filter(vis).forEach(r=>(CU.ls[r.customer_id]=CU.ls[r.customer_id]||[]).push(r));
  CU.list=(a.data||[]).filter(c=>any.has(c.id)?CU.ls[c.id]:ownOk(c));CU.cts={};(b.data||[]).forEach(c=>(CU.cts[c.customer_id]=CU.cts[c.customer_id]||[]).push(c));
@@ -3300,7 +3299,11 @@ async function cuClean(){if(CU.cleaning||!CU.ok||!profile||!['admin','sales_lead
  try{const empty=c=>!stats(c.id).n&&!(CU.cts[c.id]||[]).length&&!c.tax_id&&!c.note;
   for(const a of cuDupGroups()){const keep=a.find(c=>!empty(c))||a[0],drop=a.filter(c=>c!==keep&&empty(c)).map(c=>String(c.id));if(!drop.length)continue;if(!(await cuMerge(String(keep.id),drop)))n++;if(n>=300)break}}catch(e){}
  CU.cleaning=0;if(n){await cuLoad(true);if($('vCU')&&!$('vCU').classList.contains('hid')&&!CU.det)cuRender()}}
-async function cuInit(){if(!CU.loaded){$('cu_b').innerHTML=window.skelRows(8,11);$('cu_pg').innerHTML='';$('cu_stats').innerHTML=window.skelCards(5)}await cuLoad(true);cuRender();if(CU.det)cuDet(CU.det);try{if(typeof ptLoad==='function'&&await ptLoad())cuRender()}catch(e){}cuAuto();cuClean()}
+async function cuInit(){const fresh=CU.loaded&&CU.ok&&CU.at&&Date.now()-CU.at<60000;
+ if(CU.loaded&&CU.ok){cuRender();if(CU.det)cuDet(CU.det)}else{$('cu_b').innerHTML=window.skelRows(8,11);$('cu_pg').innerHTML='';$('cu_stats').innerHTML=window.skelCards(5)}
+ if(!fresh){await cuLoad(true);if(!CU.det)cuRender();else cuDet(CU.det)}
+ try{if(typeof ptLoad==='function'&&await ptLoad())cuRender()}catch(e){}
+ if(!CU.hk||Date.now()-CU.hk>600000){CU.hk=Date.now();cuAuto();cuClean()}}
 function ctRender(){
  $('cu_ct').innerHTML=CU.edit.length?CU.edit.map((c,i)=>`<div class="cu-ct" data-i="${i}"><input data-k="name" placeholder="ชื่อ *" value="${H(c.name)}" maxlength="80"><input data-k="role" placeholder="ตำแหน่ง" value="${H(c.role)}" maxlength="60"><input data-k="phone" placeholder="เบอร์โทร" value="${H(c.phone)}" maxlength="40"><input data-k="email" placeholder="อีเมล" value="${H(c.email)}" maxlength="80"><input data-k="line" placeholder="LINE" value="${H(c.line)}" maxlength="60"><label class="cu-pm"><input type="radio" name="cu_pm"${c.is_primary?' checked':''}>หลัก</label><button type="button" class="btn sm" data-rm aria-label="ลบผู้ติดต่อ">×</button></div>`).join(''):'<div class="sub">ยังไม่มีผู้ติดต่อ</div>'}
 function cuEv(id){
@@ -3475,7 +3478,7 @@ async function foPanel(cid){const el=$('cd_fo');if(!el)return;const c=CU.list.fi
  if(String(CU.det)!==String(cid))return;
  el.innerHTML=`<h3>${TT('ฟอร์มของลูกค้า','Customer forms')}</h3>${L.length?L.map(f=>`<div class="cu-hr cu-fo" data-cfo="${f.id}"><div><b>${H(window.foKn?window.foKn(f):f.kind)}</b><div class="sub">${H(f.brand)} · ${f.status==='done'?TT('กรอกแล้ว','Submitted'):TT('รอลูกค้ากรอก','Awaiting customer')}</div></div><span class="sub">${fmtD(String(f.submitted_at||f.created_at).slice(0,10))}</span></div>`).join(''):`<div class="sub">${TT('ยังไม่มีฟอร์มที่ผูกกับลูกค้านี้','No forms linked to this customer yet')}</div>`}`}
 document.addEventListener('click',e=>{const r=e.target.closest('#cd_fo [data-cfo]');if(r&&window.foOpen)window.foOpen(r.dataset.cfo)});
-window.cuRe=()=>{if(!CU.det)cuRender()};window.cuGo=async id=>{tab('CU');await cuLoad(true);const c=CU.list.find(x=>String(x.id)===String(id));cuDet(c?c.id:String(id))};
+window.cuLoad=cuLoad;window.cuDet=cuDet;window.cuRe=()=>{if(!CU.det)cuRender()};window.cuGo=async id=>{tab('CU');await cuLoad(true);const c=CU.list.find(x=>String(x.id)===String(id));cuDet(c?c.id:String(id))};
 const QC={'เสนอแล้ว':'var(--inf)','ต่อรอง':'var(--wn)','ได้งาน':'var(--ok)','ไม่ได้งาน':'var(--er)'},qst=q=>q.st||'เสนอแล้ว';
 /* customer detail: quotations tab */
 function qAll(cid){const out=[];((typeof CU!=='undefined'&&CU.ls[cid])||[]).forEach(r=>((r.detail&&r.detail.quotes)||[]).forEach(q=>out.push({q,r})));return out.sort((a,b)=>String(b.q.at||b.q.t||'').localeCompare(String(a.q.at||a.q.t||'')))}
@@ -4067,6 +4070,14 @@ main>div>.nh .btn.p,main>div>.nh>.nbar>.btn,#l_exp,#l_add{height:40px;box-sizing
 
 .fo-cul{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--tx)}.fo-cul:empty{display:none}.fo-cul svg{color:var(--mu)}
 .fo-cul input{height:32px;padding:4px 10px;font-size:13px;min-width:240px}
+.fo-cul.st-ok,.fo-cul.st-sug,.fo-cul.st-no{display:inline-flex;align-items:center;gap:12px;margin-top:12px;padding:8px 10px 8px 8px;border-radius:14px;max-width:100%}
+.fo-cul.st-ok{background:color-mix(in srgb,#11794a 9%,var(--card));border:1px solid color-mix(in srgb,#11794a 38%,var(--card))}
+.fo-cul.st-sug{background:color-mix(in srgb,#e8a317 11%,var(--card));border:1px solid color-mix(in srgb,#e8a317 45%,var(--card))}
+.fo-cul.st-no{background:var(--card);border:1.5px dashed color-mix(in srgb,var(--er,#b42318) 45%,var(--bd))}
+.fo-cav{flex:none;width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;background:#11794a}.st-sug .fo-cav{background:#c27c0e}.st-no .fo-cav{background:var(--fld);color:var(--er,#b42318)}.fo-cav svg{color:inherit!important;width:16px;height:16px}
+.fo-ct{display:flex;flex-direction:column;min-width:0;line-height:1.35}.fo-ct small{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--mu)}.fo-ct small svg{width:12px;height:12px}
+.fo-ct a,.fo-ct b{font-size:15.5px;font-weight:700;color:var(--tx);text-decoration:none;overflow-wrap:anywhere}.st-ok .fo-ct a{color:#11794a}.fo-ct a:hover{text-decoration:underline}.fo-ct em{font-style:normal;font-size:12px;color:var(--mu)}.st-no .fo-ct b{font-size:14px;color:var(--er,#b42318)}
+.fo-cul .btn.sm{flex:none}
 .lnk{background:none;border:0;padding:0;color:var(--pr);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
 
 .pt-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));gap:12px;margin-bottom:12px}
@@ -4624,9 +4635,11 @@ async function cuLinkUI(f){const el=$('foa_cu');if(!FO.hasCx){el.innerHTML='';re
  try{if(!FO.cus){FO.cus=await (async()=>{let o=[],i=0;for(;;){const{data,error}=await sb.from('customers').select('id,name,owner').order('name').order('id').range(i,i+999);if(error)break;o=o.concat(data||[]);if(!data||data.length<1000)break;i+=1000}return o})()}}catch(e){FO.cus=FO.cus||[]}
  const cur=f.customer_id&&(FO.cus||[]).find(c=>String(c.id)===String(f.customer_id)),sug=!cur&&f.company?(FO.cus||[]).find(c=>cnorm(c.name)&&cnorm(c.name)===cnorm(f.company)):null;
  const ic='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>';
- el.innerHTML=cur?`${ic}<span>${TT('ลูกค้า','Customer')}: <a href="#" data-cugo="${H(cur.id)}">${H(cur.name)}</a></span><button type="button" class="lnk" data-cued>${TT('เปลี่ยน','Change')}</button>`
-  :sug?`${ic}<span>${TT('พบลูกค้าที่ตรงกัน','Matching customer')}: <b>${H(sug.name)}</b></span><button type="button" class="btn sm p" data-cuset="${H(sug.id)}">${TT('ผูกกับลูกค้านี้','Link')}</button><button type="button" class="lnk" data-cued>${TT('เลือกเอง','Choose')}</button>`
-  :`${ic}<span class="sub">${TT('ยังไม่ผูกกับลูกค้า','Not linked to a customer')}</span><button type="button" class="lnk" data-cued>${TT('ผูกกับลูกค้า','Link customer')}</button>`}
+ const av=n=>{const w=String(n||'?').replace(/บริษัท|จำกัด|\(มหาชน\)|คุณ/g,'').trim();return H(([...w][0]||'?').toUpperCase())};
+ el.className='fo-cul '+(cur?'st-ok':sug?'st-sug':'st-no');
+ el.innerHTML=cur?`<span class="fo-cav">${av(cur.name)}</span><span class="fo-ct"><small>${ic}${TT('ผูกกับลูกค้า','Linked customer')}</small><a href="#" data-cugo="${H(cur.id)}">${H(cur.name)}</a>${cur.owner?`<em>${H(cur.owner)}</em>`:''}</span><button type="button" class="btn sm" data-cued>${TT('เปลี่ยน','Change')}</button>`
+  :sug?`<span class="fo-cav">${av(sug.name)}</span><span class="fo-ct"><small>${ic}${TT('พบลูกค้าที่ตรงกัน','Matching customer')}</small><b>${H(sug.name)}</b></span><button type="button" class="btn sm p" data-cuset="${H(sug.id)}">${TT('ผูกกับลูกค้านี้','Link')}</button><button type="button" class="btn sm" data-cued>${TT('เลือกเอง','Choose')}</button>`
+  :`<span class="fo-cav">${ic}</span><span class="fo-ct"><b>${TT('ยังไม่ผูกกับลูกค้า','Not linked to a customer')}</b></span><button type="button" class="btn sm p" data-cued>${TT('ผูกกับลูกค้า','Link customer')}</button>`}
 async function cuSet(f,id){const{error}=await sb.from('cust_forms').update({customer_id:id?String(id):null}).eq('id',f.id);if(error)return alert(TT('บันทึกไม่สำเร็จ','Could not save'));f.customer_id=id?String(id):null;cuLinkUI(f)}
 $('foa_cu').addEventListener('click',e=>{const f=FO.cur||FO.list.find(x=>x.id===FO.sel);if(!f)return;const s1=e.target.closest('[data-cuset]'),ed=e.target.closest('[data-cued]'),go=e.target.closest('[data-cugo]'),ok=e.target.closest('[data-cuok]');
  if(go){e.preventDefault();window.cuGo&&window.cuGo(go.dataset.cugo);return}
