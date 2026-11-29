@@ -735,7 +735,7 @@ html.scl #fxbg,html.scl #fxban:after{animation-play-state:paused!important}
     <label class="f" id="ads_wrap">Ads ที่ลูกค้าทักเข้ามา<b class="rq">*</b><select name="ads"></select></label>
     <label class="f hid" id="so_ar">พื้นที่<input name="d_area" maxlength="80" list="so2_al" autocomplete="off"></label><label class="f hid" id="so_in">ประเภทธุรกิจ<input name="d_ind" maxlength="80" list="so2_il" autocomplete="off"></label>
     <label class="f">ชื่อลูกค้า<b class="rq">*</b><input name="name" required></label>
-    <label class="f">เบอร์โทรศัพท์<input name="d_p0" type="tel" autocomplete="off"></label>
+    <label class="f">เบอร์โทรศัพท์<input name="d_p0" type="tel" autocomplete="off"></label><input type="hidden" name="d_oldc">
     <label class="f">เลขประจำตัวผู้เสียภาษี<input name="d_tax" inputmode="numeric" maxlength="13" placeholder="13 หลัก"></label>
   </div><div class="f hid" id="tp_w" style="margin-top:12px">โอกาสปิดการขาย<b class="rq">*</b><div id="tp_pk"></div></div>
   <div style="margin-top:12px" id="ch_wrap"><div class="sub" style="margin-bottom:4px">ช่องทาง<b class="rq">*</b></div><div class="chips" id="ch"></div><label class="f hid" id="ref_w" style="margin-top:12px;max-width:420px">ผู้แนะนำ<b class="rq">*</b><input name="d_ref" maxlength="120" autocomplete="off"></label></div><div style="margin-top:10px" id="ch2_wrap"><div class="sub" style="margin-bottom:4px">ช่องทางอื่นที่ลูกค้าทักมาด้วย</div><div class="chips pico" id="ch2"></div></div></fieldset>
@@ -865,7 +865,7 @@ let CLZ=new Map();
 function ltIco(k,z){const P={new:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',repeat_inquiry:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',active:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',winback:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};return `<svg class="lti" viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.new}</svg>`}
 const JLT=j=>{const v=j.new_old;return v==='ใหม่'||v==='New'?'new':v==='Win-back'?'winback':'active'};
 const LTN={new:['New','New'],repeat_inquiry:['ทักซ้ำ','Repeat'],active:['Active','Active'],winback:['Win-back','Win-back']},LTC={new:'#0096d6',repeat_inquiry:'#8e5bd6',active:'#2fb170',winback:'#f08a24'};
-let LTF=null;const ltOf=r=>{if(!r)return'new';if(LT_OK&&r.lead_type&&LTN[r.lead_type])return r.ads==='ลูกค้าเก่า'&&(r.lead_type==='new'||r.lead_type==='repeat_inquiry')?'active':r.lead_type;if(!LT_OK){if(!LTF)LTF=oldIdx();return LTF(r)?'active':'new'}return'new'};
+let LTF=null;const ltOf=r=>{if(!r)return'new';if(LT_OK&&r.lead_type&&LTN[r.lead_type])return(r.ads==='ลูกค้าเก่า'||(r.detail&&r.detail.oldc))&&(r.lead_type==='new'||r.lead_type==='repeat_inquiry')?'active':r.lead_type;if(!LT_OK){if(!LTF)LTF=oldIdx();return LTF(r)?'active':'new'}return'new'};
 const isNewC=r=>ltOf(r)==='new',ltName=k=>TT(LTN[k][0],LTN[k][1]);
 const ltChip=r=>{const k=ltOf(r);return `<span class="ltc" style="--c:${LTC[k]}">${ltIco(k,12)}${ltName(k)}</span>`};
 let CFG={churn_days:90,act_days:30},ACTS=[];
@@ -1504,8 +1504,8 @@ function onSave(e){
   reason:formEff(f)===ST_N?v('reason'):'',sales:v('sales'),brand:v('brand'),promo:v('promo')};
  if(DEAL_OK){o.deal_amt=v('deal_amt')?pn(v('deal_amt')):null;o.deal_date=iso('deal_date')||(o.deal_amt?today():null)}
  if(!editId&&!o.fu&&![ST_Y,ST_N].includes(stv(o.status))&&o.fu_status!==ST_Y)o.fu=addDays(o.date||today(),fuDays());
- {const it=cgGet('cgf'),d={};o.cargo=it.length?{items:it}:null;DK.forEach(k=>{const x=k==='sd'?iso('d_sd'):(k==='cpd'||k==='ctd')?dialCode(v('d_'+k)):v('d_'+k);if(x)d[k]=x});if((f.querySelector('input[name=d_cm]:checked')||{}).value==='Y'){const cj=cnRaw().filter(x=>x.t);if(cj.length){d.cj=cj;d.cn=cj.map(x=>x.t+(x.q>1?' x'+x.q:'')+(x.kg?' ('+x.kg.toLocaleString('en-US')+' kg)':'')).join(', ')}}{const ox=editId&&rows.find(y=>y.id===editId);if(ox&&ox.detail&&ox.detail.qt)d.qt=ox.detail.qt}if(ints.length>1)d.ints=ints;{const dl=dlRaw();if(dl.length)d.deals=dl}{const c=clGet();if(c)d.cl=c}{const c2=[...f.querySelectorAll('input[name=ch2]:checked')].map(i=>i.value).filter(x=>x!==o.channel);if(c2.length)d.ch2=c2}o.detail=Object.keys(d).length?d:null}
- if(!editId&&isBeta()){e.preventDefault();dupCheck(o).then(async d=>{if(!d.length){$('dlg').close();saveLead(editId,o);return}const c=await dupAsk(o,d);if(!c)return;$('dlg').close();if(c==='new')saveLead(editId,o);else actAdd(c,o)}).catch(()=>{$('dlg').close();saveLead(editId,o)});return}
+ {const it=cgGet('cgf'),d={};o.cargo=it.length?{items:it}:null;DK.forEach(k=>{const x=k==='sd'?iso('d_sd'):(k==='cpd'||k==='ctd')?dialCode(v('d_'+k)):v('d_'+k);if(x)d[k]=x});if((f.querySelector('input[name=d_cm]:checked')||{}).value==='Y'){const cj=cnRaw().filter(x=>x.t);if(cj.length){d.cj=cj;d.cn=cj.map(x=>x.t+(x.q>1?' x'+x.q:'')+(x.kg?' ('+x.kg.toLocaleString('en-US')+' kg)':'')).join(', ')}}{const ox=editId&&rows.find(y=>y.id===editId);if(ox&&ox.detail&&ox.detail.qt)d.qt=ox.detail.qt;if(ox&&ox.detail&&ox.detail.oldc&&!d.oldc)d.oldc=ox.detail.oldc}if(ints.length>1)d.ints=ints;{const dl=dlRaw();if(dl.length)d.deals=dl}{const c=clGet();if(c)d.cl=c}{const c2=[...f.querySelectorAll('input[name=ch2]:checked')].map(i=>i.value).filter(x=>x!==o.channel);if(c2.length)d.ch2=c2}o.detail=Object.keys(d).length?d:null}
+ if(!editId&&isBeta()&&!window.__qinCid){e.preventDefault();dupCheck(o).then(async d=>{if(!d.length){$('dlg').close();saveLead(editId,o);return}const c=await dupAsk(o,d);if(!c)return;$('dlg').close();if(c==='new')saveLead(editId,o);else actAdd(c,o)}).catch(()=>{$('dlg').close();saveLead(editId,o)});return}
  saveLead(editId,o);
 }
 async function del(id){if(!await ask('ลบ Lead นี้?\nลบแล้วกู้คืนไม่ได้',{t:'ยืนยันการลบ',te:'Confirm delete',ok:'ลบ Lead',oke:'Delete lead',danger:true}))return;const bk=rows;rows=rows.filter(x=>x.id!==id);SRX=SRX.filter(x=>x.id!==id);CLZ.delete(id);refresh();const{error}=await sb.from('leads').delete().eq('id',id);if(error){alert('ลบไม่สำเร็จ: '+error.message);rows=bk;reload()}else ltSync()}
@@ -1547,7 +1547,7 @@ Email:['#f59e0b','<rect x="6" y="8" width="12" height="8.500" rx="1.500" stroke=
 let IGN=0;const chIcon=(v,sz)=>{if(!v)return '';const c=CHI[v];if(!c)return esc(v);const gid='igg'+(++IGN),z=sz||24;return `<svg class="chi" viewBox="0 0 24 24" width="${z}" height="${z}" role="img" aria-label="${v}"><title>${v}</title>${v==='IG'?'<defs><linearGradient id="'+gid+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".4" stop-color="#fa7e1e"/><stop offset=".7" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs>':''}<rect width="24" height="24" rx="6" fill="${v==='IG'?'url(#'+gid+')':c[0]}"/>${c[1]}</svg>`};
 const fmtD=d=>/^\d{4}-\d{2}-\d{2}/.test(d||'')?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):(d||'');
 const d2i=t=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec((t||'').trim());if(!m)return '';const iso=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');return new Date(iso+'T00:00:00').getMonth()+1===+m[2]?iso:''};
-const DK=['p0','tax','ct','fn','ph','em','cpn','cpb','cpd','cpt','cpe','ctn','ctd','ctt','sd','st','sn','og','rn','ds','os','nt','gd','gv'];
+const DK=['oldc','p0','tax','ct','fn','ph','em','cpn','cpb','cpd','cpt','cpe','ctn','ctd','ctt','sd','st','sn','og','rn','ds','os','nt','gd','gv'];
 let CS='';
 const fmt=n=>(+n).toLocaleString('th-TH',{maximumFractionDigits:2});
 const N=x=>typeof x==='number'&&isFinite(x)?x.toLocaleString('en-US'):x;
@@ -1792,7 +1792,11 @@ const fuDays=()=>{try{const v=parseInt(localStorage.getItem(fuKey()),10);return 
 const fuDue=r=>r.fu||addDays(r.date||today(),fuDays());
 const nk=s=>String(s||'').normalize('NFC').replace(/[\s\u200b.]+/g,'').toLowerCase(),nameEq=(a,b)=>{a=nk(a);b=nk(b);return !!a&&!!b&&(a===b||a.includes(b)||b.includes(a))};
 function myFu(){const who=seeAll()?($('fsel').value||''):(profile&&profile.name)||'~none~';
- return rows.filter(r=>![ST_Y,ST_N].includes(effS(r))&&inKr(r)&&(who===''||nameEq(r.sales,who))).map(r=>({r,due:fuDue(r),auto:!r.fu})).sort((a,b)=>a.due.localeCompare(b.due))}
+ const L=rows.filter(r=>![ST_Y,ST_N].includes(effS(r))&&inKr(r)&&(who===''||nameEq(r.sales,who))).map(r=>({r,due:fuDue(r),auto:!r.fu})).sort((a,b)=>a.due.localeCompare(b.due));
+ /* one row per customer: leads of the same customer collapse into the earliest follow-up */
+ const lc=new Map();try{if(typeof CU!=='undefined'&&CU.loaded)Object.entries(CU.ls).forEach(([c,ls])=>ls.forEach(l=>lc.set(l.id,c)))}catch(e){}
+ const key=r=>{if(lc.has(r.id))return'c'+lc.get(r.id);const p=dupPh((r.detail||{}).p0||(r.detail||{}).ph);return p?'p'+p:'n'+r.team+dupKey(r.name)};
+ const G=new Map();L.forEach(x=>{const k=key(x.r),g=G.get(k);if(g)g.more.push(x.r);else G.set(k,{...x,more:[]})});return[...G.values()]}
 function fuBadge(){const b=$('fdot');if(!profile||!['sales','sales_lead','keyer'].includes(profile.role)){b.classList.add('hid');if(profile&&!$('vF').classList.contains('hid'))renderFu();return}const t=today(),n=profile.role==='keyer'?kyList().length:myFu().filter(x=>x.due<=t).length;b.textContent=n>99?'99+':n;b.classList.toggle('hid',!n);if(!$('vF').classList.contains('hid'))renderFu()}
 const KYF=[['date','วันที่','Date'],['ads','Ads','Ads'],['name','ลูกค้า','Customer'],['channel','ช่องทาง','Channel'],['status','สถานะ','Status'],['reason','เหตุผลที่ยังไม่สนใจ','Reason'],['sales','เซลล์','Sales'],['brand','แบรนด์','Brand'],['deal_date','วันที่ปิดการขาย','Closed date'],['deal_amt','ยอดที่ปิดได้','Closed amount']];
 const kyMiss=r=>KYF.filter(([k])=>k==='deal_date'?(typeof DEAL_OK==='undefined'||DEAL_OK)&&closedR(r)&&!String(r.deal_date||'').trim():k==='deal_amt'?(typeof DEAL_OK==='undefined'||DEAL_OK)&&closedR(r)&&!(+r.deal_amt>0):k==='reason'?effS(r)===ST_N&&!String(r.reason||'').trim():k==='brand'&&r.team==='B'?false:!String(r[k]||'').trim());
@@ -1818,9 +1822,10 @@ function renderFu(){tFlabel();const am=profile&&profile.role==='admin';$('fmode'
  if(admin){const cur=$('fsel').value,ns=[...new Set(rows.map(r=>r.sales).filter(Boolean))].sort();$('fsel').innerHTML='<option value="">'+TT('เซลล์ทุกคน','All sales')+'</option>'+ns.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('fsel').value=ns.includes(cur)?cur:''}
  $('fdays').value=fuDays();
  const t=today(),all=myFu(),od=all.filter(x=>x.due<t),td=all.filter(x=>x.due===t),sn=all.filter(x=>x.due>t&&x.due<=addDays(t,7)),lt=all.filter(x=>x.due>addDays(t,7));
- $('fst').innerHTML=[['เลยกำหนด',od.length],['ต้องติดตามวันนี้',td.length],['7 วันข้างหน้า',sn.length],['Lead ที่ยังต้องติดตามทั้งหมด',all.length]].map(([a,b],i)=>`<div class="st clk" data-fg="${i}" role="button" tabindex="0"><b>${N(b)}</b><span>${TT(a,{'เลยกำหนด':'Overdue','ต้องติดตามวันนี้':'Due today','7 วันข้างหน้า':'Next 7 days','Lead ที่ยังต้องติดตามทั้งหมด':'All open leads'}[a])}</span></div>`).join('');
- const tbl=(title,l)=>`<div class="fg"><h4>${title} (${l.length})</h4>${l.length?`<div><table><thead><tr><th>${TT('นัดติดตาม','Follow-up')}</th><th>${TT('ลูกค้า','Customer')}</th><th>${TT('รายละเอียด','Info')}</th><th>${TT('ช่องทาง','Channel')}</th><th>${TT('สถานะ','Status')}</th>${seeAll()?'<th>'+TT('ทีม','Team')+'</th><th>'+TT('เซลล์','Sales')+'</th>':''}<th></th></tr></thead><tbody>${l.map(({r,due,auto})=>`<tr${can(r)?` class="clk" onclick="openDetail(${r.id})"`:''}><td>${esc(fmtD(due))}${auto?`<span class="ftag">${TT('อัตโนมัติ','auto')}</span>`:''}</td><td><div class="nmr"><button class="btn sm rb cpn" title="${TT('คัดลอกชื่อ','Copy name')}" aria-label="${TT('คัดลอกชื่อ','Copy name')}" onclick="event.stopPropagation();copyName(this,${r.id})"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><b>${esc(r.name)}</b></div><div class="sub">${esc(fmtD(r.date))}${r.ads?' · '+esc(r.ads):''}</div></td><td><div class="dl2">${cinfo(r)}${r.note?`<div class="sub">${esc(r.note)}</div>`:''}</div></td><td><span class="chm">${chIcon(r.channel)}${((r.detail&&r.detail.ch2)||[]).map(c=>`<span class="ch2i">${chIcon(c,20)}</span>`).join('')}</span></td><td><span class="tag ${SC[dispSt(r)]||''}">${esc(dispSt(r))}</span></td>${seeAll()?'<td>'+esc(TEAMS[r.team]||'')+'</td><td>'+esc(r.sales)+'</td>':''}<td>${can(r)?`<div class="fua"><button class="btn sm rb${r.detail?' p':''}" title="${TT('รายละเอียด','Details')}" aria-label="${TT('รายละเอียด','Details')}" onclick="event.stopPropagation();openDetail(${r.id})"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></button><button class="btn sm fud" title="${TT('ติดตามแล้ว','Done')} +${fuDays()} ${TT('วัน','d')}" onclick="event.stopPropagation();fuDone(${r.id})"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span class="fdl">${TT('ติดตามแล้ว','Done')} </span>+${fuDays()} ${TT('วัน','d')}</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="sub">${TT('ไม่มีรายการ','Nothing here')}</div>`}</div>`;
+ $('fst').innerHTML=[['เลยกำหนด',od.length],['ต้องติดตามวันนี้',td.length],['7 วันข้างหน้า',sn.length],['ลูกค้าที่ยังต้องติดตามทั้งหมด',all.length]].map(([a,b],i)=>`<div class="st clk" data-fg="${i}" role="button" tabindex="0"><b>${N(b)}</b><span>${TT(a,{'เลยกำหนด':'Overdue','ต้องติดตามวันนี้':'Due today','7 วันข้างหน้า':'Next 7 days','ลูกค้าที่ยังต้องติดตามทั้งหมด':'All customers to follow up'}[a])}</span></div>`).join('');
+ const tbl=(title,l)=>`<div class="fg"><h4>${title} (${l.length})</h4>${l.length?`<div><table><thead><tr><th>${TT('นัดติดตาม','Follow-up')}</th><th>${TT('ลูกค้า','Customer')}</th><th>${TT('รายละเอียด','Info')}</th><th>${TT('ช่องทาง','Channel')}</th><th>${TT('สถานะ','Status')}</th>${seeAll()?'<th>'+TT('ทีม','Team')+'</th><th>'+TT('เซลล์','Sales')+'</th>':''}<th></th></tr></thead><tbody>${l.map(({r,due,auto,more})=>`<tr${can(r)?` class="clk" onclick="openDetail(${r.id})"`:''}><td>${esc(fmtD(due))}${auto?`<span class="ftag">${TT('อัตโนมัติ','auto')}</span>`:''}</td><td><div class="nmr"><button class="btn sm rb cpn" title="${TT('คัดลอกชื่อ','Copy name')}" aria-label="${TT('คัดลอกชื่อ','Copy name')}" onclick="event.stopPropagation();copyName(this,${r.id})"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg></button><b>${esc(r.name)}</b>${more&&more.length?`<span class="fgx" title="${esc(more.map(x=>fmtD(x.date)+(x.ads?' · '+x.ads:'')).join('\n'))}">+${more.length} Lead</span>`:''}</div><div class="sub">${esc(fmtD(r.date))}${r.ads?' · '+esc(r.ads):''}</div></td><td><div class="dl2">${cinfo(r)}${r.note?`<div class="sub">${esc(r.note)}</div>`:''}</div></td><td><span class="chm">${chIcon(r.channel)}${((r.detail&&r.detail.ch2)||[]).map(c=>`<span class="ch2i">${chIcon(c,20)}</span>`).join('')}</span></td><td><span class="tag ${SC[dispSt(r)]||''}">${esc(dispSt(r))}</span></td>${seeAll()?'<td>'+esc(TEAMS[r.team]||'')+'</td><td>'+esc(r.sales)+'</td>':''}<td>${can(r)?`<div class="fua"><button class="btn sm rb${r.detail?' p':''}" title="${TT('รายละเอียด','Details')}" aria-label="${TT('รายละเอียด','Details')}" onclick="event.stopPropagation();openDetail(${r.id})"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></button><button class="btn sm fud" title="${TT('ติดตามแล้ว','Done')} +${fuDays()} ${TT('วัน','d')}" onclick="event.stopPropagation();fuDoneAll('${[r.id,...(more||[]).map(x=>x.id)].join(',')}')"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg><span class="fdl">${TT('ติดตามแล้ว','Done')} </span>+${fuDays()} ${TT('วัน','d')}</button></div>`:''}</td></tr>`).join('')}</tbody></table></div>`:`<div class="sub">${TT('ไม่มีรายการ','Nothing here')}</div>`}</div>`;
  $('flist').innerHTML=tbl(TT('เลยกำหนด','Overdue'),od)+tbl(TT('วันนี้','Today'),td)+tbl(TT('7 วันข้างหน้า','Next 7 days'),sn)+tbl(TT('หลังจากนั้น','Later'),lt)+(profile.role==='sales'&&!profile.name?'<div class="sub">'+TT('บัญชีนี้ยังไม่มีชื่อ จึงจับคู่ Lead ไม่ได้ ให้ admin ตั้งชื่อในหน้าตั้งค่า','This account has no name, so leads cannot be matched. Ask an admin to set one in Settings.')+'</div>':'')}
+async function fuDoneAll(s){for(const id of String(s).split(',').map(Number).filter(Boolean))await fuDone(id)}
 async function fuDone(id){const r=rows.find(x=>x.id===id);if(!r||!can(r))return;const fu=addDays(today(),fuDays());const{data,error}=await sb.from('leads').update({fu}).eq('id',id).select();if(error)return alert(TT('บันทึกไม่สำเร็จ: ','Save failed: ')+error.message);if(data&&data[0]){upRow(data[0]);refresh()}else reload();window.toast&&toast(TT('บันทึกแล้ว','Saved'))}
 (function(){$('fdays').onchange=()=>{let v=parseInt($('fdays').value,10);if(!(v>=1&&v<=30))v=3;try{localStorage.setItem(fuKey(),String(v))}catch(e){}renderFu();fuBadge()};$('fsel').onchange=renderFu})();
 async function copyName(b,id){const r=rows.find(x=>x.id===id);if(!r)return;const ok=await copyTxt(r.name||'');const o=b.innerHTML;b.innerHTML=ok?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>':'!';setTimeout(()=>{b.innerHTML=o},1200)}
@@ -3300,6 +3305,7 @@ function cuEv(id){
   if(l.date)ev.push({d:l.date,c:'l',k:'Lead ใหม่'+(l.ads?' · '+l.ads:''),s:l.name+(l.sales?' · '+l.sales:'')+' · '+effS(l)});
   ((l.detail&&l.detail.quotes)||[]).forEach(q=>q.t&&ev.push({d:q.t,c:'q',k:'เสนอราคา'+(q.country?' · '+q.country:'')+' · '+(QMD[q.mode]||q.m||''),s:l.name+' · '+N(q.tot)+' '+B+' · '+(q.st||'เสนอแล้ว')}));
   if(l.fu)ev.push({d:l.fu,c:'f',k:'นัดติดตาม',s:l.name+(l.fu_status&&!['-','—'].includes(l.fu_status.trim())?' · '+l.fu_status:'')});
+  (typeof ACTS!=='undefined'?ACTS:[]).forEach(a=>{if(String(a.lead_id)===String(l.id)&&a.at)ev.push({d:a.at,c:'l',k:'ลูกค้าทักซ้ำ'+(a.channel?' · '+a.channel:''),s:l.name+(a.note?' · '+a.note:'')+(a.created_by_name?' · '+a.created_by_name:'')})});
   if(effS(l)===ST_Y)ev.push({d:l.deal_date||l.date,c:'w',k:'ปิดการขาย',s:l.name+(l.deal_amt?' · '+N(l.deal_amt)+' '+B:'')})});
  return ev.sort((a,b)=>(b.d||'').localeCompare(a.d||''))}
 function risk(s){if(!s.w)return['—','n'];const ds=s.ds||[],d=Math.floor((Date.now()-new Date(s.last||s.lw))/DAY),g=ds.slice(1).map((x,i)=>(new Date(x)-new Date(ds[i]))/DAY).sort((a,b)=>a-b);if(g.length>=2){const m=g.length%2?g[(g.length-1)/2]:(g[g.length/2-1]+g[g.length/2])/2,c=Math.max(m,7);return d<=c*1.5?['ต่ำ','g']:d<=c*2?['กลาง','a']:['สูง','r']}return d<=(CFG.churn_days||90)?['ต่ำ','g']:d<=180?['กลาง','a']:['สูง','r']}
@@ -3490,7 +3496,7 @@ async function ptBg(){if(!profile||profile.role!=='sales'||document.hidden)retur
 setTimeout(ptBg,4000);setInterval(ptBg,600000);
 setTimeout(async()=>{try{if(!profile||CU.loaded)return;await cuLoad(true);await cuAuto()}catch(e){}},8000);
 /* ---- lead form link ---- */
-const _sl=saveLead;saveLead=async function(id,o){if(CU.ok&&isBeta()&&o.name){let keep=false;if(id){const{data}=await sb.from('leads').select('customer_id').eq('id',id).single();keep=!!(data&&data.customer_id)}if(!keep){try{const cid=await cuLink(o);if(cid)o={...o,customer_id:cid}}catch(e){}}}return _sl(id,o)};
+const _sl=saveLead;saveLead=async function(id,o){if(CU.ok&&isBeta()&&o.name){let keep=false;if(id){const{data}=await sb.from('leads').select('customer_id').eq('id',id).single();keep=!!(data&&data.customer_id)}if(!keep&&!o.customer_id){try{const cid=await cuLink(o);if(cid)o={...o,customer_id:cid}}catch(e){}}}return _sl(id,o)};
 /* ---- LINE points dashboard ---- */
 const PD={b:''};
 const ptdLock=()=>{const r=profile&&profile.role,t=profile&&profile.team;return r==='admin'?'':(t==='A'?'CPL-Inter':t==='B'?'CPLEx':'')};
@@ -5927,7 +5933,7 @@ async function loadTL(){const d=CUR;if(!d||!d.id){TL=[];tlR();return}const x=D(d
  if(C.length){try{const{data}=await sb.from('so_call_logs').select('*').in('call_id',C.map(c=>c.id)).order('created_at',{ascending:false}).limit(60);const SL={int:TT('สนใจ','Interested'),cb:TT('โทรกลับ','Call back'),no:TT('ไม่สนใจ','Not interested'),dnc:TT('ขอไม่ให้ติดต่อ','Do not call')},RL={ok:TT('ติดต่อได้','Reached'),noans:TT('ไม่รับสาย','No answer'),bad:TT('ติดต่อไม่ได้','Unreachable'),online:TT('ลูกค้า Online','Online customer')};
   (data||[]).filter(l=>!SC.length||SC.includes(l.actor)).forEach(l=>T.push({k:'call',i:l.result==='ok'?'call':'noans',h:E('Tele sales · '+(RL[l.result]||''))+(l.result==='ok'&&SL[l.status]?' <span class="so2-chip" style="--c:var(--ok)">'+E(SL[l.status])+'</span>':''),p:l.note,at:l.created_at,by:l.actor}))}catch(e){}}
  TL=T.filter(t=>t.at).sort((a,b)=>(b.at||'').localeCompare(a.at||''));if(CUR===d)tlR()}
-window.soInfo=async function(id){const d=id?soDeal(id):{id:null,company:'',stage:'lead',sales:soActor(),data:{}};if(!d)return;CUR=d;LEAD=null;SEC_K='ov';NI=0;TL=[];SEG='all';S=build(d);all();if(!dg.open)dg.showModal();
+window.soInfo=async function(id,pre){const d=id?soDeal(id):{id:null,company:(pre&&pre.company)||'',stage:'lead',sales:soActor(),data:{...((pre&&pre.data)||{})}};if(!d)return;CUR=d;LEAD=null;SEC_K='ov';NI=0;TL=[];SEG='all';S=build(d);all();if(!dg.open)dg.showModal();
  if(!d.id){setTimeout(()=>{SEC_K='co';all();const n=dg.querySelector('[data-k=name]');if(n)n.focus()},30);return}
  LEAD=await findLead(d);if(CUR!==d)return;const fresh=build(d);['ch','ind','tax','temp'].forEach(k=>{if(!S[k]&&fresh[k])S[k]=fresh[k]});if(!pri().n&&fresh.contacts[0].n)S.contacts[0].n=fresh.contacts[0].n;if(!pri().ph&&fresh.contacts[0].ph)S.contacts[0].ph=fresh.contacts[0].ph;all();loadTL()};
 async function saveData(patch){const d=CUR;if(!d||!d.id)return false;const x={...D(d),...patch};const{error}=await sb.from('so_deals').update({data:x}).eq('id',d.id);if(error){alert(TT('บันทึกไม่สำเร็จ','Failed to save'));return false}d.data=x;return true}
@@ -7173,6 +7179,122 @@ function run(tb){if(!tb.tHead)return;const hr=tb.tHead.rows[tb.tHead.rows.length
 let q=0;const sch=()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;document.querySelectorAll('table').forEach(t=>{if(!t.closest('#vL'))run(t)})})};
 new MutationObserver(sch).observe(document.body,{childList:true,subtree:true});sch()})();
 
+</script>
+<style>
+.qinw{padding:4px 12px 10px}.qinw.hid{display:none}.qinb{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:12px;white-space:nowrap;background:#fff!important;color:var(--br,#0096d6)!important;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.18);border:0}.qinb:hover{filter:brightness(.97)}.qinf{display:none!important}body.sbc .qinf:not(.hid){display:inline-flex!important;align-items:center;gap:8px;position:fixed;right:24px;bottom:24px;z-index:60;min-height:48px;padding:0 20px;border-radius:999px;font-weight:700;box-shadow:0 10px 28px rgba(0,0,0,.22)}@media(max-width:760px){.qinw{padding:0 6px;display:flex;align-items:center}.qinb{width:auto;min-height:38px;padding:0 12px}}
+#qind{width:min(620px,94vw);overflow:visible;padding:0}
+#qind .qn-b{padding:20px 22px;max-height:86vh;overflow:auto;scrollbar-width:none}#qind .qn-b::-webkit-scrollbar{display:none}
+#qind .qn-h{margin:0 0 14px;font-size:18px}
+#qind .qn-sg{margin-bottom:12px}
+#qind .qn-qb{position:relative}#qind .qn-qb svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mu);pointer-events:none}#qind .qn-qb input{width:100%;height:48px;padding:0 14px 0 42px;border:1px solid transparent;border-radius:12px;background:var(--fld);font:500 15px var(--font,inherit);color:var(--tx);outline:none}#qind .qn-qb input:focus{border-color:var(--br,#0096d6);background:var(--card)}
+#qind .qn-l{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+#qind .qn-i,#qind .qn-sel{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:14px;background:var(--card);text-align:left;font:inherit;color:var(--tx);cursor:pointer}
+#qind .qn-i:hover{border-color:var(--br,#0096d6);background:color-mix(in srgb,var(--br,#0096d6) 5%,var(--card))}
+#qind .qn-sel{cursor:default;margin-top:12px;border-color:color-mix(in srgb,var(--br,#0096d6) 40%,var(--bd))}
+#qind .qn-av{flex:none;width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:var(--grad-pr,#0096d6);color:#fff;font-weight:700;font-size:13px}
+#qind .qn-t{flex:1;min-width:0;display:flex;flex-direction:column}#qind .qn-t b{overflow-wrap:anywhere}
+#qind .qn-c{flex:none;font-size:12px;padding:3px 10px;border-radius:999px;background:var(--fld);color:var(--mu);white-space:nowrap}#qind .qn-c.o{background:color-mix(in srgb,var(--wn) 14%,var(--card));color:var(--wn)}
+#qind .qn-nf{margin-top:16px}#qind .qn-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+#qind .qn-ch{display:flex;align-items:center;gap:12px;padding:14px;border:1px dashed var(--bd);border-radius:14px;background:var(--card);text-align:left;font:inherit;color:var(--tx);cursor:pointer}
+#qind .qn-ch:hover{border-style:solid;border-color:var(--br,#0096d6)}#qind .qn-ch svg{flex:none;color:var(--br,#0096d6)}#qind .qn-ch span{display:flex;flex-direction:column}
+#qind .qn-rp{margin-top:12px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--wn) 7%,var(--card));border:1px solid color-mix(in srgb,var(--wn) 28%,var(--bd))}
+#qind .qn-g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}#qind .qn-g2 .f{margin:0}#qind .qn-rh{display:flex;flex-direction:column;margin-bottom:10px}
+#qind .qn-ft{display:flex;align-items:center;gap:10px;margin-top:16px}#qind .qn-ft .btn{display:inline-flex;align-items:center;gap:6px}
+#qind .qn-ld{margin-top:14px}
+@media(max-width:620px){#qind .qn-2,#qind .qn-g2{grid-template-columns:1fr}}
+.fgx{display:inline-block;margin-left:6px;font-size:11.5px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--br,#0096d6) 12%,var(--card));color:var(--br,#0096d6);font-weight:600}
+</style>
+<script>
+/* ===== ลูกค้าทักมา: single entry point for every inbound contact ===== */
+(function(){
+const Q={mode:'on',q:'',sel:null,busy:false};
+const ICP='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const ICS='<svg class="qic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+const ICN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v4M17 5h4"/></svg>';
+const ICO='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M17 3l1.5 1.5L21 2"/></svg>';
+const X=s=>esc(s==null?'':String(s));
+const role=()=>(profile&&profile.role)||'';
+const canQ=()=>['admin','sales','sales_lead','keyer'].includes(role());
+const both=()=>['admin','sales_lead'].includes(role());
+const offOnly=()=>role()==='sales'&&profile.team==='C';
+const ini=n=>{const w=String(n||'?').replace(/บริษัท|จำกัด|\(มหาชน\)|คุณ/g,'').trim().split(/\s+/).filter(Boolean);return(w.length>1?w[0][0]+w[1][0]:(w[0]||'?').slice(0,2)).toUpperCase()};
+const digits=s=>String(s||'').replace(/\D/g,'');
+const lastTouch=l=>{let d=l.date||'';(typeof ACTS!=='undefined'?ACTS:[]).forEach(a=>{if(String(a.lead_id)===String(l.id)&&a.at&&a.at>d)d=a.at});return d};
+const gap=d=>d?Math.round((new Date(today()+'T00:00:00')-new Date(d+'T00:00:00'))/864e5):9999;
+const actDays=()=>(typeof CFG!=='undefined'&&+CFG.act_days)||30;
+const isOpen=l=>![ST_Y,ST_N].includes(effS(l));
+
+/* ---------- data ---------- */
+function onList(){
+ const out=[],seen=new Set();
+ (CU.list||[]).forEach(c=>{const ct=CU.cts[c.id]||[],ls=(CU.ls[c.id]||[]).slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''));ls.forEach(l=>seen.add(l.id));
+  const phs=[...ct.map(x=>x.phone),...ls.map(l=>(l.detail||{}).p0)].filter(Boolean);
+  out.push({k:'c'+c.id,cid:c.id,name:c.name||'',ph:phs[0]||'',phs,own:c.owner||(ls[0]&&ls[0].sales)||'',ls})});
+ (rows||[]).filter(r=>r.team!=='C'&&!seen.has(r.id)).forEach(r=>{const key='n'+(typeof dupKey==='function'?dupKey(r.name):r.name);let o=out.find(x=>x.k===key);if(!o){o={k:key,cid:null,name:r.name||'',ph:'',phs:[],own:r.sales||'',ls:[]};out.push(o)}o.ls.push(r);const p=(r.detail||{}).p0;if(p){o.phs.push(p);if(!o.ph)o.ph=p}});
+ out.forEach(o=>o.ls.sort((a,b)=>(b.date||'').localeCompare(a.date||'')));return out}
+function offList(){return(SO.deals||[]).map(d=>{const x=d.data||{},phs=[x.ph,...(x.contacts||[]).map(c=>c&&c.ph)].filter(Boolean);return{k:'d'+d.id,did:d.id,name:d.company||'',ph:phs[0]||'',phs,own:d.sales||'',stage:d.stage||'lead',ls:[]}})}
+function match(L,q){q=q.trim();if(!q)return[];const qd=digits(q),ql=q.toLowerCase(),qk=typeof dupKey==='function'?dupKey(q):ql;
+ return L.map(o=>{let s=0;const nk=typeof dupKey==='function'?dupKey(o.name):o.name.toLowerCase();if(qd.length>=4&&o.phs.some(p=>digits(p).endsWith(qd.slice(-9))||digits(p).includes(qd)))s=3;else if(nk&&qk&&nk===qk)s=2;else if(o.name.toLowerCase().includes(ql)||(qk.length>=2&&nk.includes(qk)))s=1;return{o,s}}).filter(x=>x.s).sort((a,b)=>b.s-a.s||a.o.name.localeCompare(b.o.name,'th')).slice(0,8).map(x=>x.o)}
+
+/* ---------- dialog ---------- */
+function dlg(){let d=$('qind');if(d)return d;d=document.createElement('dialog');d.id='qind';d.innerHTML='<button type="button" class="dlgx" aria-label="ปิด"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="qn-b" id="qn_b"></div>';document.body.appendChild(d);
+ d.querySelector('.dlgx').onclick=()=>d.close();d.addEventListener('click',onClick);d.addEventListener('input',e=>{if(e.target.id==='qn_q'){Q.q=e.target.value;Q.sel=null;list()}});
+ d.addEventListener('keydown',e=>{if(e.target.id==='qn_q'&&e.key==='Enter'){e.preventDefault();const f=d.querySelector('[data-qp]');if(f)f.click()}});return d}
+function head(){return `<h3 class="qn-h">${TT('ลูกค้าทักมา','Customer contact')}</h3>${both()?`<div class="seg flt qn-sg">${[['on','Online Team'],['off','Offline Team']].map(([k,l])=>`<button type="button" data-qm="${k}" class="${Q.mode===k?'on':''}">${l}</button>`).join('')}</div>`:''}
+<div class="qn-qb">${ICS}<input id="qn_q" type="search" autocomplete="off" placeholder="${TT('เบอร์โทร หรือ ชื่อลูกค้า / บริษัท','Phone or customer / company name')}" value="${X(Q.q)}"></div><div id="qn_r"></div>`}
+function render(){$('qn_b').innerHTML=head();list();const i=$('qn_q');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+function chipOf(o){if(Q.mode==='off'){const lab={lead:'ยังไม่ติดต่อ',visit:'ติดต่อแล้ว',quote:'Quotation ครั้งที่ 1',nego:'ครั้งที่ 2',q3:'ครั้งที่ 3',closed:'ปิดดีล',lost:'ไม่สำเร็จ',dormant:'พักไว้'}[o.stage]||o.stage;return `<span class="qn-c">${X(lab)}</span>`}
+ const op=o.ls.find(isOpen);if(op){const g=gap(lastTouch(op));return `<span class="qn-c ${g<=actDays()?'o':''}">${TT('Lead เปิดอยู่','Open lead')} · ${X(fmtD(lastTouch(op)))}</span>`}
+ return o.ls.length?`<span class="qn-c">${TT('ไม่มี Lead เปิด','No open lead')}</span>`:''}
+function list(){const r=$('qn_r');if(!r)return;const q=Q.q.trim();
+ if(Q.sel){r.innerHTML=step2(Q.sel);return}
+ if(!q){r.innerHTML='';return}
+ const L=match(Q.mode==='off'?offList():onList(),q);
+ r.innerHTML=(L.length?`<div class="qn-l">${L.map(o=>`<button type="button" class="qn-i" data-qp="${X(o.k)}"><span class="qn-av">${X(ini(o.name))}</span><span class="qn-t"><b>${X(o.name)}</b><span class="sub">${X([o.ph,o.own].filter(Boolean).join(' · ')||'—')}</span></span>${chipOf(o)}</button>`).join('')}</div>`:'')+
+ `<div class="qn-nf"><span class="sub">${L.length?TT('ไม่ใช่รายการด้านบน','None of the above'):TT('ไม่พบในระบบ','Not found')}</span><div class="qn-2"><button type="button" class="qn-ch" data-qn="new">${ICN}<span><b>${TT('ลูกค้าใหม่','New customer')}</b></span></button><button type="button" class="qn-ch" data-qn="old">${ICO}<span><b>${TT('ลูกค้าเก่า','Existing customer')}</b><span class="sub">${TT('เคยใช้บริการ แต่ยังไม่มีในระบบ','Used us before, not in the system')}</span></span></button></div></div>`}
+function step2(o){const op=o.ls.find(isOpen),g=op?gap(lastTouch(op)):9999,rep=op&&g<=actDays();
+ const card=`<div class="qn-sel"><span class="qn-av">${X(ini(o.name))}</span><span class="qn-t"><b>${X(o.name)}</b><span class="sub">${X([o.ph,o.own].filter(Boolean).join(' · ')||'—')}</span></span><button type="button" class="btn sm" data-qb>${TT('เปลี่ยน','Change')}</button></div>`;
+ if(rep){const chs=(OPT.channel||[]);return card+`<div class="qn-rp"><div class="qn-rh"><b>${TT('นับเป็นทักซ้ำ','Counted as a repeat contact')}</b><span class="sub">${X([TT('Lead เดิม ','Open lead ')+fmtD(op.date),op.ads,effS(op)].filter(Boolean).join(' · '))}</span></div>
+<div class="qn-g2"><label class="f">${TT('ช่องทาง','Channel')}<b class="rq">*</b><select id="qn_ch"><option value="">—</option>${chs.map(c=>`<option value="${X(c)}"${c===op.channel?' selected':''}>${X(typeof CHN==='object'&&CHN[c]||c)}</option>`).join('')}</select></label><label class="f">${TT('หมายเหตุ','Note')}<input id="qn_nt" maxlength="200"></label></div></div>
+<div class="qn-ft"><button type="button" class="btn" data-qnew="1">${TT('เป็นงานใหม่','It\'s a new job')}</button><span style="flex:1"></span><button type="button" class="btn p" data-qrep="${op.id}">${TT('บันทึกทักซ้ำ','Save repeat contact')}</button></div>`}
+ return card+`<div class="qn-ft"><span class="sub">${op?TT('Lead เดิมเงียบเกิน ','Open lead idle over ')+actDays()+TT(' วัน',' days'):''}</span><span style="flex:1"></span><button type="button" class="btn p" data-qnew="1">${ICP}${TT('สร้าง Lead','Create lead')}</button></div>`}
+
+/* ---------- actions ---------- */
+async function onClick(e){const b=e.target.closest('button');if(!b)return;const d=$('qind');
+ if(b.dataset.qm){Q.mode=b.dataset.qm;Q.sel=null;if(Q.mode==='off')await offReady();render();return}
+ if(b.dataset.qp){const L=Q.mode==='off'?offList():onList(),o=L.find(x=>x.k===b.dataset.qp);if(!o)return;
+  if(Q.mode==='off'){d.close();window.soInfo&&window.soInfo(o.did);return}Q.sel=o;list();return}
+ if(b.hasAttribute('data-qb')){Q.sel=null;list();$('qn_q').focus();return}
+ if(b.dataset.qn){const old=b.dataset.qn==='old',q=Q.q.trim(),isPh=/^[\d\s\-+()]{6,}$/.test(q);d.close();
+  if(Q.mode==='off'){window.soInfo&&window.soInfo(null,{company:isPh?'':q,data:{ph:isPh?q:'',...(old?{oldc:'1'}:{})}});return}
+  newLead({name:isPh?'':q,ph:isPh?q:'',old,cid:null});return}
+ if(b.dataset.qnew){const o=Q.sel;d.close();newLead({name:o.name,ph:o.ph,old:false,cid:o.cid,sales:o.own});return}
+ if(b.dataset.qrep){if(Q.busy)return;const ch=$('qn_ch').value;if(!ch){$('qn_ch').classList.add('em-f');$('qn_ch').focus();return}
+  const l=Q.sel.ls.find(x=>String(x.id)===b.dataset.qrep);Q.busy=true;b.disabled=true;
+  try{await actAdd(l,{date:today(),channel:ch,ads:l.ads||null,note:$('qn_nt').value.trim()||null})}finally{Q.busy=false;b.disabled=false}
+  d.close();const cid=Q.sel.cid;if(cid&&typeof cuDet==='function'&&role()!=='keyer'){tab('CU');setTimeout(()=>{try{cuDet(cid)}catch(_){}},60)}return}}
+function newLead(p){window.__qinCid=p.cid||null;openForm();const f=$('fm_');
+ if(p.name){f.name.value=p.name;f.name.dispatchEvent(new Event('input',{bubbles:true}))}
+ if(p.ph){const pn=$('lf_pn');if(pn){pn.value=String(p.ph).replace(/^\+66\s*/,'0');pn.dispatchEvent(new Event('input',{bubbles:true}))}}
+ if(f.d_oldc)f.d_oldc.value=p.old?'1':'';
+ if(p.sales&&f.sales&&role()!=='sales'){const v=typeof sName==='function'?sName(p.sales):p.sales;if([...f.sales.options].some(o=>o.value===v))f.sales.value=v}
+ try{markEmpty()}catch(_){}
+ setTimeout(()=>{const t=p.name?f.ads:f.name;if(t)t.focus()},80)}
+async function offReady(){if(!SO.loaded&&typeof soLoad==='function'){try{await soLoad()}catch(_){}}}
+async function open(){if(!canQ())return;const d=dlg();Q.q='';Q.sel=null;Q.mode=offOnly()?'off':(Q.mode||'on');if(role()==='keyer')Q.mode='on';
+ $('qn_b').innerHTML=head()+`<div class="qn-ld"><span class="sub">${TT('กำลังโหลด…','Loading…')}</span></div>`;if(!d.open)d.showModal();
+ try{if(Q.mode==='off')await offReady();else if(!CU.loaded)await cuLoad()}catch(_){}render()}
+window.qinOpen=open;
+
+/* ---------- header button ---------- */
+function btn(){let b=$('qinb');if(!b){b=document.createElement('button');b.type='button';b.id='qinb';b.className='btn p qinb';b.innerHTML=ICP+'<span>'+TT('ลูกค้าทักมา','Customer contact')+'</span>';b.onclick=open;const w=document.createElement('div');w.className='qinw';w.append(b);const lg=document.querySelector('nav.tabs .logo');if(lg)lg.after(w);else document.body.append(w)}b.parentElement.classList.toggle('hid',!canQ());let fb=$('qinf');if(!fb){fb=document.createElement('button');fb.type='button';fb.id='qinf';fb.className='btn p qinf';fb.innerHTML=ICP+'<span>'+TT('ลูกค้าทักมา','Customer contact')+'</span>';fb.onclick=open;document.body.append(fb)}fb.classList.toggle('hid',!canQ())}
+/* sales work from customers: Lead list stays for marketing, heads and admin */
+const _ar=applyRoleUI;applyRoleUI=function(p){_ar.apply(this,arguments);try{btn()}catch(_){}try{const hide=p&&p.role==='sales';$('tL').classList.toggle('hid',hide);if(hide&&!$('vL').classList.contains('hid'))tab('HB')}catch(_){}};
+if(profile)try{btn()}catch(_){}
+/* keep the picked customer only for the lead it was opened for */
+$('dlg').addEventListener('close',()=>setTimeout(()=>{window.__qinCid=null},0));
+const _sq=saveLead;saveLead=async function(id,o){if(!id&&window.__qinCid&&o&&!o.customer_id){o={...o,customer_id:window.__qinCid};window.__qinCid=null}return _sq.apply(this,[id,o,...[].slice.call(arguments,2)])};
+})();
 </script>
 </body>
 </html>
