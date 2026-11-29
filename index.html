@@ -8183,9 +8183,9 @@ nav.tabs>button[id] #tFt{font-size:inherit}
 nav.tabs .navgh{font-size:0!important;height:1px!important;min-height:0!important;width:44px;margin:6px auto!important;padding:0!important;background:currentColor;opacity:.22;overflow:hidden}
 nav.tabs .navsep{display:none}
 nav.tabs #ndot,nav.tabs #fdot{position:absolute!important;top:6px;right:14px;margin:0!important}
-#acct{position:sticky;bottom:0;margin:auto -6px -12px!important;padding:8px 4px 12px!important;background:inherit!important;border:0!important;background:none!important;cursor:pointer;justify-content:center}
-#acct .ai{display:none!important}nav.tabs{background-attachment:local}#acct .av{width:40px;height:40px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
-#lang,#thm,#fxm,#fxp{display:none!important}
+html:not(#_) body #acct{position:sticky;bottom:0;border-radius:0!important;margin:auto -6px -12px!important;padding:8px 4px 12px!important;background:#0a3a73!important;box-shadow:0 -10px 14px -6px rgba(10,58,115,.9);border:0!important;background:none!important;cursor:pointer;justify-content:center}
+#acct .ai{display:none!important}html[data-theme=dark]:not(#_) body #acct{background:var(--card)!important;box-shadow:0 -10px 14px -6px var(--card)}#acct .av{width:40px;height:40px;box-shadow:0 0 0 3px rgba(255,255,255,.35)}
+#lang,#thm,#fxm{display:none!important}#fxp{left:100px!important;bottom:14px!important;z-index:401}
 }
 #nvpop{position:fixed;left:100px;bottom:14px;z-index:400;width:280px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:8px}
 #nvpop .np-h{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}
@@ -8210,7 +8210,7 @@ function open(){close();if(matchMedia('(max-width:800px)').matches)return;pop=do
   `<div class="np-x">${row('lo',ic.o,T('ออกจากระบบ','Sign out'),'',!document.getElementById('lo'))}</div>`;
  document.body.append(pop)}
 acct.addEventListener('click',e=>{e.stopPropagation();pop?close():open()});
-document.addEventListener('click',e=>{if(!pop)return;const b=e.target.closest('#nvpop [data-np]');if(b){const k=b.dataset.np,t=document.getElementById(k);close();if(t)t.click();return}if(!e.target.closest('#nvpop'))close()});
+document.addEventListener('click',e=>{if(!pop)return;const b=e.target.closest('#nvpop [data-np]');if(b){const k=b.dataset.np,t=document.getElementById(k);close();if(t)setTimeout(()=>t.click(),0);return}if(!e.target.closest('#nvpop'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 })();
 </script>
