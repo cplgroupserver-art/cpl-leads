@@ -3988,6 +3988,7 @@ document.body.appendChild(pp);document.body.appendChild(b);set(cur);
 #foa{width:min(820px,92vw);max-width:none}#foa .fo-ad{width:100%;padding:20px;box-sizing:border-box}
 .fo-sec{border:1px solid var(--bd);border-radius:var(--r,12px);padding:14px 16px;margin-top:12px;background:var(--card)}
 .fo-sec h4{margin:0 0 8px;font-size:var(--fs-base,14px);color:var(--pr)}
+.fo-tcs h4 small{font-weight:400;color:var(--mu)}#foa_f .fo-tc{font-size:13px;line-height:1.7;color:var(--tx);column-count:2;column-gap:28px}#foa_f .fo-tc .tch{display:block;margin:10px 0 4px;font-size:13.5px;break-after:avoid}#foa_f .fo-tc p{margin:0 0 6px}#foa_f .fo-tce{margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd)}@media(max-width:900px){#foa_f .fo-tc{column-count:1}}
 .fo-dl{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;margin:0}
 .fo-dl>div{display:grid;grid-template-columns:minmax(110px,40%) 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--bd);align-items:start}
 .fo-dl>div:nth-child(-n+2){border-top:0}
@@ -4552,6 +4553,9 @@ async function showAns(f){const done=f.status==='done',me=profile&&profile.id;
  $('foa_b').innerHTML=secs(f,ans);cuLinkUI(f);
  const fl=Array.isArray(f.files)?f.files:[],im=fl.filter(isImg),ot=fl.filter(x=>!isImg(x));
  $('foa_f').innerHTML=fl.length?`<section class="fo-sec"><h4>${TT('ไฟล์แนบ','Attachments')}</h4>${im.length?`<div class="fo-im">${im.map(x=>`<a href="${H(x.url)}" target="_blank" rel="noopener" title="${H(x.name)}"><img data-u="${H(x.url)}" alt="" onerror="this.closest('a').classList.add('fo-ie')"><i class="fo-fn">${CLIP}${H(x.name||'')}</i><span>${H(lab(x.label||x.name))}</span></a>`).join('')}</div>`:''}${ot.length?`<div class="fo-fl">${ot.map(chip).join('')}</div>`:''}</section>`:'';
+ /* terms the customer accepted (snapshot saved when the link was created) */
+ {const tcH=tx=>tx.split('\n').map(l=>{const t=l.trim();return !t?'':(t.length<=60?'<b class="tch">'+H(t)+'</b>':'<p>'+H(t)+'</p>')}).join(''),tcS=(th,en,cur)=>`<section class="fo-sec fo-tcs"><h4>${TT('ข้อตกลงและเงื่อนไขการใช้บริการ','Terms & Conditions of Service')}${cur?` <small>(${TT('ฉบับปัจจุบัน','current version')})</small>`:''}</h4><div class="fo-tc">${tcH(th||en)}</div>${th&&en?`<div class="fo-tc fo-tce">${tcH(en)}</div>`:''}</section>`,p=f.prefill||{};
+  if(['tc','book'].includes(f.kind)){if(p.terms||p.terms_en)$('foa_f').insertAdjacentHTML('beforeend',tcS(p.terms,p.terms_en,0));else if(window.tcGet){const id=f.id;window.tcGet(f.brand).then(t=>{if(t&&(t.th||t.en)&&FO.cur&&FO.cur.id===id&&!$('foa_f').querySelector('.fo-tcs'))$('foa_f').insertAdjacentHTML('beforeend',tcS(t.th,t.en,1))}).catch(()=>{})}}}
  const sh=$('foa_sh');sh.classList.toggle('hid',!f.sheet_url);sh.textContent=f.source==='jotform'?TT('เปิดโฟลเดอร์ใน Drive','Open Drive folder'):TT('เปิดใน Google Sheets','Open in Google Sheets');if(f.sheet_url)sh.href=f.sheet_url;FO.cur=f;FO.imgP=loadImgs(f)}
 async function del(f){if(!await ask(TT('ลบฟอร์มนี้?','Delete this form?'),{t:'ยืนยันการลบ',te:'Confirm delete',ok:'ลบ',oke:'Delete',danger:true}))return;
  const{data,error}=await sb.from('cust_forms').delete().eq('id',f.id).select('id');if(error||!data||!data.length)return alert(TT('ลบไม่สำเร็จ','Failed to delete'));FO.list=FO.list.filter(x=>x.id!==f.id);if(FO.sel===f.id)clearPv();render()}
@@ -4564,6 +4568,8 @@ const DOC_CSS=`*{box-sizing:border-box}html,body{margin:0;background:#fff}body{-
 .fo-v{white-space:pre-wrap}.fo-tw{border:1px solid #e0e8f0;border-radius:5px;overflow:hidden}.fo-tb{width:100%;border-collapse:collapse}.fo-tb th{background:#f2f6fa;text-align:left;padding:3px 6px;font-size:9.5px}.fo-tb td{padding:3px 6px;border-top:1px solid #eef2f6}
 .fo-sg img{max-width:180px;max-height:60px;display:block}.fo-im{display:flex;flex-wrap:wrap;gap:8px}.fo-im a{width:150px;text-decoration:none;color:#0e2238;font-size:9.5px;break-inside:avoid}.fo-im img{width:100%;max-height:110px;object-fit:contain;border:1px solid #e0e8f0;border-radius:5px;display:block;margin-bottom:2px;background:#f7f9fb}
 .fo-im img:not([src]),.fo-fn{display:none}.fo-im a.fo-ie .fo-fn{display:block;border:1px dashed #e0e8f0;border-radius:5px;padding:20px 6px;font-style:normal;font-size:9.5px;color:#62768c;word-break:break-all}.fo-im a.fo-ie .fo-fn svg{display:none}.fo-fl{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.fo-fl a{border:1px solid #e0e8f0;border-radius:5px;padding:2px 7px;color:#0e2238;text-decoration:none;font-size:9.5px}.fo-fl svg{display:none}
+
+.fo-tcs h4 small{font-weight:400;color:#62768c}.fo-sec.fo-tcs{break-inside:auto}.fo-tc{font-size:8.5px;line-height:1.5;color:#0e2238;column-count:2;column-gap:16px}.fo-tc .tch{display:block;margin:5px 0 2px;font-size:9px;break-after:avoid}.fo-tc p{margin:0 0 3px;text-align:justify}.fo-tce{margin-top:8px;padding-top:6px;border-top:1px dashed #e0e8f0}
 @page{size:A4;margin:0}`;
 const A4H=1123;
 function docBody(f){const c=BRC[f.brand]||'#0082c0',sub=[f.sales&&TT('เซลล์: ','Sales: ')+f.sales,f.submitted_at&&TT('กรอกเมื่อ ','Submitted ')+dt(f.submitted_at)].filter(Boolean).join('<br>');
