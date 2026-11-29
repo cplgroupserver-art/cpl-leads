@@ -7286,7 +7286,7 @@ function newLead(p){window.__qinCid=p.cid||null;openForm();const f=$('fm_');
  try{markEmpty()}catch(_){}
  setTimeout(()=>{const t=p.name?f.ads:f.name;if(t)t.focus()},80)}
 async function offReady(){if(!SO.loaded&&typeof soLoad==='function'){try{await soLoad()}catch(_){}}}
-async function open(){if(!canQ())return;const d=dlg();Q.q='';Q.sel=null;Q.mode=offOnly()?'off':(Q.mode||'on');if(role()==='keyer')Q.mode='on';
+async function open(){if(!canQ())return;const d=dlg();Q.q='';Q.sel=null;Q.mode=offOnly()?'off':both()&&$('vSO')&&!$('vSO').classList.contains('hid')?'off':'on';
  $('qn_b').innerHTML=head()+`<div class="qn-ld"><span class="sub">${TT('กำลังโหลด…','Loading…')}</span></div>`;if(!d.open)d.showModal();
  try{if(Q.mode==='off')await offReady();else if(!CU.loaded)await cuLoad()}catch(_){}render()}
 window.qinOpen=open;
