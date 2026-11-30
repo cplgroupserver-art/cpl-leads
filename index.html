@@ -1433,8 +1433,8 @@ const osg=(()=>{const m={};l.forEach(r=>{const q=r.detail&&r.detail.qt;if(q&&q.f
 const sCode=v=>String(v||'').split(/\s+[-–]\s+|\s*\/\/\s*/)[0].trim().toUpperCase();
 const sName=v=>{if(!v)return v||'';const k=sCode(v),o=(typeof OPTS!=='undefined'&&OPTS.sales||[]).find(x=>sCode(x.value)===k);return o?o.value:v};
 const brN=v=>{const k=String(v||'').toUpperCase().replace(/[\s_-]/g,'');return ({CPL:'CPL-INTER',CPLINTER:'CPL-INTER',IMTH:'IMTHAI',IMTHAI:'IMTHAI',CPLEXDEU:'CPLEx DEU',CPLEXGBP:'CPLEx GBP',CPLEXUSA:'CPLEx USA',CLMV:'CLMV'})[k]||v||''};
-function jNw(j){return j.new_old==='ใหม่'||j.new_old==='New'}
-function jNO(j){const v=j.new_old;return v==='ใหม่'?'New':v==='เก่า'?'เก่า (ไม่ระบุ)':v||''}
+function jNw(j){const v=String(j.new_old||'').trim().toUpperCase();return v==='ใหม่'||v==='NEW'}
+function jNO(j){const v=({NEW:'New',OLD:'Active'})[String(j.new_old||'').trim().toUpperCase()]||j.new_old;return v==='ใหม่'?'New':v==='เก่า'?'เก่า (ไม่ระบุ)':v||''}
 function formEff(f){f=f||$('fm_');const s=stv(f.status.value);return closedR({status:s,fu_status:f.fu_status.value})?ST_Y:(okS(f.fu_status.value)||s)}
 function toggleReason(){$('rsn').classList.toggle('hid',formEff()!==ST_N)}
 function openForm(id){
@@ -7724,7 +7724,7 @@ function erpAlert(L){erpSync();if(!ERP_ON)return '';const A=erpFollow(L);if(!A.l
 const isOffS=id=>((SALES.find(x=>x.id===id)||{}).tm)==='C';const pfOf=(id,m)=>J.filter(j=>(j.s===id||j.as===id)&&inM(j,m||CUR)).reduce((a,j)=>a+(+j.pf||0)*(j.as?.5:1),0);
 function ltIco(k,z){const P={new:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',active:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',winback:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};return `<svg class="lti" viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.new}</svg>`}
 const LTC={new:'#0096d6',active:'#2fb170',winback:'#f08a24'},LTL={new:'New',active:'Active',winback:'Win-back'};
-const jLT=j=>j.no==='ใหม่'||j.no==='New'||!j.no?'new':j.no==='Win-back'?'winback':'active';
+const jLT=j=>{const v=String(j.no||'').trim().toUpperCase();return !v||v==='ใหม่'||v==='NEW'?'new':v==='WIN-BACK'||v==='WINBACK'?'winback':'active'};
 const ltTag=j=>{const k=jLT(j);return `<span class="ltt" style="--c:${LTC[k]}">${ltIco(k,11)}${LTL[k]}</span>`};
 const ltMini=L=>['new','active','winback'].map(k=>`<span class="ltm" style="--c:${LTC[k]}">${ltIco(k,15)}${N(L.filter(j=>jLT(j)===k).length)}</span>`).join('');
 const sNm=c=>(SALES.find(x=>x.id===c)||{}).name||c;
