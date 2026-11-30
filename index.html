@@ -8172,7 +8172,7 @@ function hbLoad(fr){let h=hbLoad._h;if(!h){h=hbLoad._h=document.getElementById('
 </script>
 <style id="railcss">
 /* compact icon rail (Canva-style) on desktop */
-@media(min-width:801px){
+@media(min-width:761px){
 body{padding-left:92px!important}body.sbc{padding-left:0!important}
 nav.tabs{width:92px!important;padding:12px 6px 12px!important;align-items:stretch;gap:2px!important;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}
 html:not(#_) body nav.tabs>.logo{width:auto!important;height:124px!important;min-height:0!important;aspect-ratio:auto!important;margin:-12px -6px 10px!important;padding:0!important;background-size:auto 56px!important;background-position:center 58px!important;background-repeat:no-repeat!important;border-radius:0 0 20px 20px!important;flex:none}
@@ -8191,6 +8191,8 @@ header #bell,header #tS,header #lo{display:none!important}
 .bpn{top:auto!important;right:auto!important;left:100px;bottom:14px}
 html:not(#_) body #acct[data-n]::after{content:attr(data-n);position:absolute;top:6px;right:18px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--dgr,#e5484d);color:#fff;font:700 11px/18px sans-serif;text-align:center;box-sizing:border-box}#fxp{left:100px!important;bottom:14px!important;z-index:401}
 }
+@media(min-width:761px) and (max-width:800px){html:not(#_) body nav.tabs>.logo{height:86px!important;background-position:center 20px!important}
+}
 #nvpop{position:fixed;left:100px;bottom:14px;z-index:400;width:280px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:8px}
 #nvpop .np-h{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}
 #nvpop .np-h .av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pr,#1a56db);color:#fff;font-weight:700}
@@ -8199,7 +8201,7 @@ html:not(#_) body #acct[data-n]::after{content:attr(data-n);position:absolute;to
 #nvpop button:hover{background:var(--fld)}#nvpop button svg{flex:none;width:18px;height:18px;color:var(--mu)}#nvpop button span{flex:1}#nvpop button small{color:var(--mu);font-size:12px}#nvpop .np-n{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:var(--dgr,#e5484d);color:#fff;font-size:11.5px;text-align:center}
 #nvpop .np-vw{display:flex;flex-direction:column;gap:8px;padding:4px 10px 10px;margin-bottom:6px;border-bottom:1px solid var(--bd)}#nvpop .np-v{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu)}#nvpop .np-v select{height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--fld);color:var(--tx);padding:0 10px;font:inherit;font-size:13.5px}
 #nvpop .np-x{border-top:1px solid var(--bd);margin-top:6px;padding-top:6px}#nvpop .np-x button{color:var(--er,#b42318)}#nvpop .np-x button svg{color:inherit}
-@media(max-width:800px){#nvpop{display:none!important}}
+@media(max-width:760px){#nvpop{display:none!important}}
 </style>
 <script>
 /* account menu for the icon rail: language, light/dark, colour theme, sign out */
@@ -8207,7 +8209,7 @@ html:not(#_) body #acct[data-n]::after{content:attr(data-n);position:absolute;to
 const ic={b:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',s:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.8 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0-1.2-2.9H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',l:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',t:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',c:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.3"/><circle cx="12" cy="7.5" r="1.3"/><circle cx="15.5" cy="10" r="1.3"/><path d="M12 21a2 2 0 0 1 0-4h1.5a2 2 0 0 0 0-4"/></svg>',o:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>'};
 const T=(a,b)=>typeof TT==='function'?TT(a,b):a,txt=id=>{const e=document.getElementById(id);return e?e.textContent.replace(/\s+/g,' ').trim():''};
 function close(){if(pop){pop.remove();pop=null}}
-function open(){close();if(matchMedia('(max-width:800px)').matches)return;pop=document.createElement('div');pop.id='nvpop';pop.setAttribute('role','menu');
+function open(){close();if(matchMedia('(max-width:760px)').matches)return;pop=document.createElement('div');pop.id='nvpop';pop.setAttribute('role','menu');
  const av=document.getElementById('av'),wn=document.getElementById('wn'),wr=document.getElementById('wr');
  const vis=id=>{const e=document.getElementById(id);return !!e&&!e.classList.contains('hid')},bn=document.getElementById('bn'),nb=bn&&!bn.classList.contains('hid')?bn.textContent:'';
  const row=(k,ico,lab,val,hide)=>hide?'':`<button type="button" data-np="${k}" role="menuitem">${ico}<span>${lab}</span>${val?`<small>${val}</small>`:''}</button>`;
@@ -8223,7 +8225,7 @@ document.addEventListener('click',e=>{if(!pop)return;if(e.target.closest('#nvpop
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const bnS=()=>{const b=document.getElementById('bn'),bl=document.getElementById('bell'),on=b&&bl&&!b.classList.contains('hid')&&!bl.classList.contains('hid')&&b.textContent.trim()&&b.textContent.trim()!=='0';if(on)acct.dataset.n=b.textContent.trim();else delete acct.dataset.n};
 {const b=document.getElementById('bn'),bl=document.getElementById('bell');const mo=new MutationObserver(bnS);if(b)mo.observe(b,{attributes:true,childList:true,characterData:true,subtree:true});if(bl)mo.observe(bl,{attributes:true});bnS()}
-{const fb=document.getElementById('fnb'),sl=document.getElementById('fnbslot');if(fb&&sl&&matchMedia('(min-width:801px)').matches)sl.replaceWith(fb)}
+{const fb=document.getElementById('fnb'),sl=document.getElementById('fnbslot');if(fb&&sl&&matchMedia('(min-width:761px)').matches)sl.replaceWith(fb)}
 if(typeof tab==='function'){const _tb=tab;tab=function(k){const r=_tb.apply(this,arguments);try{const v=document.getElementById('vF');document.body.classList.toggle('vF',!!v&&!v.classList.contains('hid'))}catch(_){}return r}}
 if(typeof applyRoleUI==='function'){const _ar=applyRoleUI;applyRoleUI=function(p){const r=_ar.apply(this,arguments);try{const real=(typeof PVR!=='undefined'&&PVR)||p;document.body.classList.toggle('isadm',!!real&&real.role==='admin')}catch(_){}return r}}
 })();
