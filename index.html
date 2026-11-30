@@ -7524,7 +7524,7 @@ fieldset.js{margin:0;border:1px solid var(--bd);border-radius:16px;padding:18px 
 fieldset.js>legend{float:left;width:100%;padding:0;margin:0 0 14px;display:flex;align-items:center;gap:10px;font-size:15.5px;font-weight:600;color:var(--tx)}fieldset.js>legend~*{clear:both}
 .js-n{width:26px;height:26px;flex:none;border-radius:8px;background:color-mix(in srgb,var(--br) 12%,transparent);color:var(--pr);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 .four .c4{grid-column:1/-1}
-.js-ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid var(--bd);flex:none}
+.js-ft{display:flex;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid var(--bd);flex:none}.js-ft .jdel{margin-right:auto;color:var(--er);border-color:color-mix(in srgb,var(--er) 35%,transparent)}.js-ft .jdel:hover{background:color-mix(in srgb,var(--er) 10%,transparent)}
 #dj{width:min(1480px,calc(100vw - 120px));background:transparent;box-shadow:none}@media(max-width:860px){#dj{width:96vw}}
 #dj #fj{flex-direction:row;gap:16px;align-items:stretch;max-height:92vh}
 .js-main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--card);border-radius:var(--r-xl);box-shadow:var(--sh-pop);overflow:hidden}
@@ -8003,7 +8003,7 @@ function drawJob(){
   ${fld('Service',`<select class="in mono" id="jsv">${opt(withV(SVC,F.sv).map(k=>[k,k+' · '+(svDir(k)==='ในประเทศ'?'ในประเทศ':svDir(k)+' '+svType(k))]),F.sv,'—')}</select>`,{rq:1})}
   ${fld('Country',`<select class="in mono" id="jcty">${opt(ctyOpt(F.cty),F.cty,'—')}</select>`,{rq:1})}
   ${fld('Open Date',dIn('jopen',F.open))}
-  ${fld('Closed Date',dIn('jclose',F.close),{rq:1})}
+  ${fld('Closed Date',dIn('jclose',F.close))}
   ${fld('AWB/BL No.',`<input class="in mono" id="jawb" value="${esc(F.awb)}">`,{c:2})}
 `,'s1')}
  ${sec(3,'ERP &amp; Financial Check',`${erpF}${fld('ตรวจยอดกับบัญชี',`<select class="in" id="jfin">${opt([['','ยังไม่ตรวจ'],['ok','ตรงกับบัญชี'],['diff','ไม่ตรงบัญชี']],F.fin||'')}</select>`)}`,'s3')}
@@ -8019,7 +8019,7 @@ function drawJob(){
   ${fld('ช่องทาง',`<select class="in" id="jch">${opt(withV(chList().filter(c=>c!=='Walk-in'||/CPLEx/i.test((SALES.find(x=>x.id===F.s)||{}).team||'')),F.ch),F.ch,'—')}</select>`)}
   ${fld('Brand',`<select class="in" id="jbrand">${opt(withV(brList(),F.br2),F.br2,'—')}</select>`,{c:2})}`,'auto')}
  </div></div>
- <div class="js-ft"><button type="button" class="btn" data-close>ยกเลิก</button><button class="btn p" type="submit">บันทึก</button></div></div>
+ <div class="js-ft">${F._edit?'<button type="button" class="btn jdel" data-jdel>ลบงาน</button>':''}<button type="button" class="btn" data-close>ยกเลิก</button><button class="btn p" type="submit">บันทึก</button></div></div>
  <aside class="js-rm"><label class="js-rmh" for="jrem"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Remark${isI?'<b class="rq">*</b>':''}</label><textarea class="in" id="jrem">${esc(F.remark)}</textarea></aside>`;
 }
 const pnum=v=>+String(v).replace(/[^\d.]/g,'')||0;
@@ -8058,8 +8058,13 @@ fj.addEventListener('focusout',e=>{if(e.target.id==='jcus')setTimeout(()=>{if(do
 fj.addEventListener('keydown',e=>{if(e.target.id==='jcus'&&e.key==='Enter'){e.preventDefault();const li=$('jsug').querySelector('li.on');if(li&&!$('jsug').hidden)pickSug(li.dataset.sg)}});
 fj.addEventListener('click',e=>{const b=e.target.closest('button,li');if(!b)return;const d=b.dataset;
  if(d.sg!=null)return pickSug(d.sg);if(d.unl!=null){F.lead='';F._ln='';F._lx=null;drawJob()}});
+fj.addEventListener('click',async e=>{const b=e.target.closest('[data-jdel]');if(!b||!F._edit)return;
+ if(!confirm('ลบงาน '+(F.job||'')+' · '+(F.cus||'')+' ?\nลบแล้วกู้คืนไม่ได้'))return;
+ b.disabled=true;try{const{error}=await HB.sb().from('sales_jobs').delete().eq('id',F.id);if(error){toast('ลบไม่สำเร็จ: '+error.message);return}
+  J=J.filter(x=>String(x.id)!==String(F.id));SALES.forEach(s=>s.trend=MK.map(k=>J.filter(j=>(j.s===s.id||j.as===s.id)&&inM(j,k)).reduce((a,j)=>a+share$(j),0)/1000));
+  toast('ลบงาน '+(F.job||'')+' แล้ว');$('dj').close();render()}finally{b.disabled=false}});
 fj.addEventListener('submit',async e=>{e.preventDefault();
- const need=[['jcus',!F.cus.trim()],['jsv',!F.sv],['jcty',!F.cty],['jno',!(F.job||(F._edit?'':nextNo())).trim()],['jclose',!F.close],['jrem',F.st==='ISSUE'&&!String(F.remark||'').trim()],['jcdue',!!F.cr&&!F.cdue]].filter(x=>x[1]);
+ const need=[['jcus',!F.cus.trim()],['jsv',!F.sv],['jcty',!F.cty],['jno',!(F.job||(F._edit?'':nextNo())).trim()],['jrem',F.st==='ISSUE'&&!String(F.remark||'').trim()],['jcdue',!!F.cr&&!F.cdue]].filter(x=>x[1]);
  fj.querySelectorAll('.in.em').forEach(x=>x.classList.remove('em'));need.forEach(([id])=>$(id)&&$(id).classList.add('em'));
  if(need.length){$(need[0][0]).focus();toast('กรอกช่องที่มี * ให้ครบ');return}
  const no=(F.job||nextNo()).trim();
