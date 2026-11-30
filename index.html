@@ -633,7 +633,7 @@ html.scl #fxbg,html.scl #fxban:after{animation-play-state:paused!important}
 <dialog id="cfd" style="width:min(420px,94vw)"><form method="dialog" style="padding:20px 22px" onsubmit="return false"><h3 id="cft" style="margin:0 0 8px"></h3><div id="cfm" style="white-space:pre-line;font-size:14px;line-height:1.5;margin-bottom:18px"></div><div style="display:flex;gap:8px;justify-content:flex-end"><button type="button" class="btn" id="cfn">ยกเลิก</button><button type="button" class="btn p" id="cfy">ตกลง</button></div></form></dialog>
 <dialog id="mkd" style="width:min(520px,94vw)"><form id="mkf" method="dialog" style="padding:18px 20px"><h3 id="mkt" style="margin:0 0 12px"></h3><div id="mkfl" class="g1"></div><div style="display:flex;gap:8px;justify-content:space-between;margin-top:14px"><button type="button" class="btn" id="mkdel">ลบ</button><span style="display:flex;gap:8px"><button type="button" class="btn" id="mkcx">ยกเลิก</button><button class="btn p" id="mksv">บันทึก</button></span></div></form></dialog>
 <dialog id="nl" style="width:min(820px,96vw);padding:0"><div id="nlc"></div></dialog>
-<div id="vF" class="hid"><div class="hbrow"><div class="seg hid" id="hbsub" role="tablist" style="width:max-content"></div><span class="hbdt" id="hbdt"></span></div><div class="nh"><h3 style="margin:0" id="fh">งานติดตามของฉัน</h3><div class="mktabs" id="fmode" style="display:none;margin:0"><button type="button" data-m="ky">Lead ไม่ครบ</button><button type="button" data-m="fu">งานติดตาม</button></div></div><div class="stats" id="fst"></div><div class="bar" id="kyb" style="display:none"><label>ช่วงเวลา <select id="kp"></select></label><label>ตั้งแต่ <input type="text" data-dmy data-iso placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" id="k1"></label><label>ถึง <input type="text" data-dmy data-iso placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" id="k2"></label></div><div id="flist"></div></div>
+<div id="vF" class="hid"><div class="hbrow"><div class="seg hid" id="hbsub" role="tablist" style="width:max-content"></div><span class="hbdt" id="hbdt"></span></div><div class="nh"><h3 style="margin:0" id="fh">งานติดตามของฉัน</h3><span id="fnbslot"></span><div class="mktabs" id="fmode" style="display:none;margin:0"><button type="button" data-m="ky">Lead ไม่ครบ</button><button type="button" data-m="fu">งานติดตาม</button></div></div><div class="stats" id="fst"></div><div class="bar" id="kyb" style="display:none"><label>ช่วงเวลา <select id="kp"></select></label><label>ตั้งแต่ <input type="text" data-dmy data-iso placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" id="k1"></label><label>ถึง <input type="text" data-dmy data-iso placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" id="k2"></label></div><div id="flist"></div></div>
 <div id="bpn" class="bpn hid"></div>
 <div id="vW" class="hid"><div class="nh"><h3 style="margin:0">Marketing</h3><div id="mktabs" class="mktabs"></div><div id="mkgear" class="mktabs"></div></div><div id="mkbody"></div></div>
 <div id="vL">
@@ -8187,7 +8187,7 @@ html:not(#_) body #acct{position:fixed;left:0;bottom:0;width:92px;box-sizing:bor
 #acct .ai{display:none!important}nav.tabs{padding-bottom:76px!important}html:not(#_) nav.tabs::after{display:none!important}#acct .av{width:42px;height:42px;box-shadow:0 0 0 3px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.25)}
 #lang,#thm,#fxm{display:none!important}
 header #bell,header #tS,header #lo{display:none!important}
-body:not(.isadm):not(.vF) #hdt,body:not(.isadm):not(.vF) header{display:none!important}#hdb{display:none!important}
+#hdt,header{display:none!important}#vF #fnb{margin-left:auto}
 .bpn{top:auto!important;right:auto!important;left:100px;bottom:14px}
 html:not(#_) body #acct[data-n]::after{content:attr(data-n);position:absolute;top:6px;right:18px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--dgr,#e5484d);color:#fff;font:700 11px/18px sans-serif;text-align:center;box-sizing:border-box}#fxp{left:100px!important;bottom:14px!important;z-index:401}
 }
@@ -8197,6 +8197,7 @@ html:not(#_) body #acct[data-n]::after{content:attr(data-n);position:absolute;to
 #nvpop .np-h b{display:block;font-size:14px}#nvpop .np-h em{font-style:normal;font-size:12px;color:var(--mu)}
 #nvpop button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border:0;border-radius:10px;background:none;color:var(--tx);font:inherit;font-size:14px;text-align:left;cursor:pointer}
 #nvpop button:hover{background:var(--fld)}#nvpop button svg{flex:none;width:18px;height:18px;color:var(--mu)}#nvpop button span{flex:1}#nvpop button small{color:var(--mu);font-size:12px}#nvpop .np-n{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:var(--dgr,#e5484d);color:#fff;font-size:11.5px;text-align:center}
+#nvpop .np-vw{display:flex;flex-direction:column;gap:8px;padding:4px 10px 10px;margin-bottom:6px;border-bottom:1px solid var(--bd)}#nvpop .np-v{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mu)}#nvpop .np-v select{height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--fld);color:var(--tx);padding:0 10px;font:inherit;font-size:13.5px}
 #nvpop .np-x{border-top:1px solid var(--bd);margin-top:6px;padding-top:6px}#nvpop .np-x button{color:var(--er,#b42318)}#nvpop .np-x button svg{color:inherit}
 @media(max-width:800px){#nvpop{display:none!important}}
 </style>
@@ -8210,15 +8211,19 @@ function open(){close();if(matchMedia('(max-width:800px)').matches)return;pop=do
  const av=document.getElementById('av'),wn=document.getElementById('wn'),wr=document.getElementById('wr');
  const vis=id=>{const e=document.getElementById(id);return !!e&&!e.classList.contains('hid')},bn=document.getElementById('bn'),nb=bn&&!bn.classList.contains('hid')?bn.textContent:'';
  const row=(k,ico,lab,val,hide)=>hide?'':`<button type="button" data-np="${k}" role="menuitem">${ico}<span>${lab}</span>${val?`<small>${val}</small>`:''}</button>`;
- pop.innerHTML=`<div class="np-h"><span class="av">${av?av.innerHTML:''}</span><span><b>${wn?wn.textContent:''}</b><em>${wr?wr.textContent:''}</em></span></div>`+
+ const adm=document.body.classList.contains('isadm'),pv=document.getElementById('pvs'),hw=document.getElementById('hbrw'),hr=document.getElementById('hbr');
+ const sel=(id,lab,src)=>`<label class="np-v"><span>${lab}</span><select data-npv="${id}">${src.innerHTML}</select></label>`;
+ const view=adm&&pv?`<div class="np-vw">${sel('pvs',T('ดูในมุมของ','View as'),pv)}${hw&&hr&&!hw.classList.contains('hid')&&getComputedStyle(hw).display!=='none'?sel('hbr',T('เซลล์','Sales'),hr):''}</div>`:'';
+ pop.innerHTML=`<div class="np-h"><span class="av">${av?av.innerHTML:''}</span><span><b>${wn?wn.textContent:''}</b><em>${wr?wr.textContent:''}</em></span></div>`+view+
   row('bell',ic.b,T('แจ้งเตือน','Notifications'),nb?`<b class="np-n">${nb}</b>`:'',!vis('bell'))+row('tS',ic.s,T('ตั้งค่า','Settings'),'',!vis('tS'))+row('lang',ic.l,T('ภาษา','Language'),txt('lang'),!document.getElementById('lang'))+row('thm',ic.t,T('โหมดสว่าง / มืด','Light / dark'),txt('thm'),!document.getElementById('thm'))+row('fxm',ic.c,T('ธีมสี','Colour theme'),'',!document.getElementById('fxm'))+
   `<div class="np-x">${row('lo',ic.o,T('ออกจากระบบ','Sign out'),'',!document.getElementById('lo'))}</div>`;
- document.body.append(pop)}
+ document.body.append(pop);pop.querySelectorAll('select[data-npv]').forEach(x=>{const o=document.getElementById(x.dataset.npv);x.value=o.value;x.onchange=()=>{o.value=x.value;o.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{if(pop)open()},400)}})}
 acct.addEventListener('click',e=>{e.stopPropagation();pop?close():open()});
-document.addEventListener('click',e=>{if(!pop)return;const b=e.target.closest('#nvpop [data-np]');if(b){const k=b.dataset.np,t=document.getElementById(k);close();if(t)setTimeout(()=>t.click(),0);return}if(!e.target.closest('#nvpop'))close()});
+document.addEventListener('click',e=>{if(!pop)return;if(e.target.closest('#nvpop select,#ddm'))return;const b=e.target.closest('#nvpop [data-np]');if(b){const k=b.dataset.np,t=document.getElementById(k);close();if(t)setTimeout(()=>t.click(),0);return}if(!e.target.closest('#nvpop'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 const bnS=()=>{const b=document.getElementById('bn'),bl=document.getElementById('bell'),on=b&&bl&&!b.classList.contains('hid')&&!bl.classList.contains('hid')&&b.textContent.trim()&&b.textContent.trim()!=='0';if(on)acct.dataset.n=b.textContent.trim();else delete acct.dataset.n};
 {const b=document.getElementById('bn'),bl=document.getElementById('bell');const mo=new MutationObserver(bnS);if(b)mo.observe(b,{attributes:true,childList:true,characterData:true,subtree:true});if(bl)mo.observe(bl,{attributes:true});bnS()}
+{const fb=document.getElementById('fnb'),sl=document.getElementById('fnbslot');if(fb&&sl&&matchMedia('(min-width:801px)').matches)sl.replaceWith(fb)}
 if(typeof tab==='function'){const _tb=tab;tab=function(k){const r=_tb.apply(this,arguments);try{const v=document.getElementById('vF');document.body.classList.toggle('vF',!!v&&!v.classList.contains('hid'))}catch(_){}return r}}
 if(typeof applyRoleUI==='function'){const _ar=applyRoleUI;applyRoleUI=function(p){const r=_ar.apply(this,arguments);try{const real=(typeof PVR!=='undefined'&&PVR)||p;document.body.classList.toggle('isadm',!!real&&real.role==='admin')}catch(_){}return r}}
 })();
