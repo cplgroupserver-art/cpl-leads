@@ -7577,7 +7577,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--pr);margin:2px 0 12px
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=(v,d=0)=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const B=v=>'฿ '+N(Math.round(v));
+const B=v=>{const r=Math.round((+v||0)*100)/100;return '฿ '+r.toLocaleString('en-US',Number.isInteger(r)?{}:{minimumFractionDigits:2,maximumFractionDigits:2})};
 const TODAY=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
 const MLBL=new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'});
 const DLBL=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -7697,7 +7697,7 @@ function target(s){
  const sm=SM||CUR,si=MK.indexOf(sm),v=netOf(s.id,sm),[r,c]=comm(v,s,v),mx=Math.max(1,...s.trend),sh=mine(s.id).filter(j=>j.as&&inM(j,sm)).length;
  const bars=`<div class="trend" aria-label="ยอด 9 เดือน">${s.trend.map((x,i)=>`<div title="${MON[i]} · ${B(x*1000)}"><em>${x>=1?N(x)+'K':''}</em><i style="height:${Math.max(2,x/mx*100)}%;--c:${i===si?'var(--br)':'var(--lt)'};opacity:${i===si?1:.55}"></i><span>${MON[i]}</span></div>`).join('')}</div>`;
  let top;
- if(s.sal){const m=Math.max(s.t2*1.1,v*1.02),p=x=>Math.min(100,x/m*100),nx=v>=s.t2?'ได้ขั้นสูงสุดแล้ว':v>=s.t1?`อีก <b>${B(s.t2-v)}</b> ถึงขั้น 2%`:`อีก <b>${B(s.t1-v)}</b> ถึงขั้น 1%`;
+ if(s.sal){const m=Math.max(s.t2*1.1,v*1.02),p=x=>Math.min(100,x/m*100),nx=v>=s.t2?'ได้ขั้นสูงสุดแล้ว':v>=s.t1?`อีก <b>${'฿ '+N(Math.round(s.t2-v))}</b> ถึงขั้น 2%`:`อีก <b>${'฿ '+N(Math.round(s.t1-v))}</b> ถึงขั้น 1%`;
   top=`<div class="tgt"><div><div class="v">${B(v)}</div><div class="goal${v>=s.t2?' done':''}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg><span>${nx}</span></div>${sh?`<div class="sub">งานร่วม ${sh} งาน</div>`:''}</div><div style="text-align:right"><div class="v" style="font-size:20px;color:${r?'var(--ok)':'var(--mu)'}">${B(r?c:0)}</div><div class="sub">ค่าคอม${r?' '+r+'%':''}</div></div>
   <div class="meter"><i style="width:${p(v)}%"></i><u class="${v>=s.t1?'on':''}" style="left:${p(s.t1)}%"><em>${N(s.t1/1000)}K · 1%</em></u><u class="${v>=s.t2?'on':''}" style="left:${p(s.t2)}%"><em>${N(s.t2/1000)}K · 2%</em></u></div></div>`}
  else top=`<div class="tgt"><div><div class="v">${B(v)}</div><div class="sub">${sh?`งานร่วม ${sh} งาน`:'&nbsp;'}</div></div></div>`;
