@@ -802,7 +802,7 @@ const SO_KEY={'ตรงความต้องการ':'visit','Lead ให�
 const stv=s=>SO_KEY[s]?SO_STAT[SO_KEY[s]]:s;
 const LEG={'Yes/ปิดการขาย':ST_Y,'Have a Chance/มีโอกาสเปลี่ยนใจ':ST_H,'Still Deciding/รอการตัดสินใจ':ST_S,'No/ยังไม่สนใจบริการ':ST_N},stN=x=>LEG[x]||x;
 const OPT={
- channel:['Messenger','Messenger Private','LINE','LINE Private','IG','TikTok','WhatsApp','Call in','Call out','Website','Email','Referral','เยี่ยมลูกค้าโดยตรง','Walk-in'],
+ channel:['Messenger','Messenger Private','LINE','LINE Private','IG','TikTok','WhatsApp','Call in','Call out','Website','Email','Referral','Visit','Walk-in'],
  dir:['นำเข้า','ส่งออก'],
  svc:['Air','Sea','Truck'],
  status:[ST_S,ST_Y,ST_N],
@@ -850,7 +850,8 @@ async function dupCheck(o){const d=o.detail||{},ph=[d.ph,d.cpt,d.ctt].filter(Boo
  return(data||[]).filter(r=>{const dd=r.detail||{};return(key&&dupKey(r.name)===key)||[dd.ph,dd.cpt,dd.ctt].map(dupPh).some(x=>x&&mine.has(x))})}
 const teamsVisible=()=>profile&&profile.role==='sales'?[profile.team]:Object.keys(TEAMS);
 async function fetchRows(from,to){let out=[],i=0;for(;;){let q=sb.from('leads').select(cols()).order('date',{ascending:false}).order('id',{ascending:false}).range(i,i+999);if(from)q=q.gte('date',from);if(to)q=q.lte('date',to);const{data,error}=await q;if(error){if(LT_OK&&/lead_type/.test(error.message||'')){LT_OK=false;return fetchRows(from,to)}if(DEAL_OK&&/deal_/.test(error.message||'')){DEAL_OK=false;return fetchRows(from,to)}throw error}out=out.concat(data);if(data.length<1000)return out;i+=1000}}
-const norm=r=>{const o={...r,svc:r.svc||[],sales:sName(r.sales)};['ads','country','note','dir','channel','reason','quo','sales','brand','promo','fu','fu_status'].forEach(k=>o[k]=o[k]||'');o.ads=adsAl(o.ads==='ไม่ระบุ Ads'?'Inbox':o.ads,o.team);o.status=o.status||ST_S;if(o.status===ST_H)o.status=ST_S;if(o.fu_status===ST_H)o.fu_status=ST_S;o.deal_amt=(r.deal_amt==null||r.deal_amt==='')?null:+r.deal_amt;o.deal_date=r.deal_date||'';if(r.team==='C'){if(SO_KEY[o.status])o.stage=SO_LAB[SO_KEY[o.status]];else o.stage=({[ST_Y]:SO_LAB.closed,[ST_N]:SO_LAB.lost})[o.status]||SO_LAB.lead;o.status=stv(o.status)}return o};
+const CHOLD={'เยี่ยมลูกค้าโดยตรง':'Visit','ลูกค้าแนะนำ':'Referral','งานแสดงสินค้า':'Trade show'},CHFIX=v=>CHOLD[v]||v;
+const norm=r=>{const o={...r,svc:r.svc||[],sales:sName(r.sales)};o.channel=CHFIX(o.channel);if(o.detail&&Array.isArray(o.detail.ch2))o.detail={...o.detail,ch2:o.detail.ch2.map(CHFIX)};['ads','country','note','dir','channel','reason','quo','sales','brand','promo','fu','fu_status'].forEach(k=>o[k]=o[k]||'');o.ads=adsAl(o.ads==='ไม่ระบุ Ads'?'Inbox':o.ads,o.team);o.status=o.status||ST_S;if(o.status===ST_H)o.status=ST_S;if(o.fu_status===ST_H)o.fu_status=ST_S;o.deal_amt=(r.deal_amt==null||r.deal_amt==='')?null:+r.deal_amt;o.deal_date=r.deal_date||'';if(r.team==='C'){if(SO_KEY[o.status])o.stage=SO_LAB[SO_KEY[o.status]];else o.stage=({[ST_Y]:SO_LAB.closed,[ST_N]:SO_LAB.lost})[o.status]||SO_LAB.lead;o.status=stv(o.status)}return o};
 
 const MTH=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'],MTE=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function fLabels(){const d=new Date(),y=d.getFullYear(),M=LANG==='en'?MTE:MTH,mo=k=>{const x=new Date(y,d.getMonth()-k,1);return M[x.getMonth()]+' '+x.getFullYear()},rg=a=>{const x=new Date(y,d.getMonth()-a,1);return M[x.getMonth()]+(x.getFullYear()!==y?' '+x.getFullYear():'')+'–'+mo(0)},dm=x=>x.getDate()+' '+M[x.getMonth()],ago=n=>new Date(Date.now()-n*864e5);
@@ -978,7 +979,7 @@ const SECS=[s1,chs,sInt,sCg,sFu,sDl];
 SECS.forEach(s=>{s.classList.add('lf-sec');if(s.tagName==='FIELDSET'){const l=s.querySelector(':scope>legend');l.prepend(mk('span','lf-n'))}});
 const tl=s=>s===dd?'ข้อมูลเพิ่มเติม':s===sDl?'ปิดงาน':[...s.querySelector(':scope>legend').childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();
 /* channel chips with names */
-const CHN={'Messenger':'Messenger','Messenger Private':'Messenger ส่วนตัว','LINE':'LINE','LINE Private':'LINE ส่วนตัว','IG':'Instagram','TikTok':'TikTok','WhatsApp':'WhatsApp','Call in':'โทรเข้า','Call out':'โทรออก','Website':'เว็บไซต์','Email':'อีเมล','Referral':'ลูกค้าแนะนำ','Walk-in':'Walk-in หน้าร้าน'};
+const CHN={'Messenger':'Messenger','Messenger Private':'Messenger Private','LINE':'LINE','LINE Private':'LINE Private','IG':'Instagram','TikTok':'TikTok','WhatsApp':'WhatsApp','Call in':'Call in','Call out':'Call out','Website':'Website','Email':'Email','Referral':'Referral','Visit':'Visit','Walk-in':'Walk-in'};
 function chDeco(){['ch','ch2'].forEach(id=>$(id).querySelectorAll('label').forEach(l=>{const i=l.querySelector('input'),sp=l.querySelector('span');if(!sp||sp.dataset.lf)return;sp.dataset.lf='1';const v=i.value;
  if(!sp.querySelector('svg.chi')){const t=sp.textContent.trim();sp.innerHTML=PIN+'<em class="chn"></em>';sp.querySelector('.chn').textContent=t;l.title=t}else{const e=mk('em','chn');e.textContent=CHN[v]||v;sp.append(e);l.title=CHN[v]||v}
  if(id==='ch')sp.insertAdjacentHTML('beforeend',CK)}))}
@@ -1504,7 +1505,7 @@ function onSave(e){
  const ints=intsGet();
  const o={date:iso('date'),ads:v('ads'),name:v('name'),dir:OPT.dir.filter(x=>ints.some(b=>(b.dir||'').split(' / ').includes(x))).join(' / '),country:[...new Set(ints.flatMap(b=>(b.country||'').split(/\s*,\s*/)).filter(Boolean))].join(', '),
   svc:svGet(),note:v('note'),
-  channel:(f.querySelector('input[name=channel]:checked')||{}).value||(team==='C'?'เยี่ยมลูกค้าโดยตรง':''),status:v('status'),fu:iso('fu'),fu_status:team==='C'?'':v('fu_status'),
+  channel:(f.querySelector('input[name=channel]:checked')||{}).value||(team==='C'?'Visit':''),status:v('status'),fu:iso('fu'),fu_status:team==='C'?'':v('fu_status'),
   reason:formEff(f)===ST_N?v('reason'):'',sales:v('sales'),brand:v('brand'),promo:v('promo')};
  if(DEAL_OK){o.deal_amt=v('deal_amt')?pn(v('deal_amt')):null;o.deal_date=iso('deal_date')||(o.deal_amt?today():null)}
  if(!editId&&!o.fu&&![ST_Y,ST_N].includes(stv(o.status))&&o.fu_status!==ST_Y)o.fu=addDays(o.date||today(),fuDays());
@@ -1546,7 +1547,7 @@ Website:['#0096d6','<circle cx="12" cy="12" r="6" stroke="#fff" stroke-width="1.
 'Lemon8':['#fde047','<ellipse cx="12" cy="12" rx="6.200" ry="4.600" fill="#1f1f1f" transform="rotate(-30 12 12)"/><path d="M9.200 14.800l5.600-5.600" stroke="#fde047" stroke-width="1.200" stroke-linecap="round"/>'],
 'Facebook Reel':['#0a4fb3','<rect x="5.500" y="6.500" width="13" height="11" rx="2.500" stroke="#fff" stroke-width="1.500" fill="none"/><path d="M10.500 9.600l4 2.400-4 2.400z" fill="#fff"/>'],
 Referral:['#db2777','<circle cx="9.5" cy="9.5" r="2.300" fill="#fff"/><path d="M5.500 17c.3-2.400 1.900-3.800 4-3.800s3.700 1.400 4 3.800z" fill="#fff"/><circle cx="15.300" cy="8.800" r="1.900" fill="#fff" opacity=".85"/><path d="M14.600 12.600c1.900-.2 3.500 1 3.900 3.400h-3.300" fill="#fff" opacity=".85"/>'],
-'เยี่ยมลูกค้าโดยตรง':['#7c5cd6','<path d="M12 19.500s-5-4.500-5-8.300a5 5 0 0 1 10 0c0 3.800-5 8.300-5 8.300z" fill="#fff"/><circle cx="12" cy="11.200" r="1.900" fill="#7c5cd6"/>'],'Walk-in':['#e07a1f','<path d="M5.500 6h13l1 4h-15z" fill="#fff"/><path d="M6.500 10.500v7.500h11v-7.500" stroke="#fff" stroke-width="1.700" fill="none" stroke-linejoin="round"/><path d="M10.500 18v-4h3v4" stroke="#fff" stroke-width="1.500" fill="none"/>'],
+'Visit':['#7c5cd6','<path d="M12 19.500s-5-4.500-5-8.300a5 5 0 0 1 10 0c0 3.800-5 8.300-5 8.300z" fill="#fff"/><circle cx="12" cy="11.200" r="1.900" fill="#7c5cd6"/>'],'Walk-in':['#e07a1f','<path d="M5.500 6h13l1 4h-15z" fill="#fff"/><path d="M6.500 10.500v7.500h11v-7.500" stroke="#fff" stroke-width="1.700" fill="none" stroke-linejoin="round"/><path d="M10.500 18v-4h3v4" stroke="#fff" stroke-width="1.500" fill="none"/>'],
 Email:['#f59e0b','<rect x="6" y="8" width="12" height="8.500" rx="1.500" stroke="#fff" fill="none" stroke-width="1.500"/><path d="M6.500 9l5.500 4.500L17.500 9" stroke="#fff" fill="none" stroke-width="1.500"/>']};
 let IGN=0;const chIcon=(v,sz)=>{if(!v)return '';const c=CHI[v];if(!c)return esc(v);const gid='igg'+(++IGN),z=sz||24;return `<svg class="chi" viewBox="0 0 24 24" width="${z}" height="${z}" role="img" aria-label="${v}"><title>${v}</title>${v==='IG'?'<defs><linearGradient id="'+gid+'" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".4" stop-color="#fa7e1e"/><stop offset=".7" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs>':''}<rect width="24" height="24" rx="6" fill="${v==='IG'?'url(#'+gid+')':c[0]}"/>${c[1]}</svg>`};
 const fmtD=d=>/^\d{4}-\d{2}-\d{2}/.test(d||'')?d.slice(8,10)+'/'+d.slice(5,7)+'/'+d.slice(0,4):(d||'');
@@ -5710,7 +5711,7 @@ async function findLead(d){const x=d.data||{};let r=(x.lead_id&&rows.find(y=>y.i
  return null}
 function lists(){const u=k=>[...new Set(SO.deals.map(z=>(z.data||{})[k]).filter(Boolean))].map(a=>`<option value="${esc(a)}"></option>`).join('');const al=$('so2_al'),il=$('so2_il');if(al)al.innerHTML=u('area');if(il)il.innerHTML=u('ind')}
 const restore=()=>{if(SOF.on){if(!offS()&&SOF.prev)team=SOF.prev;SOF.on=false;SOF.deal=null}};
-const _of=openForm;openForm=function(id){if(!SOF.opening)restore();if(!id&&offS()&&team!=='C')team='C';SOF.del=null;{const b=document.querySelector('#dlg .lf-del');if(b)b.textContent=TT('ลบ Lead','Delete Lead')}const r=_of.apply(this,arguments);const c=team==='C';['so_ar','so_in'].forEach(i=>{const e=$(i);if(e)e.classList.toggle('hid',!c)});if(c){['ch_wrap','ch2_wrap'].forEach(i=>{const e=$(i);if(e)e.classList.remove('hid')});const f=$('fm_');if(!f.querySelector('input[name=channel]:checked')){const x=[...f.querySelectorAll('input[name=channel]')].find(i=>i.value==='เยี่ยมลูกค้าโดยตรง');if(x){x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))}}}return r};
+const _of=openForm;openForm=function(id){if(!SOF.opening)restore();if(!id&&offS()&&team!=='C')team='C';SOF.del=null;{const b=document.querySelector('#dlg .lf-del');if(b)b.textContent=TT('ลบ Lead','Delete Lead')}const r=_of.apply(this,arguments);const c=team==='C';['so_ar','so_in'].forEach(i=>{const e=$(i);if(e)e.classList.toggle('hid',!c)});if(c){['ch_wrap','ch2_wrap'].forEach(i=>{const e=$(i);if(e)e.classList.remove('hid')});const f=$('fm_');if(!f.querySelector('input[name=channel]:checked')){const x=[...f.querySelectorAll('input[name=channel]')].find(i=>i.value==='Visit');if(x){x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))}}}return r};
 window.soLeadOpen=async function(id){const d=id?fd(id):null,r=d?await findLead(d):null;
  if(!SOF.on)SOF.prev=team;SOF.on=true;SOF.sub=false;SOF.deal=d?d.id:null;team='C';lists();
  SOF.opening=true;try{openForm(r?r.id:undefined)}finally{SOF.opening=false}
@@ -5867,7 +5868,7 @@ nav.addEventListener('click',e=>{if(sup){e.preventDefault();e.stopImmediatePropa
 const nk=s=>(s||'').trim().toLowerCase(),dig=s=>String(s||'').replace(/\D/g,'').slice(-9),D=d=>d&&d.data&&typeof d.data==='object'?d.data:{},cp=o=>JSON.parse(JSON.stringify(o||{}));
 const STEPS=[['lead','ยังไม่ติดต่อ'],['visit','ติดต่อแล้ว'],['quote','Quotation ครั้งที่ 1'],['nego','ครั้งที่ 2'],['q3','ครั้งที่ 3'],['closed','ปิดดีล (Won)']];
 const SEC=[['ov','ภาพรวม'],['co','บริษัท & ผู้ติดต่อ']];
-const SRC=['Ads','Facebook','LINE OA','ลูกค้าแนะนำ','งานแสดงสินค้า','Tele sales','เยี่ยมลูกค้าโดยตรง'];
+const SRC=['Ads','Facebook','LINE OA','Referral','Trade show','Tele sales','Visit'];
 const MODE=[['sea','ทางเรือ'],['air','ทางอากาศ'],['land','ทางบก']],CTR=["FCL 20'","FCL 40'","FCL 40'HC",'LCL','Reefer'],INC=['EXW','FOB','CIF','CFR','DAP','DDP'];
 const PROV=['Forwarder เดิม','FedEx','UPS','Aramex','DHL','ไม่มี'],PAIN=['ค่าบริการสูง','ติดต่อยาก','ช้า','เอกสารผิด','ของเสียหาย'],PAY=['เงินสด','โอนก่อนส่ง','เครดิต 7 วัน','เครดิต 15 วัน','เครดิต 30 วัน','เครดิต 60 วัน'];
 const LOST=['ราคาสูงกว่า','ใช้เจ้าเดิมต่อ','ไม่มีบริการที่ต้องการ','ติดต่อไม่ได้','ยกเลิกการส่ง','อื่นๆ'];
@@ -5887,7 +5888,7 @@ function build(d){const x=cp(D(d)),L=LEAD,dt=(L&&L.detail)||{},C=callsOf(d);
  const st={...x,name:d.company||'',stage:d.stage==='qual'?'visit':(d.stage||'lead'),sales:d.sales||soActor()};
  if(!Array.isArray(st.contacts)||!st.contacts.length)st.contacts=[{n:x.ct||dt.ctn||dt.fn||(C[0]&&C[0].contact)||'',pos:'',ph:x.ph||dt.p0||dt.ph||(C[0]&&C[0].phone)||'',line:'',em:x.em||dt.em||(C[0]&&C[0].email)||'',time:''}];
  st.ch=st.ch||(L&&L.channel)||'';st.ind=st.ind||dt.ind||'';st.tax=st.tax||dt.tax||'';st.temp=st.temp||dt.temp||'';
- if(!st.src2)st.src2=C.length?'Tele sales':'';if(!Array.isArray(st.needs)||!st.needs.length)st.needs=[{dir:'Import'}];
+ if(!st.src2)st.src2=C.length?'Tele sales':'';st.src2=CHFIX(st.src2);if(!Array.isArray(st.needs)||!st.needs.length)st.needs=[{dir:'Import'}];
  st.comp=st.comp||{};st.res=st.res||{};st.calls=st.calls||[];return st}
 const pri=()=>S.contacts&&S.contacts[0]||{};
 const PH=v=>{const m=String(v||'').match(/^(\+\d{1,4})\s*(.*)$/);return m?[m[1],m[2]]:['+66',v||'']};
@@ -8087,7 +8088,7 @@ $('fc').addEventListener('submit',async e=>{e.preventDefault();const v=pnum($('c
  const t1=pnum($('ct1').value)||v*20,t2=pnum($('ct2').value)||v*30;if(t2<t1){toast('เป้าขั้น 2% ต้องมากกว่าขั้น 1%');return}
  let{error}=await HB.sb().from('sales_targets').upsert({sales:SALID,salary:v,t1,t2,updated_at:new Date().toISOString()});if(error&&/t1|t2/.test(error.message||''))({error}=await HB.sb().from('sales_targets').upsert({sales:SALID,salary:v,updated_at:new Date().toISOString()}));if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return}
  $('dc').close();toast('บันทึกแล้ว');await reload()});
-document.querySelectorAll('dialog').forEach(d=>{d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})});
+document.querySelectorAll('dialog').forEach(d=>{let dn=false;const out=e=>{if(e.target!==d)return false;const r=d.getBoundingClientRect();return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom};d.addEventListener('mousedown',e=>{dn=out(e)});d.addEventListener('click',e=>{if(e.target.closest('[data-close]')||(dn&&out(e)))d.close();dn=false})});
 
 /* ---------- page actions ---------- */
 $('ct').addEventListener('change',e=>{const t=e.target;if(t.id==='vs_r'){ROLE=t.value;PAGE=PAGE==='duty'&&!dutyOk()?'home':PAGE;try{localStorage.setItem('hb-role',ROLE)}catch(er){}return render()}if(t.id==='tg_m'){SM=t.value;return render()}if(t.id==='hp_p'){HP=t.value;return render()}if(t.id==='rp_y'){RY=t.value;return render()}if(t.id==='dt_m'){DTM=t.value;return render()}if(t.id==='dt_h'){DTH=t.value;return render()}if(t.id==='jf_st'||t.id==='jf_pay'||t.id==='jf_x'||t.id==='jf_erp'||t.id==='jf_fin'||t.id==='jf_cd'){JF[t.id.slice(3)]=t.value;FIL='keep';return render()}if(t.id==='jp_p'){JP={p:t.value,f:'',t:''};return render()}if(t.id==='jp_f'||t.id==='jp_t'){const v=iso(t.value);if(!v)return;const[a,b]=jpRange();JP={p:'c',f:t.id==='jp_f'?v:a,t:t.id==='jp_t'?v:b};render()}});
