@@ -864,7 +864,7 @@ async function reload(){if(!window.__LDONE&&typeof window.skelRows==='function'&
 function refresh(){rows.sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.id>a.id?1:-1));const v=$('fa').value;setSales();$('fa').value=v;render()}
 let CLZ=new Map();
 function ltIco(k,z){const P={new:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',repeat_inquiry:'<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>',active:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',winback:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};return `<svg class="lti" viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.new}</svg>`}
-const JLT=j=>{const v=j.new_old;return v==='ใหม่'||v==='New'?'new':v==='Win-back'?'winback':'active'};
+const JLT=j=>{const v=String(j.new_old||'').trim().toUpperCase();return !v?'none':v==='ใหม่'||v==='NEW'?'new':v==='WIN-BACK'||v==='WINBACK'?'winback':'active'};
 const LTN={new:['New','New'],repeat_inquiry:['เคยสอบถาม','Inquired before'],active:['Active','Active'],winback:['Win-back','Win-back']},LTC={new:'#0096d6',repeat_inquiry:'#8e5bd6',active:'#2fb170',winback:'#f08a24'};
 let LTF=null;const ltOf=r=>{if(!r)return'new';if(LT_OK&&r.lead_type&&LTN[r.lead_type])return(r.ads==='ลูกค้าเก่า'||(r.detail&&r.detail.oldc))&&(r.lead_type==='new'||r.lead_type==='repeat_inquiry')?'active':r.lead_type;if(!LT_OK){if(!LTF)LTF=oldIdx();return(r.detail&&r.detail.oldc)||LTF(r)?'active':'new'}return'new'};
 const isNewC=r=>ltOf(r)==='new',ltName=k=>TT(LTN[k][0],LTN[k][1]);
@@ -1175,7 +1175,7 @@ function buildSeg(){if(team==='C'&&!(profile&&profile.role==='sales'&&profile.te
 function setTeam(k){team=k;setSales();$('fa').value='';render()}
 let SALL=[];
 async function loadSalesAll(){try{let o=[],i=0;for(;;){const{data,error}=await sb.from('leads').select('sales,team').range(i,i+999);if(error||!data)return;o=o.concat(data);if(data.length<1000)break;i+=1000}SALL=[...new Set(o.filter(x=>x.sales).map(x=>x.team+'\u0001'+x.sales))].map(x=>x.split('\u0001'));const v=$('fa').value;setSales();$('fa').value=v}catch(e){}}
-function setSales(){fill($('fa'),[...new Set([...rows.filter(r=>r.team===team).map(r=>r.sales),...SALL.filter(x=>x[0]===team).map(x=>x[1])].filter(Boolean))],'ทุก Sales');$('fa').classList.toggle('hid',!!(profile&&profile.role==='sales'))}
+function setSales(){fill($('fa'),[...new Set([...rows.filter(r=>r.team===team).map(r=>r.sales),...SALL.filter(x=>x[0]===team).map(x=>x[1])].filter(Boolean))],'ทุก Sales');$('fa').classList.toggle('hid',!!(profile&&profile.role==='sales'&&profile.team!=='B'))}
 function tab(k){if('AMKE'.includes(k))dashMode=k;const v='AMKE'.includes(k)?'D':k;['L','D','S','C','N','F','W'].forEach(x=>$('v'+x).classList.toggle('hid',x!==v));['L','A','M','K','E','C','S','N','F','W'].forEach(x=>$('t'+x).classList.toggle('on',x===k));$('tDB').classList.toggle('on','AMKE'.includes(k));$('fnb').classList.toggle('hid',v!=='F');if(v==='D')renderDash();if(v==='L')fitWrap();if(v==='C')calcLeads();if(v==='N'){loadNews();newsSeen()}if(v==='S')loadUsers();if(v==='F')renderFu();if(v==='W')loadMk()}
 let OPTS={ads:[],brand:[],promo:[],sales:[],country:[]};
 const KINDS=[['brand','แบรนด์'],['promo','โปรโมชัน']];
@@ -1425,14 +1425,14 @@ const osg=(()=>{const m={};l.forEach(r=>{const q=r.detail&&r.detail.qt;if(q&&q.f
  let h='';
  const U2='(ไม่ระบุ)',jsec=t=>sec(t+` <small>${TT('จากงานปิดการขาย','from closing jobs')}</small>`);
  if(dashMode==='A'){const gA=grp(r=>r.ads,'').filter(x=>!adsX.includes(x[0])),gO=grp(r=>r.ads,'').filter(x=>ORG.includes(x[0])),src=[[TT('Ads · ลูกค้าใหม่','Ads · new'),adsL.filter(isNw)],[TT('Ads · ลูกค้าเดิม','Ads · returning'),adsL.filter(r=>!isNw(r))],...ORG.map(k=>[k,l.filter(r=>r.ads===k)])];h=jsec('ปิดการขายจาก Ads')+jtb('ยอดขายจริง · Ads',jg(jAds,'',SJAds),25)+bars('Ads ที่ปิดได้ (Yes) มากสุด',grp(r=>r.ads,'',lw).filter(x=>!adsX.includes(x[0])),8)+bars('Ads ที่ได้ Lead มากสุด',gA,8)+sec('Ads · ลูกค้าใหม่ / เก่า')+oldT(gA)+donut('ที่มาของ Lead',src,4)+stb('ประสิทธิภาพตาม Ads (Lead และผลลัพธ์)',gA,25,1,r=>r.ads,'',k=>!adsX.includes(k),1)+sec('Organic')+bars('Organic',gO,8)+stb('Organic · Lead และผลลัพธ์',gO,25,1,r=>r.ads,'',k=>ORG.includes(k)).replace('pn w12','pn w8')}
- else if(dashMode==='M')h=roiP+srcP+jsec('ยอดขายจริง')+jK()+jMon()+jdn('ยอดขายจริง · ช่องทาง',jg(jCh,U2),7)+jrb('ยอดขายจริง · Ads',jg(jAds,''),8)+jLtc()+DET(TT('ตารางยอดขายจริง (ช่องทาง / Ads)','Revenue tables (channel / Ads)'),jtb('ยอดขายจริง · ช่องทาง',jg(jCh,U2),20)+jtb('ยอดขายจริง · Ads',jg(jAds,''),25))+jsec('ตลาดและบริการที่ขายได้')+jrb('ประเทศ',jg(j=>j.country,U2),10,jCf)+jrb('ประเภทบริการ',jg(jTy,U2),10)+jdn('Air / Sea / Truck / Courier',jg(jMd,U2))+jdn('นำเข้า / ส่งออก',jg(jDir,U2),3)+jdn('แบรนด์',jg(j=>j.brand,U2))+jrb('ยอดขายจริง · แบรนด์',jg(j=>j.brand,U2),8)+jrb('ยอดขายจริง · โปรโมชัน',jg(j=>j.promo,''),8)+sec('Lead และความสนใจของลูกค้า')+tpP+trend+bars('ประเทศที่ลูกค้าสอบถาม',cty,8,lbc)+donut('บริการที่ลูกค้าสนใจ',grp(r=>r.svc,''))+donut('นำเข้า / ส่งออก',grp(r=>r.dir?r.dir.split(' / '):'',U))+donut('Lead ตามช่องทาง',ch)+bars('เหตุผลที่ลูกค้ายังไม่สนใจ',grp(r=>effS(r)===ST_N?(r.reason||'(ไม่ระบุเหตุผล)'):'',''),8)+sdn+chAll()+DET('ตารางละเอียด (ทีม แบรนด์ โปรโมชัน)',sum+(tm?'':stb('เปรียบเทียบทีมขาย',grp(r=>TEAMS[r.team],''),0,0,r=>TEAMS[r.team],''))+stb('แบรนด์',grp(r=>r.brand,U),0,0,r=>r.brand,U)+ptb()+osp+donut('สถานะหลัก',grp(r=>r.status,''),3,SCOL)+donut('สถานะการติดตาม',grp(r=>r.fu_status,''),3,SCOL));
+ else if(dashMode==='M')h=roiP+srcP+jsec('ยอดขายจริง')+jK()+jMon()+jdn('ยอดขายจริง · ช่องทาง',jg(jCh,U2),7)+jrb('ยอดขายจริง · Ads',jg(jAds,''),8)+jLtc()+DET(TT('ตารางยอดขายจริง (ช่องทาง / Ads)','Revenue tables (channel / Ads)'),jtb('ยอดขายจริง · ช่องทาง',jg(jCh,U2),20)+jtb('ยอดขายจริง · Ads',jg(jAds,''),25))+jsec('ตลาดและบริการที่ขายได้')+jrb('ประเทศ',jg(j=>j.country,U2),10,jCf)+jrb('ประเภทบริการ',jg(jTy,U2),10)+jdn('Air / Sea / Truck / Courier',jg(jMd,U2))+jdn('นำเข้า / ส่งออก',jg(jDir,U2),3)+jdn('แบรนด์',jg(j=>j.brand,U2))+jrb('ยอดขายจริง · แบรนด์',jg(j=>j.brand,U2),8)+jrb('ยอดขายจริง · โปรโมชัน',jg(j=>j.promo,''),8)+sec('Lead และความสนใจของลูกค้า')+tpP+trend+bars('ประเทศที่ลูกค้าสอบถาม',cty,8,lbc)+donut('บริการที่ลูกค้าสนใจ',grp(r=>r.svc,''))+donut('นำเข้า / ส่งออก',grp(r=>r.dir?r.dir.split(' / '):'',U))+donut('Lead ตามช่องทาง',ch)+bars('เหตุผลที่ลูกค้ายังไม่สนใจ',grp(r=>effS(r)===ST_N?(r.reason||'(ไม่ระบุเหตุผล)'):'',''),8)+sdn+chAll()+DET('ตารางละเอียด (ทีม แบรนด์ โปรโมชัน)',sum+(tm?'':stb('เปรียบเทียบทีมขาย',grp(r=>TEAMS[r.team],''),0,0,r=>TEAMS[r.team],''))+stb('แบรนด์',grp(r=>r.brand?brN(r.brand):'',U),0,0,r=>r.brand?brN(r.brand):'',U)+ptb()+osp+donut('สถานะหลัก',grp(r=>r.status,''),3,SCOL)+donut('สถานะการติดตาม',grp(r=>r.fu_status,''),3,SCOL));
  else if(dashMode==='E')h=jMon()+jSB()+jPay()+jLtc()+tpP+jsec('ยอดขายจริงตาม')+jrb('ประเทศ',jg(j=>j.country,U2),8,jCf)+jrb('แบรนด์',jg(j=>j.brand,U2),8)+jdn('Air / Sea / Truck / Courier',jg(jMd,U2))+jdn('นำเข้า / ส่งออก',jg(jDir,U2),3)+jdn('ช่องทาง',jg(jCh,U2))+DET('ตารางละเอียด',jSales()+sdn+sum+(tm?'':stb('เปรียบเทียบทีมขาย',grp(r=>TEAMS[r.team],''),0,0,r=>TEAMS[r.team],''))+stb('KPI รายเซลล์',grp(r=>r.sales,'(ยังไม่ระบุเซลล์)',base),30,0,r=>r.sales,'(ยังไม่ระบุเซลล์)',null,1)+osp+trend);
  else h=jsec('ตัวเลขการเงิน')+jMon()+(sl?'':jSB())+jPay()+jLtc()+jSales()+fuS+tpP+(sl?'':stb('KPI รายเซลล์ (Lead)',grp(r=>r.sales,'(ยังไม่ระบุเซลล์)'),30,0,r=>r.sales,'(ยังไม่ระบุเซลล์)',null,1))+jsec('งานที่ปิดได้ของ <b>'+esc(sl||meS||'เซลล์ทุกคน')+'</b>')+jrb('ประเทศ',jg(j=>j.country,U2),8,jCf)+jrb('ประเภทบริการ',jg(jTy,U2),8)+jdn('Air / Sea / Truck / Courier',jg(jMd,U2))+pbars()+cases+qd+DET('Lead: สถานะและตารางสรุป',trend+sdn+sum);
  $('dg').innerHTML=(dashMode==='A'?'':sstrip)+h;
 }
 const sCode=v=>String(v||'').split(/\s+[-–]\s+|\s*\/\/\s*/)[0].trim().toUpperCase();
 const sName=v=>{if(!v)return v||'';const k=sCode(v),o=(typeof OPTS!=='undefined'&&OPTS.sales||[]).find(x=>sCode(x.value)===k);return o?o.value:v};
-const brN=v=>{const k=String(v||'').toUpperCase().replace(/[\s_-]/g,'');return ({CPL:'CPL-INTER',CPLINTER:'CPL-INTER',IMTH:'IMTHAI',IMTHAI:'IMTHAI',CPLEXDEU:'CPLEx DEU',CPLEXGBP:'CPLEx GBP',CPLEXUSA:'CPLEx USA',CLMV:'CLMV'})[k]||v||''};
+const brN=v=>{const k=String(v||'').toUpperCase().replace(/[\s_-]/g,'');const m=({CPL:'CPL-INTER',CPLINTER:'CPL-INTER',IMTH:'IMTHAI',IMTHAI:'IMTHAI',CPLEXDEU:'CPLEx DEU',CPLEXGBP:'CPLEx GBP',CPLEXUSA:'CPLEx USA',CPLEXJJ:'CPLEx JJ',CPLEXSVB:'CPLEx SVB',CPLEXTHAILAND:'CPLEx Thailand',CPLEXTH:'CPLEx Thailand',CLMV:'CLMV'})[k];if(m)return m;if(/^CPLEX[A-Z0-9]+$/.test(k)){const r=k.slice(5);return 'CPLEx '+(r.length<=3?r:r[0]+r.slice(1).toLowerCase())}return v||''};
 function jNw(j){const v=String(j.new_old||'').trim().toUpperCase();return v==='ใหม่'||v==='NEW'}
 function jNO(j){const v=({NEW:'New',OLD:'Active'})[String(j.new_old||'').trim().toUpperCase()]||j.new_old;return v==='ใหม่'?'New':v==='เก่า'?'เก่า (ไม่ระบุ)':v||''}
 function formEff(f){f=f||$('fm_');const s=stv(f.status.value);return closedR({status:s,fu_status:f.fu_status.value})?ST_Y:(okS(f.fu_status.value)||s)}
@@ -1521,7 +1521,7 @@ async function qFetch(){const t=$('q').value.trim().replace(/[,()*%]/g,' ').trim
 let LFU=false;
 const QF={name:r=>[r.name],ads:r=>[r.ads],country:r=>[r.country],note:r=>[r.note],ct:r=>{const d=r.detail||{};return[JSON.stringify(d)]}};
 function qHit(r,q){const f=($('qf')||{}).value||'';const v=QF[f]?QF[f](r):[r.name,r.ads,r.country,r.note,r.quo];return v.filter(x=>x!=null).join(' ').toLowerCase().includes(q)}
-function ownL(r){return !(profile&&profile.role==='sales')||(r.sales||'')===(profile.name||'')}
+function ownL(r){return !(profile&&profile.role==='sales')||(r.sales||'')===(profile.name||'')||(profile.team==='B'&&r.team==='B')}
 function filtered(){
  const q=$('q').value.toLowerCase(),s=$('fs').value,c=$('fc').value,a=$('fa').value,m=$('fm').value,o=($('fo')||{}).value||'',y=($('fty')||{}).value||'',okT=r=>(!o||((r.detail||{}).temp||'')===o)&&(!y||ltOf(r)===y);
  const ok=r=>ownL(r)&&okT(r)&&(!s||effS(r)===s)&&(!c||r.channel===c||((r.detail&&r.detail.ch2)||[]).includes(c))&&(!a||r.sales===a)&&(!m||r.svc.some(x=>svcCat(x)===m))&&(!LFU||(r.fu&&r.fu<=today()&&![ST_Y,ST_N].includes(effS(r))));
@@ -7315,7 +7315,7 @@ window.qinOpen=open;
 /* ---------- header button ---------- */
 function btn(){let b=$('qinb');if(!b){b=document.createElement('button');b.type='button';b.id='qinb';b.className='btn p';b.innerHTML='+ '+TT('เพิ่มลูกค้า','Add customer');b.onclick=open;const n=$('cu_new');if(n)n.before(b)}b.classList.toggle('hid',!canQ());const n=$('cu_new');if(n){n.classList.toggle('p',!canQ());n.classList.toggle('hid',canQ())}}
 /* sales work from customers: Lead list stays for marketing, heads and admin */
-const _ar=applyRoleUI;applyRoleUI=function(p){_ar.apply(this,arguments);try{btn()}catch(_){}try{const hide=p&&p.role==='sales';$('tL').classList.toggle('hid',hide);if(hide&&!$('vL').classList.contains('hid'))tab('HB')}catch(_){}};
+const _ar=applyRoleUI;applyRoleUI=function(p){_ar.apply(this,arguments);try{btn()}catch(_){}try{const hide=p&&p.role==='sales'&&p.team!=='B';$('tL').classList.toggle('hid',hide);if(hide&&!$('vL').classList.contains('hid'))tab('HB')}catch(_){}};
 if(profile)try{btn()}catch(_){}
 /* keep the picked customer only for the lead it was opened for */
 $('dlg').addEventListener('close',()=>setTimeout(()=>{window.__qinCid=null},0));
@@ -7617,7 +7617,7 @@ const LST={[ST.S]:'var(--wn)',[ST.H]:'var(--inf)',[ST.Y]:'var(--ok)'};
 const ctyCode=v=>{if(!v)return '';const t=String(v).trim(),u=t.toUpperCase();const c=CTY.find(x=>x[0]===u||x[1]===t);return c?c[0]:t};
 const leadSv=r=>{const io=r.dir==='นำเข้า'?'I':'E',sv=Array.isArray(r.svc)?r.svc[0]:r.svc;return io+(sv==='Sea'?'SL':sv==='Truck'?'TL':'AX')};
 const sCode=v=>String(v||'').split(/\s+[-–]\s+|\s*\/\/\s*/)[0].trim().toUpperCase();
-const brN=v=>{const k=String(v||'').toUpperCase().replace(/[\s_-]/g,'');return ({CPL:'CPL-INTER',CPLINTER:'CPL-INTER',IMTH:'IMTHAI',IMTHAI:'IMTHAI',CPLEXDEU:'CPLEx DEU',CPLEXGBP:'CPLEx GBP',CPLEXUSA:'CPLEx USA',CLMV:'CLMV'})[k]||v||''};
+const brN=v=>{const k=String(v||'').toUpperCase().replace(/[\s_-]/g,'');const m=({CPL:'CPL-INTER',CPLINTER:'CPL-INTER',IMTH:'IMTHAI',IMTHAI:'IMTHAI',CPLEXDEU:'CPLEx DEU',CPLEXGBP:'CPLEx GBP',CPLEXUSA:'CPLEx USA',CPLEXJJ:'CPLEx JJ',CPLEXSVB:'CPLEx SVB',CPLEXTHAILAND:'CPLEx Thailand',CPLEXTH:'CPLEx Thailand',CLMV:'CLMV'})[k];if(m)return m;if(/^CPLEX[A-Z0-9]+$/.test(k)){const r=k.slice(5);return 'CPLEx '+(r.length<=3?r:r[0]+r.slice(1).toLowerCase())}return v||''};
 const fromRow=r=>({br2:brN(r.brand),rm:r.rep_month||'',ms:r.match_score,id:r.id,job:r.job_no||'',open:r.open_date||'',close:r.close_date||'',s:sCode(r.sales),as:sCode(r.assistant),cus:r.customer_name||'',cid:r.customer_id||null,lead:r.lead_id||'',sv:r.svc||'EAX',cty:r.country||'',inc:+r.income||0,net:+r.net||0,no:r.new_old||'',ch:normCh(r.channel),br:brN(r.branch)||'',st:r.status||'OPEN',pay:r.pay||'p',src:r.src||'',so:r.so||'',awb:r.awb||'',pt:r.product||'',remark:r.remark||'',promo:r.promo||'',fin:r.fin||'',erp:r.erp||'',cr:!!r.credit,cdue:r.credit_due||'',pf:r.profit==null?null:+r.profit});
 const toRow=o=>({brand:o.br2||null,job_no:o.job,open_date:o.open||null,close_date:o.close||null,sales:o.s,assistant:o.as||null,customer_name:o.cus,customer_id:o.cid||null,lead_id:o.lead||null,svc:o.sv,country:o.cty,income:o.inc||0,net:o.net||0,new_old:o.no||null,channel:o.ch||null,branch:o.br||null,status:o.st,pay:o.pay,src:o.src||null,so:o.so||null,awb:o.awb||null,product:o.pt||null,remark:o.remark||null,promo:o.promo||null,fin:o.fin||null,erp:o.erp||null,credit:!!o.cr,credit_due:o.cr&&o.cdue?o.cdue:null,profit:o.pf==null||o.pf===''?null:+o.pf});
 async function loadAll(){
@@ -7648,11 +7648,11 @@ const isSales=()=>!!me();
 const isBoss=()=>{try{const p=HB.profile()||{};return ['admin','sales_lead'].includes(p.role)}catch(e){return false}};
 const mine=id=>J.filter(j=>j.s===id||j.as===id);
 const share=j=>j.as?.5:1;
-const monthJ=id=>mine(id).filter(j=>inM(j,CUR));
-const share$=j=>+j.net||0;
+const LVJ=j=>j.st!=='CANCELED';const monthJ=id=>mine(id).filter(j=>LVJ(j)&&inM(j,CUR));
+const share$=j=>LVJ(j)?(+j.net||0):0;
 let SM='';const netOf=(id,m)=>J.filter(j=>(j.s===id||j.as===id)&&inM(j,m||CUR)).reduce((a,j)=>a+share$(j),0);
 const commBase=id=>netOf(id);
-const pend=l=>l.filter(j=>j.pay==='p');
+const pend=l=>l.filter(j=>j.pay==='p'&&LVJ(j));
 const openJ=l=>l.filter(j=>j.st!=='RELEASED'&&j.st!=='BOOKED');
 
 /* ---------- sidebar ---------- */
@@ -7726,12 +7726,12 @@ function erpAlert(L){erpSync();if(!ERP_ON)return '';const A=erpFollow(L);if(!A.l
 const isOffS=id=>((SALES.find(x=>x.id===id)||{}).tm)==='C';const pfOf=(id,m)=>J.filter(j=>(j.s===id||j.as===id)&&inM(j,m||CUR)).reduce((a,j)=>a+(+j.pf||0)*(j.as?.5:1),0);
 function ltIco(k,z){const P={new:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',active:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',winback:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};return `<svg class="lti" viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.new}</svg>`}
 const LTC={new:'#0096d6',active:'#2fb170',winback:'#f08a24'},LTL={new:'New',active:'Active',winback:'Win-back'};
-const jLT=j=>{const v=String(j.no||'').trim().toUpperCase();return !v||v==='ใหม่'||v==='NEW'?'new':v==='WIN-BACK'||v==='WINBACK'?'winback':'active'};
+const jLT=j=>{const v=String(j.no||'').trim().toUpperCase();return !v?'none':v==='ใหม่'||v==='NEW'?'new':v==='WIN-BACK'||v==='WINBACK'?'winback':'active'};
 const ltTag=j=>{const k=jLT(j);return `<span class="ltt" style="--c:${LTC[k]}">${ltIco(k,11)}${LTL[k]}</span>`};
 const ltMini=L=>['new','active','winback'].map(k=>`<span class="ltm" style="--c:${LTC[k]}">${ltIco(k,15)}${N(L.filter(j=>jLT(j)===k).length)}</span>`).join('');
 const sNm=c=>(SALES.find(x=>x.id===c)||{}).name||c;
 const shTag=j=>{if(!j.as)return '';const o=`${sNm(j.s)} Owner`,a=`${sNm(j.as)} Assistant`,t=ROLE===j.as?o:ROLE===j.s?a:`${o} · ${a}`;return `<span class="shr">${t} · 50%</span>`};
-const dueList=L=>L.filter(j=>!isDone(j)).sort((a,b)=>(a.close||'9999').localeCompare(b.close||'9999'));
+const dueList=L=>L.filter(j=>LVJ(j)&&!isDone(j)).sort((a,b)=>(a.close||'9999').localeCompare(b.close||'9999'));
 function lastClose(L){const C=dueList(L).slice(0,5);
  return `<div class="pn col"><h3>Close Date ใกล้ถึง<button class="r" data-kp="job|open">ดูทั้งหมด</button></h3>${C.map(j=>{const d=dleft(j);return `<div class="row"><div class="due ${dueCls(d)}"><b>${j.close?fd(j.close).slice(0,5):'—'}</b><span>${dueTxt(d)}</span></div><div style="flex:1"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${jnoB(j)}<span class="code" style="--c:${SCOL(j.sv)}">${j.sv}</span><span class="s">${c3h(j.cty)}</span>${shTag(j)}</div><h4>${esc(j.cus)}</h4></div><div class="pills"><span class="jst ${STC[j.st]}">${j.st}</span><span class="pay ${j.pay}">${j.pay==='d'?'ชำระแล้ว':'ค้างชำระ'}</span></div><div class="a"><button class="btn sm" data-ej="${j.id}">เปิด</button></div></div>`}).join('')||'<div class="empty">ไม่มีเคสที่ต้องดู</div>'}</div>`}
 const LMISS=r=>{const m=[];if(!r)return m;if(!String(r.ads||'').trim())m.push('Ads');if(!String(r.channel||'').trim())m.push('ช่องทาง');if(!String(r.brand||'').trim())m.push('แบรนด์');if(!r.fu&&r.status!==ST.Y)m.push('วันติดตาม');return m};
@@ -7793,7 +7793,7 @@ async function wkRep(sid){const box=$('wkR');if(!box)return;const sb=HB.sb(),td=
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#wkR tr[data-cl]');if(!r)return;try{parent.hbCall(r.dataset.cl,r.dataset.co)}catch(_){}});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#wkR'))return;if(t.id==='rp_p'){RP={p:t.value,f:'',t:''};if(t.value==='c'){const[a,b]=rpRange();RP.f=a;RP.t=b}}else if(t.id==='rp_f'||t.id==='rp_t'){const v=iso(t.value);if(!v)return;const[a,b]=rpRange();RP={p:'c',f:t.id==='rp_f'?v:a,t:t.id==='rp_t'?v:b};if(RP.t<RP.f)RP.t=RP.f}else return;const s=me();if(s)wkRep(s.id)});
 function homeSales(){
- const s=me(),M=monthJ(s.id),A=mine(s.id),pd=A.filter(j=>j.pay==='p'),nl=M.filter(j=>!j.lead);
+ const s=me(),M=monthJ(s.id),A=mine(s.id),pd=pend(A),nl=M.filter(j=>!j.lead);
  const head=``;
  const k=kpi([[N(M.length),'งานเดือนนี้','','job|all'],[ltMini(M),'New · Active · Win-back','','job|new'],[pd.length+' · '+B(pd.reduce((a,j)=>a+(+j.net||+j.inc||0),0)),'ค้างชำระ',pd.length?'var(--dgr)':'','job|p'],[N(nl.length),'ยังไม่ผูก Lead','','job|nl']]);
  const NC=A.filter(j=>!j.close&&j.st!=='CANCELED').sort((a,b)=>(b.open||'').localeCompare(a.open||'')),OP=NC.slice(0,5);
@@ -7818,7 +7818,7 @@ function homeHead(){
  const alerts=[...dueList(J).filter(j=>j.close&&dleft(j)<=1).map(j=>[`${sNm(j.s)} · ${j.job} · ${j.cus}`,`Close Date ${fd(j.close)} (${dueTxt(dleft(j))}) · ${j.st}`,'var(--ac)']),...pd.filter(j=>j.inc).map(j=>[`${sNm(j.s)} · ${j.cus}`,`ค้างชำระ ${B(j.inc)}`,'var(--dgr)'])].slice(0,6);
  const groups=['CPL-Inter','CPLEx','Offline Team'].map(t=>[t,SALES.filter(s=>s.team===t)]);
  return ``+
- kpi([[B(tot),'ยอดสุทธิทั้งทีม','var(--ok)'],[SALES.some(s=>s.t2)?Math.round(tot/tg*100)+'%':'—','ของเป้ารวม','var(--br)'],[ltMini(J.filter(j=>inM(j,P))),'New · Active · Win-back','','job|new'],[pd.length+' งาน','ค้างชำระ','var(--dgr)'],[J.filter(j=>!j.inc).length+' งาน','ยังไม่ใส่ยอด','var(--wn)']])+
+ kpi([[B(tot),'ยอดสุทธิทั้งทีม','var(--ok)'],[SALES.some(s=>s.t2)?Math.round(tot/tg*100)+'%':'—','ของเป้ารวม','var(--br)'],[ltMini(J.filter(j=>LVJ(j)&&inM(j,P))),'New · Active · Win-back','','job|new'],[pd.length+' งาน','ค้างชำระ','var(--dgr)'],[J.filter(j=>LVJ(j)&&!j.inc).length+' งาน','ยังไม่ใส่ยอด','var(--wn)']])+
  `<div class="grid" style="margin-top:14px"><div class="pn"><h3>เป้ารายคน · ขั้นคอมคำนวณจากเงินเดือน (20 เท่า = 1%, 30 เท่า = 2%)<select class="msel" id="hp_p" aria-label="ช่วงเวลา">${perOpts().map(([k,l])=>`<option value="${k}"${k===P?' selected':''}>${l}</option>`).join('')}</select></h3><div class="scroll"><table><thead><tr><th>เซลล์</th><th class="n">ยอดสุทธิ</th><th class="n">เป้า 2% (30 เท่า${nM>1?' × '+nM+' เดือน':''})</th><th>ความคืบหน้า</th><th class="n">${nM>1?'คอมรวม':'ขั้นคอม'}</th><th class="n">งาน</th><th class="n">ค้างชำระ</th><th class="n">รอใส่ยอด</th><th class="n">เทียบ ${perLbl(prevP(P))}</th></tr></thead><tbody>${groups.map(([g,L])=>g==='Offline Team'?`<tr class="gsub"><td style="background:var(--infb);font-weight:600;color:var(--inf)">${g}</td><td class="n">ยอดขาย</td><td class="n">กำไร</td><td>% กำไร</td><td class="n"></td><td class="n">งาน</td><td class="n">ค้างชำระ</td><td class="n">รอใส่ยอด</td><td class="n">เทียบ ${perLbl(prevP(P))}</td></tr>`+offRows(L):`<tr><td colspan="9" style="background:var(--infb);font-weight:600;color:var(--inf)">${g}</td></tr>`+teamRows(L)).join('')}</tbody></table></div></div>
  <div class="pn"><h3>ต้องตามต่อ</h3>${alerts.map(([a,b,c])=>`<div class="row"><span class="chip" style="--c:${c}">!</span><div><h4>${esc(a)}</h4><div class="s">${esc(b)}</div></div></div>`).join('')||'<div class="empty">ไม่มี</div>'}</div></div>`+crCard(J);
 }
@@ -7831,7 +7831,7 @@ function homeMkt(){
 }
 function homeCeo(){
  const br=[['CPL-Inter',SALES.filter(s=>s.team==='CPL-Inter'),'var(--br)'],['CPLEx',SALES.filter(s=>s.team==='CPLEx'),'var(--ac)'],['Offline Team',SALES.filter(s=>s.team==='Offline Team'),'var(--ok)']].map(([a,L,c])=>[a,L.reduce((x,s)=>x+netOf(s.id),0),c]);
- const tot=br.reduce((a,b)=>a+b[1],0)||1,months=MK.map(k=>J.filter(j=>inM(j,k)).reduce((a,j)=>a+j.net,0)),mx=Math.max(1,...months),pv=months[7];
+ const tot=br.reduce((a,b)=>a+b[1],0)||1,months=MK.map(k=>J.filter(j=>LVJ(j)&&inM(j,k)).reduce((a,j)=>a+(+j.net||0),0)),mx=Math.max(1,...months),pv=months[7];
  return ``+
  kpi([[B(months[8]),'ยอดขายเดือนนี้','var(--ok)'],[pv?((months[8]-pv)/pv*100).toFixed(1)+'%':'—','เทียบเดือนก่อน','var(--br)'],[B(months.reduce((a,b)=>a+b,0)),'ยอด 9 เดือน','var(--pr)'],[pend(J).length+' งาน','ค้างชำระ','var(--dgr)']])+
  `<div class="grid g2" style="margin-top:14px"><div class="pn"><h3>ยอดขายรายเดือน</h3><div class="trend" style="height:200px">${months.map((v,i)=>`<div title="${B(v)}"><i style="height:${Math.max(2,v/mx*100)}%;--c:${i===8?'var(--ok)':'var(--lt)'}"></i><span>${MON[i]}</span></div>`).join('')}</div></div>
@@ -7943,11 +7943,11 @@ function pageDuty(){
 function pageJob(){
  const base=(isSales()?mine(ROLE):J).filter(inJP);
  if(FIL!=='keep'){JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};if(FIL==='p')JF.pay='p';else if(['open','new','nl','o','due','cr'].includes(FIL))JF.x=FIL;else if(FIL==='nc')JF.cd='none';else if(FIL==='erpf')JF.erp='follow';else if(STA.includes(FIL))JF.st=FIL;FIL='keep'}
- const L=base.filter(j=>(!JF.st||(JF.st==='open'?!isDone(j):j.st===JF.st))&&(!JF.pay||j.pay===JF.pay)&&(!JF.erp||(JF.erp==='none'?!j.erp:j.erp===JF.erp))&&(!JF.cd||(JF.cd==='none'?!j.close:!!j.close))&&(!JF.fin||(JF.fin==='none'?!j.fin:j.fin===JF.fin))&&(!JF.q||[j.job,j.cus,j.awb,j.so,j.cty,j.sv].some(x=>String(x||'').toLowerCase().includes(JF.q.toLowerCase())))&&(!JF.x||(JF.x==='open'?!isDone(j):JF.x==='new'?isNewJ(j):JF.x==='old'?!isNewJ(j):JF.x==='due'?!isDone(j)&&j.close&&dleft(j)<=1&&dleft(j)>=0:JF.x==='nl'?!j.lead:JF.x==='o'?!j.inc:JF.x==='cr'?j.cr:JF.x==='nc'?!j.close&&j.st!=='CANCELED':true))).sort((a,b)=>(b.open||'').localeCompare(a.open||''));
+ const L=base.filter(j=>(JF.st==='CANCELED'||LVJ(j))&&(!JF.st||(JF.st==='open'?!isDone(j):j.st===JF.st))&&(!JF.pay||j.pay===JF.pay)&&(!JF.erp||(JF.erp==='none'?!j.erp:j.erp===JF.erp))&&(!JF.cd||(JF.cd==='none'?!j.close:!!j.close))&&(!JF.fin||(JF.fin==='none'?!j.fin:j.fin===JF.fin))&&(!JF.q||[j.job,j.cus,j.awb,j.so,j.cty,j.sv].some(x=>String(x||'').toLowerCase().includes(JF.q.toLowerCase())))&&(!JF.x||(JF.x==='open'?!isDone(j):JF.x==='new'?isNewJ(j):JF.x==='old'?!isNewJ(j):JF.x==='due'?!isDone(j)&&j.close&&dleft(j)<=1&&dleft(j)>=0:JF.x==='nl'?!j.lead:JF.x==='o'?!j.inc:JF.x==='cr'?j.cr:JF.x==='nc'?!j.close&&j.st!=='CANCELED':true))).sort((a,b)=>(b.open||'').localeCompare(a.open||''));
  const sc=!isSales();
- const sum=base.reduce((a,j)=>a+(sc?(+j.inc||+j.net||0):share$(j)),0);
+ const bl=base.filter(LVJ),sum=bl.reduce((a,j)=>a+(sc?share$(j)*(j.as?2:1):share$(j)),0);
  return ``+
- kpi([[N(base.length),'งาน','','job|all'],[B(sum),'รายได้สุทธิ','','job|all'],[N(pend(base).length),'ค้างชำระ',pend(base).length?'var(--dgr)':'','job|p'],[N(base.filter(j=>!j.lead).length),'ยังไม่ผูก Lead','','job|nl']])+
+ kpi([[N(bl.length),'งาน','','job|all'],[B(sum),'รายได้สุทธิ','','job|all'],[N(pend(bl).length),'ค้างชำระ',pend(bl).length?'var(--dgr)':'','job|p'],[N(bl.filter(j=>!j.lead).length),'ยังไม่ผูก Lead','','job|nl']])+
  `<div style="margin-top:14px">${perBar()}</div>
  <div class="pn" style="padding:6px 8px"><div class="scroll"><table class="jt jt2"><thead><tr><th>Close Date</th><th>Job No.</th><th>ลูกค้า</th>${sc?'<th>เซลล์</th>':''}<th class="n inc">รายได้</th><th>สถานะงาน</th><th>ชำระเงิน</th><th>ERP / Financial</th><th></th></tr></thead><tbody>${L.map(j=>`<tr class="rc" data-ej="${j.id}"><td>${j.close?fd(j.close):'—'}</td><td>${jnoB(j)}<div class="jmeta"><span class="code" style="--c:${SCOL(j.sv)}">${j.sv}</span></div></td><td class="nm"><b>${cusB(j)}</b><div class="jmeta">${ltTag(j)} ${c3h(j.cty)}${(j.br2||j.br)?` · ${esc(j.br2||j.br)}`:''}</div>${!sc&&j.as?`<div>${shTag(j)}</div>`:''}</td>${sc?`<td>${j.as?`<div>${esc(sNm(j.s))} Owner</div><span class="shr">${esc(sNm(j.as))} Assistant</span>`:esc(sNm(j.s))}</td>`:''}<td class="n inc">${j.inc?N(j.inc,2):'—'}${j.as&&j.inc?`<div class="split">Net · ${N(share$(j),2)}</div>`:''}</td><td><button class="jst ${STC[j.st]}" data-adv="${j.id}">${j.st}</button></td><td><button class="pay ${j.pay}" data-pay="${j.id}">${j.pay==='d'?'ชำระแล้ว':'ค้างชำระ'}</button>${crTag(j)}</td><td><div class="stk2">${erpCell(j)}${finCell(j)}</div></td><td><button class="btn sm" data-ej="${j.id}">${j.inc?'แก้ไข':'ใส่ยอด'}</button></td></tr>`).join('')||`<tr><td colspan="14" class="empty">ไม่มีงาน</td></tr>`}</tbody></table></div></div>`;
 }
@@ -7981,7 +7981,7 @@ const prList=()=>{let a=[];try{a=HB.promos(((SALES.find(x=>x.id===F.s)||{}).tm)|
 const chList=()=>{let a=[];try{a=HB.channels()||[]}catch(e){}return [...new Set([...a,...CH])]};
 const ctyOpt=v=>withV(CC,v).map(k=>[k,k+' · '+c3(k).n]);
 const brList=()=>{let a=[];try{a=HB.brands()||[]}catch(e){}return a.length?a:['CPL-INTER','CPLEx','CLMV','IMTHAI','CPLEx DEU','CPLEx GBP']};
-const LTJ={new:'New',repeat_inquiry:'New',active:'Active',winback:'Win-back'};const noN=v=>v==='ใหม่'?'New':v||'New';const isNewJ=j=>j.no==='ใหม่'||j.no==='New';
+const LTJ={new:'New',repeat_inquiry:'New',active:'Active',winback:'Win-back'};const noN=v=>v==='ใหม่'?'New':v||'New';const isNewJ=j=>{const v=String(j.no||'').trim().toUpperCase();return v==='ใหม่'||v==='NEW'};
 const nextNo=()=>TODAY.slice(2,4)+TODAY.slice(5,7)+'-'+String(seq).padStart(4,'0');
 const lchipIn=()=>{const x=F._lx||{},m=[x.date?fd(x.date):'',x.ads||x.channel||'',x.sales?sNm(sCode(x.sales)):'',x.status||''].filter(Boolean).join(' · ');return `<b>Lead</b><button type="button" class="lchn" data-olead="${esc(F.lead)}" title="เปิด Lead">${esc(F._ln||'#'+F.lead)}</button>${m?`<span class="lchm">${esc(m)}</span>`:''}<button type="button" data-unl aria-label="ยกเลิก Lead" title="ยกเลิก Lead">✕</button>`};
 function lchipLoad(){const id=F.lead;if(!id||F._lx)return;HB.sb().from('leads').select('id,name,date,ads,channel,status,sales').eq('id',id).single().then(({data})=>{if(!data||F.lead!==id)return;F._lx=data;F._ln=data.name||F._ln;const c=$('jlchip');if(c)c.innerHTML=lchipIn()},()=>{})}
@@ -7989,7 +7989,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function openJob(j,lead){
  const sid=meName()||(isSales()?ROLE:(SALES[0]||{}).id||'');
  F=j?{...j}:{s:sid,cus:'',sv:'',cty:'',inc:'',net:'',no:'New',ch:'',br2:'',st:'PACKING',pay:'p',open:TODAY,close:'',awb:'',remark:'',as:'',lead:'',src:'',cid:null,br:(SALES.find(x=>x.id===sid)||{}).br||'CPL-INTER'};
- F._edit=!!j;F.no=noN(F.no);if(lead)pickLead(lead,true);drawJob();lchipLoad();if(j&&j.lead&&F.no==='เก่า'){HB.sb().from('leads').select('lead_type').eq('id',j.lead).single().then(({data})=>{if(data&&LTJ[data.lead_type]&&F.id===j.id&&F.no==='เก่า'){F.no=LTJ[data.lead_type];drawJob()}},()=>{})}$('dj').showModal();setTimeout(()=>$(j?'jinc':'jcus').focus(),50);
+ F._edit=!!j;F._job0=j?j.job:'';F.no=noN(F.no);if(lead)pickLead(lead,true);drawJob();lchipLoad();if(j&&j.lead&&F.no==='เก่า'){HB.sb().from('leads').select('lead_type').eq('id',j.lead).single().then(({data})=>{if(data&&LTJ[data.lead_type]&&F.id===j.id&&F.no==='เก่า'){F.no=LTJ[data.lead_type];drawJob()}},()=>{})}$('dj').showModal();setTimeout(()=>$(j?'jinc':'jcus').focus(),50);
 }
 const fld=(l,html,o={})=>`<label class="f${o.c?' c'+o.c:''}"><span>${l}${o.rq?' <b class="rq">*</b>':''}</span>${html}</label>`;
 const dIn=(id,v)=>`<input class="in" id="${id}" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(v)}">`;
@@ -8069,6 +8069,7 @@ fj.addEventListener('submit',async e=>{e.preventDefault();
  fj.querySelectorAll('.in.em').forEach(x=>x.classList.remove('em'));need.forEach(([id])=>$(id)&&$(id).classList.add('em'));
  if(need.length){$(need[0][0]).focus();toast('กรอกช่องที่มี * ให้ครบ');return}
  const no=(F.job||nextNo()).trim();
+ if(!/^\d{10}$/.test(no)&&!(!F._edit&&no===nextNo())&&!(F._edit&&no===String(F._job0||''))){$('jno').classList.add('em');$('jno').focus();toast('Job No. ต้องเป็นตัวเลข 10 หลัก เช่น 2611000016');return}
  const o={job:no,s:F.s,as:F.as||'',lead:F.lead||'',cid:F.cid||null,src:F.src||'',cus:F.cus.trim(),sv:F.sv,cty:F.cty,inc:+F.inc||0,net:F.as?(+F.inc||0)/2:(+F.inc||0),no:F.no||'New',ch:F.ch,br:F.br,br2:F.br2,st:F.st,pay:F.pay,open:F.open,close:F.close,pt:F.pt,awb:F.awb,so:F.so,remark:F.remark,promo:F.promo||'',fin:F.fin||'',erp:ERP_ON?(F.erp||''):(F.erp||''),cr:!!F.cr,cdue:F.cr?F.cdue||'':'',pf:isOffS(F.s)?(F.pf===''||F.pf==null?null:+F.pf):null};
  const btn=fj.querySelector('[type=submit]');btn.disabled=true;const sb=HB.sb();
  try{
