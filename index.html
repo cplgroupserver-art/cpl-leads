@@ -3383,10 +3383,10 @@ function bind(){
  $('cu_del').onclick=async()=>{if(!CU.sel)return;if(!await ask('ลบลูกค้านี้?\nLead ที่ผูกอยู่จะยังอยู่ แต่จะไม่ผูกกับลูกค้าแล้ว',{t:'ยืนยันการลบ',te:'Confirm delete',ok:'ลบลูกค้า',oke:'Delete customer',danger:true}))return;
   const{error}=await sb.from('customers').delete().eq('id',CU.sel);if(error)return alert('ลบไม่สำเร็จ');$('cud').close();await cuLoad(true);cuBack()};
 }
-const keyOf=n=>{const k=dupKey(n);return k.length>=3?k:''},leadPh=d=>[d.ph,d.cpt,d.ctt].filter(Boolean);
+const keyOf=n=>String(n||'').normalize('NFC').replace(/[\u200b-\u200d\ufeff]/g,'').trim(),leadPh=d=>[d.ph,d.cpt,d.ctt].filter(Boolean);
 function cuCts(ls,cid,have){const seen=new Set(have||[]),out=[];let n=0;ls.forEach(l=>{const d=l.detail||{},nm=(d.ctn||d.fn||'').trim(),ph=d.ctt||d.ph||d.cpt||'',em=d.cpe||d.em||'',k=dupPh(ph)||em.toLowerCase();if(!nm||n>=3||(k&&seen.has(k)))return;if(k)seen.add(k);out.push({customer_id:cid,name:nm,phone:ph||null,email:em||null,is_primary:!have&&n===0});n++});return out}
 function cuIdx(){const nm={},ph={},tx={},em={};CU.list.forEach(c=>{const k=keyOf(c.name);if(k)nm[k]=c.id;const t=String(c.tax_id||'').replace(/\D/g,'');if(t.length>=10)tx[t]=c.id;(CU.cts[c.id]||[]).forEach(x=>{const p=dupPh(x.phone);if(p)ph[p]=c.id;const e=String(x.email||'').trim().toLowerCase();if(e)em[e]=c.id})});return{nm,ph,tx,em}}
-function cuFind(idx,names,phones,taxes,emails){for(const t of taxes||[]){const q=String(t||'').replace(/\D/g,'');if(q.length>=10&&idx.tx&&idx.tx[q])return idx.tx[q]}for(const p of phones){const q=dupPh(p);if(q&&idx.ph[q])return idx.ph[q]}for(const e of emails||[]){const q=String(e||'').trim().toLowerCase();if(q&&idx.em&&idx.em[q])return idx.em[q]}for(const n of names){const k=keyOf(n);if(k&&idx.nm[k])return idx.nm[k]}return null}
+function cuFind(idx,names,phones){for(const p of phones){const q=dupPh(p);if(q&&idx.ph[q])return idx.ph[q]}for(const n of names){const k=keyOf(n);if(k&&idx.nm[k])return idx.nm[k]}return null}
 const leadTx=d=>[d.tax].filter(Boolean),leadEm=d=>[d.cpe,d.em].filter(Boolean);
 async function cuAuto(){
  if(CU.busy||!CU.ok)return false;CU.busy=true;let ch=false;
@@ -3415,7 +3415,7 @@ async function cuLink(o){
 function cuGroups(ls){
  const par={},find=x=>par[x]===x?x:(par[x]=find(par[x])),uni=(a,b)=>{a=find(a);b=find(b);if(a!==b)par[a]=b},by={};
  ls.forEach(r=>par[r.id]=r.id);
- ls.forEach(r=>{const ks=[],nk=dupKey(r.name),d=r.detail||{};if(nk.length>=3)ks.push('n:'+nk);[d.ph,d.cpt,d.ctt].map(dupPh).filter(Boolean).forEach(p=>ks.push('p:'+p));ks.forEach(k=>{if(by[k])uni(by[k],r.id);else by[k]=r.id})});
+ ls.forEach(r=>{const ks=[],nk=keyOf(r.name),d=r.detail||{};if(nk)ks.push('n:'+nk);[d.ph,d.cpt,d.ctt].map(dupPh).filter(Boolean).forEach(p=>ks.push('p:'+p));ks.forEach(k=>{if(by[k])uni(by[k],r.id);else by[k]=r.id})});
  const g={};ls.forEach(r=>(g[find(r.id)]=g[find(r.id)]||[]).push(r));
  const top=a=>{const m={};a.forEach(x=>{if(x)m[x]=(m[x]||0)+1});return Object.entries(m).sort((x,y)=>y[1]-x[1])[0]?.[0]||''};
 return Object.values(g).map(a=>({ls:a,name:top(a.map(x=>(x.name||'').trim())),owner:top(a.map(x=>x.sales))}))}
@@ -8074,7 +8074,7 @@ fj.addEventListener('submit',async e=>{e.preventDefault();
  const btn=fj.querySelector('[type=submit]');btn.disabled=true;const sb=HB.sb();
  try{
   {const{data:dup}=await sb.from('sales_jobs').select('id,customer_name,sales').eq('job_no',no).limit(3);const d=(dup||[]).find(x=>String(x.id)!==String(F.id));if(d){$('jno').classList.add('em');$('jno').focus();toast('Job No. '+no+' มีอยู่แล้ว · '+(d.customer_name||'')+' ('+sCode(d.sales)+')');return}}
-  if(!F._edit&&!o.cid){const{data:ex}=await sb.from('customers').select('id').ilike('name',o.cus).limit(1);if(ex&&ex[0])o.cid=ex[0].id;else{const{data:c}=await sb.from('customers').insert({name:o.cus,owner:o.s||null}).select('id').single();if(c)o.cid=c.id}}
+  if(!F._edit&&!o.cid){const{data:ex}=await sb.from('customers').select('id').eq('name',o.cus).limit(1);if(ex&&ex[0])o.cid=ex[0].id;else{const{data:c}=await sb.from('customers').insert({name:o.cus,owner:o.s||null}).select('id').single();if(c)o.cid=c.id}}
   let row=toRow(o);if(!BRAND_OK)delete row.brand;if(!PROMO_OK)delete row.promo;if(!FIN_OK)delete row.fin;if(!PROFIT_OK)delete row.profit;if(!ERP_OK){delete row.erp;delete row.credit;delete row.credit_due}
   const go=()=>F._edit?sb.from('sales_jobs').update(row).eq('id',F.id).select().single():sb.from('sales_jobs').insert(row).select().single();
   let{data,error}=await go();
