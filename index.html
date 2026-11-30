@@ -265,6 +265,14 @@ label.f:has(>.rq)>:is(input,select,textarea){flex:0 0 100%;width:100%;min-width:
 #vD .pn table.stt{table-layout:auto;width:100%}#vD .pn:has(table.stt){overflow-x:auto}#vD .pn table.stt th{white-space:nowrap}#vD .pn table.stt td:first-child{min-width:120px}#vD .pn table.stt th:last-child,#vD .pn table.stt td:last-child{padding-right:16px!important}#vD .pn table.stt td.num{padding-right:10px}
 #vD .chart{max-height:300px}
 #vD .pn table.stt td:first-child{white-space:normal!important;overflow-wrap:anywhere;line-height:1.3}#vD .br{grid-template-columns:minmax(130px,40%) 1fr auto!important}#vD .br span:first-child{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}#vD .br .num{min-width:34px;white-space:nowrap}
+.lf-left{width:236px;flex:none;display:flex;flex-direction:column;border-right:1px solid var(--bd);background:var(--card);min-height:0}
+.lf-left>.lf-rail{width:auto;border-right:0;flex:1 1 auto;min-height:0}
+.lf-own{margin:auto 10px 10px;padding:12px 12px 4px;border:1px solid var(--bd);border-radius:14px;display:grid;gap:10px;flex:none}
+.lf-own>label.f{margin:0}
+.lf-jb.hid{display:none}.lf-jb{color:var(--ok,#1f9a5c);border-color:color-mix(in srgb,var(--ok,#1f9a5c) 45%,transparent);font-weight:600}
+@media(max-width:1100px){#dlg.lf2 .lf-bd{flex-direction:column}#dlg.lf2 .lf-left{width:auto;border-right:0;border-bottom:1px solid var(--bd)}#dlg.lf2 .lf-own{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 12px}#dlg.lf2 .lf-sc{flex:1;min-height:0}}
+@media(max-width:1280px){#dlg.lf2.dlgwide .lf-bd{flex-direction:column}#dlg.lf2.dlgwide .lf-left{width:auto;border-right:0;border-bottom:1px solid var(--bd)}#dlg.lf2.dlgwide .lf-own{grid-template-columns:repeat(3,minmax(0,1fr));margin:10px 12px}}
+@media(max-width:600px){#dlg.lf2 .lf-own{grid-template-columns:1fr}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -888,7 +896,8 @@ function oldIdx(){if(!OLDX||OLDX.n!==CLZ.size){const P=new Map(),K=new Map(),put
  const{P,K}=OLDX;return r=>{if(r.ads==='ลูกค้าเก่า')return true;const x=r.detail||{},d=r.date||'',bf=v=>v!==undefined&&v<d;if([x.ph,x.cpt,x.ctt].some(p=>{const k=dupPh(p);return k&&bf(P.get(k))}))return true;const k=dupKey(r.name);return k.length>=4&&bf(K.get(k))}}
 async function fetchClosed(){const m=new Map();for(const k of['status','fu_status']){let i=0;for(;;){const{data,error}=await sb.from('leads').select(cols()).eq(k,ST_Y).order('id',{ascending:true}).range(i,i+999);if(error)return;data.forEach(x=>m.set(x.id,norm(x)));if(data.length<1000)break;i+=1000}}CLZ=m}
 function upRow(n){if(!n||n.id==null)return;const r=norm(n),f=rangeFrom(),i=rows.findIndex(x=>x.id===r.id);if(typeof SRX!=='undefined'){const j=SRX.findIndex(x=>x.id===r.id);if(j>=0)SRX[j]=r}if(closedR(r))CLZ.set(r.id,r);else CLZ.delete(r.id);if(typeof f==='string'&&r.date<f&&!($('vm').value&&r.date.slice(0,7)===$('vm').value)&&!($('lf').value&&r.date>=$('lf').value&&(!$('lt').value||r.date<=$('lt').value))&&!($('d1').value&&r.date>=$('d1').value&&(!$('d2').value||r.date<=$('d2').value))){if(i>=0)rows.splice(i,1)}else if(i>=0)rows[i]=r;else rows.push(r)}
-async function saveLead(id,o){o={...o,fu:o.fu||null,date:o.date||today()};let k=null;if(!id){k=[team,(o.name||'').trim().toLowerCase(),o.date,o.ads||'',o.sales||''].join('|');const P=saveLead.P||(saveLead.P={});if(P[k]&&Date.now()-P[k]<600000){window.toast&&toast(TT('Lead นี้บันทึกไปแล้ว','This lead was already saved'));return}P[k]=Date.now()}const q=id?sb.from('leads').update(o).eq('id',id):sb.from('leads').insert({team,...o});const{data,error}=await q.select();if(error){if(k)delete saveLead.P[k];alert('บันทึกไม่สำเร็จ: '+error.message);return}if(data&&data[0]){upRow(data[0]);refresh()}else reload();ltSync();window.toast&&toast(TT('บันทึกแล้ว','Saved'))}
+async function saveLead(id,o){o={...o,fu:o.fu||null,date:o.date||today()};let k=null;if(!id){k=[team,(o.name||'').trim().toLowerCase(),o.date,o.ads||'',o.sales||''].join('|');const P=saveLead.P||(saveLead.P={});if(P[k]&&Date.now()-P[k]<600000){window.toast&&toast(TT('Lead นี้บันทึกไปแล้ว','This lead was already saved'));return}P[k]=Date.now()}const q=id?sb.from('leads').update(o).eq('id',id):sb.from('leads').insert({team,...o});const{data,error}=await q.select();if(error){if(k)delete saveLead.P[k];alert('บันทึกไม่สำเร็จ: '+error.message);return}if(data&&data[0]){upRow(data[0]);refresh()}else reload();ltSync();window.toast&&toast(TT('บันทึกแล้ว','Saved'));const sr=data&&data[0];if(sr&&window.__lfJob){window.__lfJob=0;lfJobOpen(sr)}return sr}
+function lfJobOpen(r){try{tab('HB')}catch(_){}let n=0;const go=()=>{const fr=$('hbf'),w=fr&&fr.contentWindow;if(w&&typeof w.hbNewJob==='function'){w.hbNewJob(r);return}if(++n<60)setTimeout(go,150)};setTimeout(go,150)}
 /* no browser autofill history on search boxes */
 (function(){const SQ='input[type=search],#q,#cu_q,#fo_q,#cdd_q,input[placeholder^="ค้นหา"]',AL='input:not([type=password]):not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]),textarea';
  const off=el=>{if(!el||el.dataset.noac||el.closest('#lgf'))return;el.dataset.noac='1';el.setAttribute('autocomplete','off');if(el.matches(SQ)){el.setAttribute('autocorrect','off');el.setAttribute('autocapitalize','off');el.setAttribute('spellcheck','false');if(!el.name)el.name='q_'+Math.random().toString(36).slice(2,8)}};
@@ -975,7 +984,10 @@ const sCg=$('cgb'),dd=$('dd');
 const sFu=f.fu.closest('fieldset'),sDl=f.sales.closest('fieldset');lg(sDl,'ปิดงาน และผู้รับผิดชอบ');
 {const s=dd.querySelector(':scope>summary');s.innerHTML='<span class="lf-n"></span><span>ข้อมูลเพิ่มเติม</span><span class="lf-tags"><i>ข้อมูลลูกค้า</i><i>การขนส่ง</i><i>พัสดุ</i></span><svg class="lf-cv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}
 dd.style.display='none';
-const SECS=[s1,chs,sInt,sCg,sFu,sDl];
+const lfL=mk('div','lf-left');bd.insertBefore(lfL,rail);lfL.append(rail);
+const own=mk('div','lf-own');[f.sales,f.brand,f.promo].forEach(x=>{const l=x&&x.closest('label');if(l)own.append(l)});lfL.append(own);
+sDl.style.display='none';sDl.classList.add('lf-gone');
+const SECS=[s1,chs,sInt,sCg,sFu];
 SECS.forEach(s=>{s.classList.add('lf-sec');if(s.tagName==='FIELDSET'){const l=s.querySelector(':scope>legend');l.prepend(mk('span','lf-n'))}});
 const tl=s=>s===dd?'ข้อมูลเพิ่มเติม':s===sDl?'ปิดงาน':[...s.querySelector(':scope>legend').childNodes].filter(n=>n.nodeType===3).map(n=>n.nodeValue).join('').trim();
 /* channel chips with names */
@@ -1026,7 +1038,7 @@ const vis=e=>!!(e&&(e.offsetParent||e.getClientRects().length));
 function reqs(){const L=[];['date','ads','name','fu','fu_status','reason','quo','sales','brand'].forEach(k=>{const e=f[k];if(!e||!e.closest||!e.classList)return;const lb=e.closest('label.f');if(lb&&lb.classList.contains('norq'))return;if(vis(e))L.push(e)});
  if(vis($('ch')))L.push($('ch'));return L.filter(Boolean)}
 let act=null;
-function refresh(){if(!dlg.open)return;stSync();cgTot();
+function refresh(){if(!dlg.open)return;stSync();cgTot();try{jbSync()}catch(_){}
  const R=reqs(),miss=R.filter(e=>e.classList.contains('em-f'));
  const ok=R.length-miss.length;pg.querySelector('i').style.width=(R.length?ok/R.length*100:100)+'%';pg.querySelector('.lf-pt').textContent=ok+'/'+R.length;
  let n=0;rail.innerHTML='';
@@ -1046,7 +1058,10 @@ rail.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
 let rq=0;const later=()=>{if(rq)return;rq=requestAnimationFrame(()=>{rq=0;refresh();spy()})};
 ['input','change','click'].forEach(t=>f.addEventListener(t,later,true));
 f.addEventListener('invalid',()=>f.classList.add('lf-try'),true);
-$('sv_').addEventListener('click',()=>f.classList.add('lf-try'),true);
+$('sv_').addEventListener('click',()=>{f.classList.add('lf-try');window.__lfJob=0},true);
+const jbB=mk('button','btn ok lf-jb');jbB.type='button';jbB.textContent=TT('บันทึก + ลงงานปิดการขาย','Save + log closing job');acts.insertBefore(jbB,$('sv_'));
+jbB.onclick=()=>{f.classList.add('lf-try');$('sv_').click();window.__lfJob=1};
+const jbSync=()=>jbB.classList.toggle('hid',!(f.status&&formEff(f)===ST_Y&&team!=='C'));
 new MutationObserver(later).observe(sc,{subtree:true,attributes:true,attributeFilter:['class']});
 const delB=mk('button','btn lf-del');delB.type='button';delB.textContent='ลบ Lead';ft.prepend(delB);
 delB.onclick=async()=>{const id=editId;if(!id)return;await del(id);if(!rows.some(x=>x.id===id)&&dlg.open)dlg.close()};
@@ -1407,7 +1422,7 @@ const osg=(()=>{const m={};l.forEach(r=>{const q=r.detail&&r.detail.qt;if(q&&q.f
  const spLo=(a||(ds[0]||'')).slice(0,7),spHi=(b||(ds[ds.length-1]||'')).slice(0,7),spR=ADSP.filter(x=>x.m>=spLo&&x.m<=spHi&&(!tm||x.t===tm)),SP=spR.reduce((t,x)=>t+x.a,0),REV=sjOk?SJAT:amtP(adsLw);
  const roiV=SP?Math.round((REV-SP)/SP*1000)/10:null,fm=v=>v==null?'-':N(Math.round(v)),adsN=adsL.filter(isNw),adsWN=adsLw.filter(isNw),REVN=sjOk?jSum(SJAds.filter(j=>jNw(j))):amtP(adsWN),REVO=REV-REVN;
   const stM={
-  A:[['Lead จาก Ads',adsL.length],['Lead ปิดการขายจาก Ads|นับเป็นจำนวน Lead · 1 Lead มีได้หลายงาน',adsW.length],['% ปิดการขาย|ปิดการขาย ÷ Lead ที่มาจาก Ads',pc(adsW.length,adsL.length)],['ยอดขายจริงจาก Ads (บาท)|ยอดจากงานปิดการขายที่ผูกกับ Lead จาก Ads',(sjOk?MN(SJAT):'…')],['Pending|ปิดการขายจาก Ads แล้ว แต่ยังไม่มียอดขาย (ทั้งในงานปิดการขายและใน Lead)',(window.NAL=adsLw.filter(r=>!JNL.has(String(r.id))&&!dlsP(r).some(x=>x.a>0))).length],['Ads อันดับ 1',top1(grp(r=>r.ads,''),adsX)],['ลูกค้าใหม่จาก Ads',adsL.filter(isNw).length],['% ลูกค้าใหม่|Lead ประเภท New ÷ Lead จาก Ads',pc(adsL.filter(isNw).length,adsL.length)],['Lead Organic|ลูกค้าเก่า + Spam',l.filter(r=>ORG.includes(r.ads)).length],['ทักซ้ำ|ทักมาอีกรอบระหว่างที่ Lead เดิมยังเปิด (ไม่นับเป็น Lead)',AC.length],['% ระบุ Ads|Lead ที่กรอกช่อง Ads แล้ว ÷ Lead ทั้งหมด',pc(l.filter(r=>r.ads).length,T)]],
+  A:[['Lead จาก Ads',adsL.length],['Lead ปิดการขายจาก Ads|นับเป็นจำนวน Lead · 1 Lead มีได้หลายงาน',adsW.length],['% ปิดการขาย|ปิดการขาย ÷ Lead ที่มาจาก Ads',pc(adsW.length,adsL.length)],['ยอดขายจริงจาก Ads (บาท)|ยอดจากงานปิดการขายที่ผูกกับ Lead จาก Ads',(sjOk?MN(SJAT):'…')],['Pending|ปิดการขายจาก Ads แล้ว แต่ยังไม่มีงานปิดการขายที่ใส่ยอด',(window.NAL=adsLw.filter(r=>!JNL.has(String(r.id)))).length],['Ads อันดับ 1',top1(grp(r=>r.ads,''),adsX)],['ลูกค้าใหม่จาก Ads',adsL.filter(isNw).length],['% ลูกค้าใหม่|Lead ประเภท New ÷ Lead จาก Ads',pc(adsL.filter(isNw).length,adsL.length)],['Lead Organic|ลูกค้าเก่า + Spam',l.filter(r=>ORG.includes(r.ads)).length],['ทักซ้ำ|ทักมาอีกรอบระหว่างที่ Lead เดิมยังเปิด (ไม่นับเป็น Lead)',AC.length],['% ระบุ Ads|Lead ที่กรอกช่อง Ads แล้ว ÷ Lead ทั้งหมด',pc(l.filter(r=>r.ads).length,T)]],
   M:[['Lead ทั้งหมด',T],['Lead เฉลี่ยต่อวัน',Math.round(T/dayN*10)/10],['ประเทศยอดนิยม',top1(cty,[U])],['บริการยอดนิยม',top1(grp(r=>r.svc,''))],['ช่องทางหลัก',top1(ch,[U])],['ไม่สนใจ',cn(ST_N)],['% ปิดการขาย|ปิดการขาย ÷ Lead',pc(l.filter(closedR).length,T)],['ยอดขายจริง (บาท)|จากงานปิดการขาย',(sjOk?MN(SJT):'…')]],
   K:[['เลยกำหนดติดตาม',fuOd],['ต้องติดตามวันนี้',fuTd],['รอการตัดสินใจ',cn(ST_S)],['ออกใบเสนอราคา',l.filter(isQ).length],['ปิดการขาย',W],['% ปิดการขาย|ปิดการขาย ÷ Lead',pc(l.filter(closedR).length,T)],['ยอดขายจริง (บาท)|จากงานปิดการขาย (เซลล์: ยอด Net ของตัวเอง)',(sjOk?MN(SJT):'…')]],
   E:[['ยอดขายจริง (บาท)|จากงานปิดการขาย',(sjOk?MN(SJT):'…')],['งานที่ปิด',sjOk?SJ.length:'…'],['เฉลี่ยต่องาน (บาท)',sjOk&&SJ.length?MN(SJT/SJ.length):'…'],['ลูกค้าใหม่ (งาน)',sjOk?SJN.length:'…'],['ยอดจากลูกค้าใหม่ (บาท)',sjOk?MN(jSum(SJN)):'…'],['ค้างชำระ (บาท)',sjOk?MN(jSum(SJ.filter(j=>j.pay==='p'))):'…'],['% ปิดการขาย|ปิดการขาย ÷ Lead',pc(l.filter(closedR).length,T)]]};
@@ -1500,7 +1515,7 @@ function onSave(e){
  const f=$('fm_'),v=k=>f[k].value.trim(),iso=k=>d2i(v(k));
  if((v('date')&&!iso('date'))||(v('fu')&&!iso('fu'))||(v('d_sd')&&!iso('d_sd'))||(v('deal_date')&&!iso('deal_date'))){e.preventDefault();alert('รูปแบบวันที่ต้องเป็น dd/mm/yyyy');return}
  if(team!=='C'){markEmpty();const bad=[...f.querySelectorAll('.em-f')].filter(x=>x.getClientRects().length);if(bad.length){e.preventDefault();const x=bad[0],t=x.matches('input,select,textarea')?x:x.querySelector('input,select,textarea');x.scrollIntoView({block:'center'});if(t)t.focus({preventScroll:true});alert(TT('กรุณากรอกช่องที่มีกรอบสีแดงให้ครบ','Please fill in all fields outlined in red'));return}}
- if(formEff(f)===ST_Y){const ex=dlRaw(),mainD=!!(v('deal_amt')||v('deal_date'))||!ex.length,c=clGet()||{};const miss=(mainD&&(!c.dir||!c.svc||!c.cty))||ex.some(x=>!x.dr||!x.s||!x.c);if(miss){e.preventDefault();alert(TT('กรุณากรอกข้อมูลการปิดการขายให้ครบ: นำเข้า / ส่งออก, บริการที่ปิดได้, ประเทศที่ปิดได้','Please complete the closing details: import / export, service, country'));const t=mainD&&(!c.dir?f.cl_dir:!c.svc?f.cl_svc:!c.cty?f.cl_cty:null);if(t)t.focus();return}}
+
  window.LEAD_SUB_T=Date.now();
  const ints=intsGet();
  const o={date:iso('date'),ads:v('ads'),name:v('name'),dir:OPT.dir.filter(x=>ints.some(b=>(b.dir||'').split(' / ').includes(x))).join(' / '),country:[...new Set(ints.flatMap(b=>(b.country||'').split(/\s*,\s*/)).filter(Boolean))].join(', '),
@@ -8136,7 +8151,7 @@ async function reload(){await loadAll();render()}
  ROLE=ROLES.some(x=>x[0]===r0)?r0:'HEAD';
  {const p=HB.profile()||{};if(p.role==='sales_lead'&&!r0)ROLE='HEAD';if(!['admin','sales_lead'].includes(p.role)){const nm=sCode(p.name);if(!SALES.some(x=>x.id===nm))SALES.push({id:nm,name:nm,team:'',br:'CPL-INTER',sal:0,trend:MK.map(()=>0)});ROLES=[[nm,nm]];ROLE=nm;document.body.classList.add('notb')}}
  $('role').innerHTML=ROLES.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');$('role').value=ROLE;
- document.body.classList.add('notb');window.hbPage=p=>{PAGE=p;render()};window.hbSetRole=v=>{ROLE=v;PAGE='home';try{localStorage.setItem('hb-role',ROLE)}catch(er){}render()};try{(parent.HB_roles||(()=>{}))(ROLES,ROLE)}catch(e){}
+ document.body.classList.add('notb');window.hbPage=p=>{PAGE=p;render()};window.hbNewJob=l=>{PAGE='job';FIL='all';render();openJob(null,l)};window.hbSetRole=v=>{ROLE=v;PAGE='home';try{localStorage.setItem('hb-role',ROLE)}catch(er){}render()};try{(parent.HB_roles||(()=>{}))(ROLES,ROLE)}catch(e){}
  render();if(DBERR)toast('โหลดข้อมูลงานไม่สำเร็จ: '+DBERR);
 })();
 }
