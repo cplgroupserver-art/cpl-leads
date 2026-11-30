@@ -7891,10 +7891,10 @@ const dutyOk=()=>{const m=me();return m?(m.tm==='A'||DT_P.includes(m.id)):true};
 let DTM='';
 const wdIndex=d=>{const a=new Date(DT_ANCHOR+'T00:00:00'),b=new Date(d+'T00:00:00');let n=0;const s=a<=b?1:-1;const x=new Date(a);while(x.toISOString().slice(0,10)!==b.toISOString().slice(0,10)&&Math.abs(n)<4000){x.setDate(x.getDate()+s);const w=x.getDay();if(w!==0&&w!==6)n+=s}return n};
 const mod=(a,n)=>((a%n)+n)%n;
-/* CPL-Inter rotation (Mon–Fri): each person moves LINE → Facebook → Call-in → LINE; each channel's row reads EARTH → MIND → OAT.
-   On 30/11/2026: LINE = MIND, Facebook = EARTH, Call-in = OAT */
-const DT_SEQ=['EARTH','MIND','OAT'],DT_A2='2026-11-30',DT_OFF={fb:0,line:1,call:2};let DT_N2=null;
-const dutyOf=d=>{const n=wdIndex(d),o={};if(DT_N2===null)DT_N2=wdIndex(DT_A2);DT_TASK.forEach(([k])=>o[k]=DT_SEQ[mod(DT_OFF[k]+n-DT_N2,3)]);o.imthai=mod(n,2)?'MIND':'EARTH';o.clmv=mod(n,2)?'EARTH':'MIND';o.deu='EARTH';o.usa='MIND';return o};
+/* CPL-Inter rotation (Mon–Fri): each person moves LINE → Facebook → Call-in → LINE every workday.
+   On 30/11/2026: LINE = OAT, Facebook = EARTH, Call-in = MIND  (1/12: LINE MIND, FB OAT, Call-in EARTH) */
+const DT_A2='2026-11-30',DT_ORD={line:0,fb:1,call:2},DT_T=['OAT','EARTH','MIND'];let DT_N2=null;
+const dutyOf=d=>{const n=wdIndex(d),o={};if(DT_N2===null)DT_N2=wdIndex(DT_A2);DT_TASK.forEach(([k])=>o[k]=DT_T[mod(DT_ORD[k]-(n-DT_N2),3)]);o.imthai=mod(n,2)?'MIND':'EARTH';o.clmv=mod(n,2)?'EARTH':'MIND';o.deu='EARTH';o.usa='MIND';return o};
 const dKey=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const DCOL={EARTH:'#0096d6',MIND:'#8e5bd6',OAT:'#e07a1f'};
 const pchip=(n,mine,lv,dim)=>`<span class="pchip${mine?' me':''}${lv?' lv':''}${dim?' dim':''}" style="--c:${DCOL[n]||'var(--mu)'}">${esc(n)}${lv?'<i>ลา</i>':''}</span>`;
