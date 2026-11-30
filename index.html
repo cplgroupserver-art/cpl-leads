@@ -986,7 +986,7 @@ const sFu=f.fu.closest('fieldset'),sDl=f.sales.closest('fieldset');lg(sDl,'ป�
 {const s=dd.querySelector(':scope>summary');s.innerHTML='<span class="lf-n"></span><span>ข้อมูลเพิ่มเติม</span><span class="lf-tags"><i>ข้อมูลลูกค้า</i><i>การขนส่ง</i><i>พัสดุ</i></span><svg class="lf-cv" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'}
 dd.style.display='none';
 const lfL=mk('div','lf-left');bd.insertBefore(lfL,rail);lfL.append(rail);
-const own=mk('div','lf-own');[f.sales,f.brand,f.promo].forEach(x=>{const l=x&&x.closest('label');if(l)own.append(l)});lfL.append(own);
+const own=mk('div','lf-own');[f.sales,f.brand].forEach(x=>{const l=x&&x.closest('label');if(l)own.append(l)});lfL.append(own);
 sDl.style.display='none';sDl.classList.add('lf-gone');
 const SECS=[s1,chs,sInt,sCg,sFu];
 SECS.forEach(s=>{s.classList.add('lf-sec');if(s.tagName==='FIELDSET'){const l=s.querySelector(':scope>legend');l.prepend(mk('span','lf-n'))}});
