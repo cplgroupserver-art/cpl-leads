@@ -1387,7 +1387,7 @@ const osg=(()=>{const m={};l.forEach(r=>{const q=r.detail&&r.detail.qt;if(q&&q.f
  const opn=l.filter(r=>![ST_Y,ST_N].includes(effS(r))),t0=today(),fuOd=opn.filter(r=>fuDue(r)<t0).length,fuTd=opn.filter(r=>fuDue(r)===t0).length;
  const SJR=sjGet(lo,b),sjOk=!!SJR,sjT=s=>{const o=(OPTS.sales||[]).find(x=>sCode(x.value)===sCode(s));return o?o.team:''},meS=profile&&profile.role==='sales'?sCode(profile.name):'';
  const SJ=(SJR||[]).filter(j=>{const d=j._d;if(!d||(lo&&d<lo)||(b&&d>b)||(vmv&&d.slice(0,7)!==vmv))return false;if(tm&&sjT(j.sales)!==tm&&!(j.assistant&&sjT(j.assistant)===tm))return false;if(sl&&sCode(j.sales)!==sCode(sl)&&sCode(j.assistant)!==sCode(sl))return false;if(meS&&sCode(j.sales)!==meS&&sCode(j.assistant)!==meS)return false;return true});
- const jSh=j=>+j.net||(j.assistant?(+j.income||0)/2:(+j.income||0)),jInc=j=>j.assistant?(+j.net?(+j.net)*2:(+j.income||0)):(+j.net||+j.income||0),jV=j=>(sl||meS)?jSh(j):jInc(j),jSum=v=>Math.round(v.reduce((t,j)=>t+jV(j),0));
+ const jSh=j=>+j.net||0,jInc=j=>j.assistant?(+j.net||0)*2:(+j.net||0),jV=j=>(sl||meS)?jSh(j):jInc(j),jSum=v=>Math.round(v.reduce((t,j)=>t+jV(j),0));
  const LM=new Map();SJD.L.forEach((v,k)=>LM.set(k,v));pool.forEach(r=>LM.set(r.id,r));const jL=j=>j.lead_id&&LM.get(j.lead_id),jAds=j=>{const r=jL(j);return r?(adsAl(r.ads,r.team)||'(ไม่ระบุ Ads)'):'(ไม่ได้ผูก Lead)'};
  const jMd=j=>svMode(j.svc),jDir=j=>svDir(j.svc),jTy=j=>svType(j.svc),jCh=j=>normCh(j.channel),jCf=k=>c3h(k);
  const SJT=jSum(SJ),SJN=SJ.filter(j=>jNw(j)),SJAds=SJ.filter(j=>{const a=jAds(j);return !adsX.includes(a)&&a!=='(ไม่ได้ผูก Lead)'}),SJAT=jSum(SJAds);
@@ -7648,7 +7648,7 @@ const isBoss=()=>{try{const p=HB.profile()||{};return ['admin','sales_lead'].inc
 const mine=id=>J.filter(j=>j.s===id||j.as===id);
 const share=j=>j.as?.5:1;
 const monthJ=id=>mine(id).filter(j=>inM(j,CUR));
-const share$=j=>+j.net||(j.as?(+j.inc||0)/2:(+j.inc||0));
+const share$=j=>+j.net||0;
 let SM='';const netOf=(id,m)=>J.filter(j=>(j.s===id||j.as===id)&&inM(j,m||CUR)).reduce((a,j)=>a+share$(j),0);
 const commBase=id=>netOf(id);
 const pend=l=>l.filter(j=>j.pay==='p');
