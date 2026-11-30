@@ -7577,7 +7577,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--pr);margin:2px 0 12px
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=(v,d=0)=>(+v||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const B=v=>{const r=Math.round((+v||0)*100)/100;return '฿ '+r.toLocaleString('en-US',Number.isInteger(r)?{}:{minimumFractionDigits:2,maximumFractionDigits:2})};
+const B=v=>{const r=Number(Math.round(Number((+v||0).toFixed(6))+'e2')+'e-2');return '฿ '+r.toLocaleString('en-US',Number.isInteger(r)?{}:{minimumFractionDigits:2,maximumFractionDigits:2})};
 const TODAY=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());
 const MLBL=new Date().toLocaleDateString('th-TH',{month:'long',year:'numeric'});
 const DLBL=new Date().toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
