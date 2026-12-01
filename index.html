@@ -1184,7 +1184,7 @@ const toD=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?m[3]+'/'+
 const toI=v=>{const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(v||'');if(!m)return'';const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getMonth()===+m[2]-1?m[3]+'-'+m[2]+'-'+m[1]:''};
 document.querySelectorAll('input[data-iso]').forEach(el=>Object.defineProperty(el,'value',{configurable:true,get(){return toI(nv.get.call(el))},set(v){nv.set.call(el,toD(v))}}));
 document.addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches('input[data-iso]')){const v=nv.get.call(t).replace(/\D/g,'').slice(0,8);nv.set.call(t,v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v)}},true)})();
-$('dp').onchange=preset;$('dtm').innerHTML='<option value="">ทุกทีม</option>'+Object.keys(TEAMS).map(k=>`<option value="${k}">${TEAMS[k]}</option>`).join('');$('dtm').onchange=renderDash;['d1','d2'].forEach(i=>$(i).addEventListener('input',()=>{$('dp').value='c';dashLoad()}));PER_OPTS.length&&['dp','lp','kp','fop','pp','cu_p'].forEach(id=>{$(id).innerHTML=PER_OPTS.map(v=>'<option value="'+v+'"></option>').join('');$(id).value=id==='dp'?'m':'30'});$('pp').value='y';perSet('y',$('p1'),$('p2'));$('cu_p').value='all';presetSet();perSet('30',$('lf'),$('lt'));perSet('30',$('k1'),$('k2'));fLabels();$('lp').onchange=()=>{perSet($('lp').value,$('lf'),$('lt'));covLoad($('lf').value,render)};['lf','lt'].forEach(i=>$(i).addEventListener('input',()=>{$('lp').value='c'}));$('kp').onchange=()=>{perSet($('kp').value,$('k1'),$('k2'));covLoad($('k1').value,renderFu)};['k1','k2'].forEach(i=>$(i).addEventListener('input',()=>{$('kp').value='c';covLoad($('k1').value,renderFu)}));
+$('dp').onchange=preset;$('dtm').innerHTML='<option value="">ทุกทีม</option>'+Object.keys(TEAMS).map(k=>`<option value="${k}">${TEAMS[k]}</option>`).join('');$('dtm').onchange=renderDash;['d1','d2'].forEach(i=>$(i).addEventListener('input',()=>{$('dp').value='c';dashLoad()}));PER_OPTS.length&&['dp','lp','kp','fop','pp','cu_p'].forEach(id=>{$(id).innerHTML=PER_OPTS.map(v=>'<option value="'+v+'"></option>').join('');$(id).value=id==='dp'?(new Date().getDate()<=7?'pm':'m'):'30'});$('pp').value='y';perSet('y',$('p1'),$('p2'));$('cu_p').value='all';presetSet();perSet('30',$('lf'),$('lt'));perSet('30',$('k1'),$('k2'));fLabels();$('lp').onchange=()=>{perSet($('lp').value,$('lf'),$('lt'));covLoad($('lf').value,render)};['lf','lt'].forEach(i=>$(i).addEventListener('input',()=>{$('lp').value='c'}));$('kp').onchange=()=>{perSet($('kp').value,$('k1'),$('k2'));covLoad($('k1').value,renderFu)};['k1','k2'].forEach(i=>$(i).addEventListener('input',()=>{$('kp').value='c';covLoad($('k1').value,renderFu)}));
  start();
 }
 function buildSeg(){if(team==='C'&&!(profile&&profile.role==='sales'&&profile.team==='C')){const f=teamsVisible().find(k=>k!=='C');if(f)team=f}$('seg').innerHTML=teamsVisible().filter(k=>k!=='C').map(k=>`<button class="${k===team?'on':''}" onclick="setTeam('${k}')">${k==='C'?'Offline':TEAMS[k]}<em>${rows.filter(r=>r.team===k).length}</em></button>`).join('')}
@@ -7641,7 +7641,7 @@ const ST=HB?HB.ST:{Y:'ปิดการขาย',N:'ยังไม่สน�
 let LV=[],SALES=[],CUS=[],J=[],LD=[],seq=1,ROLES=[],DBERR='';const CB={},CKD={HO:[],BR:[]};
 const comm=(v,s,cb)=>{cb=cb==null?v:cb;return !s.sal?[0,0]:v>=s.t2?[2,cb*.02]:v>=s.t1?[1,cb*.01]:[0,0]};
 const MK=[],MON=[];{const d=new Date();d.setDate(1);for(let i=8;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);MK.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'));MON.push(x.toLocaleDateString('th-TH',{month:'short'}))}}
-const CUR=MK[8],inM=(j,k)=>(j.rm||j.close||j.open||'').startsWith(k);
+const CUR=MK[8],EARLY=new Date().getDate()<=7,inM=(j,k)=>(j.rm||j.close||j.open||'').startsWith(k);
 const LST={[ST.S]:'var(--wn)',[ST.H]:'var(--inf)',[ST.Y]:'var(--ok)'};
 const ctyCode=v=>{if(!v)return '';const t=String(v).trim(),u=t.toUpperCase();const c=CTY.find(x=>x[0]===u||x[1]===t);return c?c[0]:t};
 const leadSv=r=>{const io=r.dir==='นำเข้า'?'I':'E',sv=Array.isArray(r.svc)?r.svc[0]:r.svc;return io+(sv==='Sea'?'SL':sv==='Truck'?'TL':'AX')};
@@ -7679,7 +7679,7 @@ const OFFS=()=>new Set(SALES.filter(s=>s.tm==='C').map(s=>s.id)),hasId=(j,id)=>i
 const share=j=>j.as?.5:1;
 const LVJ=j=>j.st!=='CANCELED';const monthJ=id=>mine(id).filter(j=>LVJ(j)&&inM(j,CUR));
 const share$=j=>LVJ(j)?(+j.net||0):0;
-let SM='',HT='';const netOf=(id,m)=>J.filter(j=>hasId(j,id)&&inM(j,m||CUR)).reduce((a,j)=>a+share$(j),0);
+let SM=EARLY?MK[7]:'',HT='';const netOf=(id,m)=>J.filter(j=>hasId(j,id)&&inM(j,m||CUR)).reduce((a,j)=>a+share$(j),0);
 const commBase=id=>netOf(id);
 const pend=l=>l.filter(j=>j.pay==='p'&&LVJ(j));
 const openJ=l=>l.filter(j=>j.st!=='RELEASED'&&j.st!=='BOOKED');
@@ -7832,7 +7832,7 @@ function homeSales(sv){
  const wk=s.tm==='C'?(setTimeout(()=>wkRep(s.id),0),'<div class="pn wkr" id="wkR" style="margin:14px 0"><h3>สรุปการโทร</h3><div class="empty">…</div></div>'):'';
  return head+dutyToday()+k+wk+`<div class="grid g2e">${target(s)}${payCard(ML,5)}</div>`+crCard(A)+`${ld?`<div class="grid g2e">${jobs}${ld}</div>`:jobs}`+erpAlert(A)+(s.tm==='C'?'':leadAlert(s.id));
 }
-let HP='',RY='';
+let HP=EARLY?MK[7]:'',RY='';
 const thM=k=>new Date(+k.slice(0,4),+k.slice(5)-1,1).toLocaleDateString('th-TH',{month:'long',year:'numeric'});
 const thY=y=>'ทั้งปี '+(+y+543);
 const perOpts=()=>{const now=new Date(),y0=now.getFullYear(),out=[];for(let y=y0;y>=y0-1;y--){out.push([String(y),thY(y)]);for(let m=(y===y0?now.getMonth()+1:12);m>=1;m--){const k=y+'-'+String(m).padStart(2,'0');out.push([k,thM(k)])}}return out};
@@ -7904,7 +7904,7 @@ function pageCus(){
 }
 
 /* ---------- jobs page ---------- */
-let JP={p:'m',f:'',t:''},JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};
+let JP={p:EARLY?'pm':'m',f:'',t:''},JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};
 let _jq=null;document.addEventListener('input',e=>{if(e.target.id!=='jf_q')return;JF.q=e.target.value;FIL='keep';clearTimeout(_jq);_jq=setTimeout(()=>{render();const x=$('jf_q');if(x){x.focus();x.setSelectionRange(x.value.length,x.value.length)}},250)});
 const iso=v=>{const m=String(v||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
 const mEnd=k=>{const[y,m]=k.split('-').map(Number);return k+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')};
@@ -8136,7 +8136,7 @@ $('ct').addEventListener('change',e=>{const t=e.target;if(t.id==='vs_r'){ROLE=t.
 $('ct').addEventListener('input',e=>{const t=e.target;if(t.id==='jp_f'||t.id==='jp_t'){let v=t.value.replace(/\D/g,'').slice(0,8);t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v}});
 $('ct').addEventListener('click',e=>{const sb=e.target.closest('[data-sub]');if(sb){if(sb.dataset.sub==='my'){try{HB.go('F')}catch(er){}return}if(sb.dataset.sub.startsWith('so:')){try{parent.hbSo(sb.dataset.sub.slice(3))}catch(er){}return}PAGE=sb.dataset.sub;return render()}const b=e.target.closest('[data-nj],[data-nc],[data-adv],[data-pay],[data-ej],[data-go],[data-jv],[data-fil],[data-ck],[data-cbd],[data-ld],[data-lj],[data-lfil],[data-cx],[data-cj],[data-sal],[data-ld2],[data-cu2],[data-kp],[data-jfx]');if(!b)return;const d=b.dataset;
  if(d.nj!=null)return openJob();if(d.lj)return openJob(null,(LD.find(x=>String(x.id)===d.lj)||{}).raw);if(d.sal)return openSal(d.sal);if(d.lfil){LFIL=d.lfil;return render()}if(d.cx){COPEN=COPEN===d.cx?'':d.cx;return render()}if(d.cj)return openJob(null,null,CUS.find(c=>c.code===d.cj));
- if(b.hasAttribute('data-jfx')){JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};FIL='keep';return render()}if(d.kp){const[p,f]=d.kp.split('|');if(PAGE!=='job'){const mk=SM||CUR;JP=mk===CUR?{p:'m',f:'',t:''}:{p:'c',f:mk+'-01',t:mk+'-'+String(new Date(+mk.slice(0,4),+mk.slice(5),0).getDate()).padStart(2,'0')}}PAGE=p;FIL=f||'all';return render()}if(d.go==='lead'){try{HB.go('L')}catch(e){}return}if(d.go==='F'){try{HB.go('F')}catch(e){}return}if(d.go){PAGE=d.go;return render()}if(d.ld2){try{HB.lead(+d.ld2||d.ld2)}catch(e){}return}if(d.cu2){try{HB.cus(d.cu2)}catch(e){}return}if(d.jv){JV=d.jv;return render()}if(d.fil){FIL=d.fil;return render()}
+ if(b.hasAttribute('data-jfx')){JF={st:'',pay:'',x:'',erp:'',fin:'',q:'',cd:''};FIL='keep';return render()}if(d.kp){const[p,f]=d.kp.split('|');if(PAGE!=='job'){const mk=SM||CUR;JP=mk===CUR?{p:'m',f:'',t:''}:mk===MK[7]?{p:'pm',f:'',t:''}:{p:'c',f:mk+'-01',t:mk+'-'+String(new Date(+mk.slice(0,4),+mk.slice(5),0).getDate()).padStart(2,'0')}}PAGE=p;FIL=f||'all';return render()}if(d.go==='lead'){try{HB.go('L')}catch(e){}return}if(d.go==='F'){try{HB.go('F')}catch(e){}return}if(d.go){PAGE=d.go;return render()}if(d.ld2){try{HB.lead(+d.ld2||d.ld2)}catch(e){}return}if(d.cu2){try{HB.cus(d.cu2)}catch(e){}return}if(d.jv){JV=d.jv;return render()}if(d.fil){FIL=d.fil;return render()}
  const j=J.find(x=>String(x.id)===(d.adv||d.pay||d.ej));
  if(j&&j.ro&&(d.adv||d.pay))return toast('รายการนี้มาจาก Lead');if(j&&j.ro&&d.ej)return openJob({...j,id:null,job:'',ro:0,_conv:1});
  if(d.adv&&j){const i=STS.indexOf(j.st),st=STS[Math.min(STS.length-1,i+1)];return upd(j,{status:st},()=>{j.st=st;toast(j.job+' → '+st)})}
