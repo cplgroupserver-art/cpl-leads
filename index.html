@@ -7826,7 +7826,7 @@ async function wkRep(sid){const box=$('wkR');if(!box)return;const sb=HB.sb(),td=
  <h4 style="margin:16px 0 8px">สถานะ Pipeline</h4>${pipe}
  <h4 style="margin:16px 0 8px">ลูกค้าที่สนใจ · ${N(IL.length)}</h4>${il}`}
 document.addEventListener('click',e=>{const r=e.target.closest&&e.target.closest('#wkR tr[data-cl]');if(!r)return;try{parent.hbCall(r.dataset.cl,r.dataset.co)}catch(_){}});
-document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#wkR'))return;if(t.id==='rp_p'){RP={p:t.value,f:'',t:''};if(t.value==='c'){const[a,b]=rpRange();RP.f=a;RP.t=b}}else if(t.id==='rp_f'||t.id==='rp_t'){const v=iso(t.value);if(!v)return;const[a,b]=rpRange();RP={p:'c',f:t.id==='rp_f'?v:a,t:t.id==='rp_t'?v:b};if(RP.t<RP.f)RP.t=RP.f}else return;const s=me();if(s)wkRep(s.id)});
+document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#wkR'))return;if(t.id==='rp_p'){RP={p:t.value,f:'',t:''};if(t.value==='c'){const[a,b]=rpRange();RP.f=a;RP.t=b}}else if(t.id==='rp_f'||t.id==='rp_t'){const v=iso(t.value);if(!v)return;const[a,b]=rpRange();RP={p:'c',f:t.id==='rp_f'?v:a,t:t.id==='rp_t'?v:b};if(RP.t<RP.f)RP.t=RP.f}else return;const s=PAGE==='offh'?{id:'__OFF'}:me();if(s)wkRep(s.id)});
 function homeSales(sv){
  const s=sv||me(),mk=SM||CUR,M=mine(s.id).filter(j=>LVJ(j)&&inM(j,mk)),A=mine(s.id),pd=pend(M),nl=M.filter(j=>!j.lead),ML=mine(s.id).filter(j=>inM(j,mk));
  const head=``;
