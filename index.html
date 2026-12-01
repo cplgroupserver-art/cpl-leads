@@ -1296,9 +1296,9 @@ const C3DN=(()=>{try{return new Intl.DisplayNames(['th'],{type:'region'})}catch(
 const c3=c=>{const k=String(c||'').trim().toUpperCase(),a=ISO3[k]||'';let n=k;if(a&&C3DN){try{n=C3DN.of(a.toUpperCase())||k}catch(e){}}return{k,a,n}};
 const c3h=(c,code)=>{const o=c3(c);if(!o.k)return '';return (o.a?`<img class="flag" src="https://flagcdn.com/w40/${o.a}.png" srcset="https://flagcdn.com/w80/${o.a}.png 2x" width="20" height="15" alt="" loading="lazy" style="vertical-align:-2px;margin-right:6px;border-radius:2px" onerror="this.remove()">`:'')+String(o.n).replace(/[&<>"]/g,'')+(code&&o.n!==o.k?` <small style="opacity:.6">${o.k}</small>`:'')};
 const SVM={AX:'Courier Express',AE:'Courier Economy',AD:'Document',AG:'Air Cargo',TL:'Truck LTL',TF:'Truck FTL',SL:'Sea LCL',SF:'Sea FCL'};
-const svDir=v=>{v=String(v||'').toUpperCase();return v==='DOM'||v==='DDM'?'Domestic':v[0]==='I'?'Import':v[0]==='E'?'Export':''};
-const svType=v=>{v=String(v||'').toUpperCase();return v==='DOM'||v==='DDM'?'Domestic':SVM[v.slice(1,3)]||v};
-const svMode=v=>{v=String(v||'').toUpperCase();if(!v)return '';if(v==='DOM'||v==='DDM')return 'Domestic';const m=v.slice(1,3);return ['AX','AE','AD'].includes(m)?'Courier':m[0]==='A'?'Air':m[0]==='S'?'Sea':m[0]==='T'?'Truck':'อื่นๆ'};
+const svDir=v=>{v=String(v||'').toUpperCase();return v==='WH'?'Warehouse':v==='DOM'||v==='DDM'?'Domestic':v[0]==='I'?'Import':v[0]==='E'?'Export':''};
+const svType=v=>{v=String(v||'').toUpperCase();return v==='WH'?'Warehouse':v==='DOM'||v==='DDM'?'Domestic':SVM[v.slice(1,3)]||v};
+const svMode=v=>{v=String(v||'').toUpperCase();if(!v)return '';if(v==='WH')return 'Warehouse';if(v==='DOM'||v==='DDM')return 'Domestic';const m=v.slice(1,3);return ['AX','AE','AD'].includes(m)?'Courier':m[0]==='A'?'Air':m[0]==='S'?'Sea':m[0]==='T'?'Truck':'อื่นๆ'};
 const normCh=v=>{const s=String(v||'').trim(),u=s.toUpperCase().replace(/\s+/g,' ');if(!s||s==='-')return '';if(u==='LINE@'||u==='LINE OA'||u==='LINE')return 'LINE';if(/^LINE ?(PRIVATE|ส่วนตัว)/.test(u))return 'LINE Private';if(/^(FB|FACEBOOK) ?(PAGE|ADS)|^MESSENGER$/.test(u))return 'Messenger';if(/^(FB|FACEBOOK|MESSENGER) ?(PRIVATE|ส่วนตัว)/.test(u))return 'Messenger Private';if(/^WHATS?APP?/.test(u))return 'WhatsApp';if(/^CALL[- ]?IN|โทรเข้า/.test(u))return 'Call in';if(/^CALL[- ]?OUT|โทรออก/.test(u))return 'Call out';if(/^E-?MAIL|อีเมล/.test(u))return 'Email';if(/^WEB/.test(u))return 'Website';if(/^TIK ?TOK/.test(u))return 'TikTok';if(/^(IG|INSTAGRAM)$/.test(u))return 'IG';if(/^WALK[- ]?IN/.test(u))return 'Walk-in';if(/^REFER|แนะนำ/.test(u))return 'Referral';if(u==='WECHAT')return 'WeChat';return s};
 let SJD={k:null,rows:null,busy:null,L:new Map()};
 function sjGet(lo,hi){const k=(lo||'')+'|'+(hi||'');if(SJD.k===k&&SJD.rows)return SJD.rows;if(SJD.busy!==k)sjLoad(lo,hi,k);return SJD.k===k?SJD.rows:null}
@@ -1470,7 +1470,7 @@ function openForm(id){
  if(r.channel)f.channel.value=r.channel;
  intsRender(intsFrom(r));
  cgRender('cgf',(r.cargo&&r.cargo.items)||[]);
- {const d=r.detail||{};DK.forEach(k=>f['d_'+k].value=d[k]||'');f.d_sd.value=fmtD(d.sd);f.date.value=fmtD(r.date);f.fu.value=fmtD(r.fu);$('dd').open=!!(r.detail&&Object.keys(r.detail).some(k=>k!=='ints'&&k!=='p0'&&k!=='tax'&&k!=='ch2'&&k!=='deals'&&k!=='ref'&&k!=='temp'&&k!=='area'&&k!=='ind'));['d_ph','d_ctt'].forEach(n=>{delete f[n].dataset.t;delete f[n].dataset.sy});f.deal_amt.value=fmtIn(r.deal_amt);f.deal_date.value=fmtD(r.deal_date);togCt();fillDial();cmSet(d);dlRender(d.deals);clSet(d.cl)}
+ {const d=r.detail||{};DK.forEach(k=>f['d_'+k].value=d[k]||'');f.d_sd.value=fmtD(d.sd);f.date.value=fmtD(r.date);f.fu.value=fmtD(r.fu);$('dd').open=!!(r.detail&&Object.keys(r.detail).some(k=>k!=='ints'&&k!=='rso'&&k!=='p0'&&k!=='tax'&&k!=='ch2'&&k!=='deals'&&k!=='ref'&&k!=='temp'&&k!=='area'&&k!=='ind'));['d_ph','d_ctt'].forEach(n=>{delete f[n].dataset.t;delete f[n].dataset.sy});f.deal_amt.value=fmtIn(r.deal_amt);f.deal_date.value=fmtD(r.deal_date);togCt();fillDial();cmSet(d);dlRender(d.deals);clSet(d.cl)}
  f.d_spam.checked=!!(r.detail&&r.detail.spam)||r.ads==='Spam';if(r.ads==='Spam'){f.ads.value='';const o=f.ads.querySelector('option[value="Spam"]');if(o)o.remove()}
  f.querySelectorAll('input[name=channel]').forEach(i=>i.checked=i.value===r.channel);{const x=(r.detail&&r.detail.ch2)||[];f.querySelectorAll('input[name=ch2]').forEach(i=>i.checked=x.includes(i.value));ch2Sync()}
  {const wk=team==='B'||r.channel==='Walk-in'||((r.detail&&r.detail.ch2)||[]).includes('Walk-in');f.querySelectorAll('input[value="Walk-in"]').forEach(i=>{const l=i.closest('label');if(l)l.style.display=wk?'':'none'})}
@@ -1516,7 +1516,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.name==='channel')ch
 function markEmpty(){
  const f=$('fm_'),st=stv(f.status.value),closed=[ST_Y,ST_N].includes(st);
  ['date','ads','name','fu','fu_status','reason','quo','sales','brand'].forEach(k=>{const e=f[k];if(!e)return;const need=!((k==='fu'||k==='fu_status')&&closed)&&!(k==='reason'&&formEff(f)!==ST_N);const lb=e.closest('label.f');if(lb)lb.classList.toggle('norq',!need);e.classList.toggle('em-f',need&&!e.value.trim())});
- $('ch').classList.toggle('em-f',!f.querySelector('input[name=channel]:checked'));$('ints').querySelectorAll('.em-f').forEach(e=>e.classList.remove('em-f'));
+ if(f.d_rso)f.d_rso.classList.toggle('em-f',formEff(f)===ST_N&&f.reason.value==='อื่นๆ'&&!f.d_rso.value.trim());$('ch').classList.toggle('em-f',!f.querySelector('input[name=channel]:checked'));$('ints').querySelectorAll('.em-f').forEach(e=>e.classList.remove('em-f'));
 }
 function onSave(e){
  if(Date.now()-(window.LEAD_SUB_T||0)<2000){e.preventDefault();return}
@@ -3303,7 +3303,7 @@ function cuDupGroups(){const mine=profile&&profile.role==='sales'?profile.name:'
 function cuXls(){if(typeof XLSX==='undefined')return alert(TT('ส่งออกไม่สำเร็จ','Export failed'));const L=CU.L||[],brd=CU.tm==='B'?'B':'A',ptOk=typeof PT!=='undefined'&&PT.ok;
  const h=[TT('ลูกค้า','Customer'),TT('เจ้าของ','Owner'),TT('ผู้ติดต่อ','Contact'),TT('เบอร์โทร','Phone'),TT('อีเมล','Email'),TT('Lead ล่าสุด','Latest lead'),'Ads','Import/Export/Domestic',TT('ประเทศ','Country'),TT('บริการ','Service'),TT('สถานะ','Status'),'Lead',TT('ปิดการขาย','Closed'),TT('ยอดที่ปิดได้ (บาท)','Closed amount (THB)'),TT('แต้ม LINE','LINE points'),TT('แบรนด์','Brand')];
  const rows=L.map(c=>{const o=CU.S.get(c.id),s=o.s,lt=o.ls[0]||{},cts=CU.cts[c.id]||[],pm=cts.find(x=>x.is_primary)||cts[0]||{};let pt='';if(ptOk&&PT.rows.some(x=>String(x.customer_id)===String(c.id)&&x.brand===PR[brd].b&&x.kind==='open')){const P=ptCalc(c.id,brd);if(P.act)pt=P.bal}
-  return[c.name||'',c.owner||s.sl||'',pm.name||'',pm.phone||(lt.detail?leadPh(lt.detail)[0]||'':''),pm.email||'',lt.date||'',s.fa||'',lt.dir||'',lt.country||'',(lt.svc||[]).join('/'),badge(s)[0],s.n,s.w,s.amt||0,pt,lt.brand||'']});
+  return[c.name||'',c.owner||s.sl||'',pm.name||'',pm.phone||(lt.detail?leadPh(lt.detail)[0]||'':''),pm.email||'',lt.date||'',s.fa||'',(window.dirEN?dirEN(lt.dir):lt.dir)||'',lt.country||'',(lt.svc||[]).join('/'),badge(s)[0],s.n,s.w,s.amt||0,pt,lt.brand||'']});
  const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([h,...rows]);ws['!cols']=h.map(x=>({wch:Math.max(12,x.length+4)}));XLSX.utils.book_append_sheet(wb,ws,(TEAMS[CU.tm]||'Customers').slice(0,30));XLSX.writeFile(wb,'customers-'+(TEAMS[CU.tm]||'').replace(/\s+/g,'-')+'-'+today()+'.xlsx')}
 function cuDups(){CU.dg=cuDupGroups();CU.dgk={};$('cdd_q').value='';cuDupR();$('cdd_pr').textContent='';$('cdd').showModal()}
 function cuDupR(){const G=CU.dg||[],q=($('cdd_q').value||'').trim().toLowerCase(),L=G.map((a,i)=>[a,i]).filter(([a])=>!a.done&&(!q||a.some(c=>String(c.name||'').toLowerCase().includes(q))));const left=G.filter(a=>!a.done).length;
@@ -7639,7 +7639,7 @@ const C3DN=(()=>{try{return new Intl.DisplayNames(['th'],{type:'region'})}catch(
 const c3=c=>{const k=String(c||'').trim().toUpperCase(),a=ISO3[k]||'';let n=k;if(a&&C3DN){try{n=C3DN.of(a.toUpperCase())||k}catch(e){}}return{k,a,n}};
 const c3h=(c,code)=>{const o=c3(c);if(!o.k)return '';return (o.a?`<img class="flag" src="https://flagcdn.com/w40/${o.a}.png" srcset="https://flagcdn.com/w80/${o.a}.png 2x" width="20" height="15" alt="" loading="lazy" style="vertical-align:-2px;margin-right:6px;border-radius:2px" onerror="this.remove()">`:'')+String(o.n).replace(/[&<>"]/g,'')+(code&&o.n!==o.k?` <small style="opacity:.6">${o.k}</small>`:'')};
 const SVM={AX:'Courier Express',AE:'Courier Economy',AD:'Document',AG:'Air Cargo',TL:'Truck LTL',TF:'Truck FTL',SL:'Sea LCL',SF:'Sea FCL'};
-const svDir=v=>{v=String(v||'').toUpperCase();return v==='DOM'||v==='DDM'?'Domestic':v[0]==='I'?'Import':v[0]==='E'?'Export':''};
+const svDir=v=>{v=String(v||'').toUpperCase();return v==='WH'?'Warehouse':v==='DOM'||v==='DDM'?'Domestic':v[0]==='I'?'Import':v[0]==='E'?'Export':''};
 const svType=v=>{v=String(v||'').toUpperCase();return v==='DOM'||v==='DDM'?'Domestic':SVM[v.slice(1,3)]||v};
 const svMode=v=>{v=String(v||'').toUpperCase();if(!v)return '';if(v==='DOM'||v==='DDM')return 'Domestic';const m=v.slice(1,3);return ['AX','AE','AD'].includes(m)?'Courier':m[0]==='A'?'Air':m[0]==='S'?'Sea':m[0]==='T'?'Truck':'อื่นๆ'};
 const normCh=v=>{const s=String(v||'').trim(),u=s.toUpperCase().replace(/\s+/g,' ');if(!s||s==='-')return '';if(u==='LINE@'||u==='LINE OA'||u==='LINE')return 'LINE';if(/^LINE ?(PRIVATE|ส่วนตัว)/.test(u))return 'LINE Private';if(/^(FB|FACEBOOK) ?(PAGE|ADS)|^MESSENGER$/.test(u))return 'Messenger';if(/^(FB|FACEBOOK|MESSENGER) ?(PRIVATE|ส่วนตัว)/.test(u))return 'Messenger Private';if(/^WHATS?APP?/.test(u))return 'WhatsApp';if(/^CALL[- ]?IN|โทรเข้า/.test(u))return 'Call in';if(/^CALL[- ]?OUT|โทรออก/.test(u))return 'Call out';if(/^E-?MAIL|อีเมล/.test(u))return 'Email';if(/^WEB/.test(u))return 'Website';if(/^TIK ?TOK/.test(u))return 'TikTok';if(/^(IG|INSTAGRAM)$/.test(u))return 'IG';if(/^WALK[- ]?IN/.test(u))return 'Walk-in';if(/^REFER|แนะนำ/.test(u))return 'Referral';if(u==='WECHAT')return 'WeChat';return s};
@@ -7659,7 +7659,7 @@ const MK=[],MON=[];{const d=new Date();d.setDate(1);for(let i=8;i>=0;i--){const 
 const CUR=MK[8],EARLY=new Date().getDate()<=7,inM=(j,k)=>(j.rm||j.close||j.open||'').startsWith(k);
 const LST={[ST.S]:'var(--wn)',[ST.H]:'var(--inf)',[ST.Y]:'var(--ok)'};
 const ctyCode=v=>{if(!v)return '';const t=String(v).trim(),u=t.toUpperCase();const c=CTY.find(x=>x[0]===u||x[1]===t);return c?c[0]:t};
-const leadSv=r=>{const io=r.dir==='นำเข้า'?'I':'E',sv=Array.isArray(r.svc)?r.svc[0]:r.svc;return io+(sv==='Sea'?'SL':sv==='Truck'?'TL':'AX')};
+const leadSv=r=>{const d=String(r.dir||''),sv=Array.isArray(r.svc)?r.svc[0]:r.svc;if(sv==='Warehouse')return 'WH';if(sv==='Domestic'||/^(Domestic|ในประเทศ)$/.test(d))return 'DOM';const io=/^(Import|นำเข้า)/.test(d)?'I':'E';return io+(sv==='Sea'?'SL':sv==='Truck'?'TL':'AX')};
 const sCode=v=>String(v||'').split(/\s+[-–]\s+|\s*\/\/\s*/)[0].trim().toUpperCase();
 const brN=v=>{const k=String(v||'').toUpperCase().replace(/[\s_-]/g,'');const m=({CPL:'CPL-INTER',CPLINTER:'CPL-INTER',IMTH:'IMTHAI',IMTHAI:'IMTHAI',CPLEXDEU:'CPLEx DEU',CPLEXGBP:'CPLEx GBP',CPLEXUSA:'CPLEx USA',CPLEXJJ:'CPLEx JJ',CPLEXSVB:'CPLEx SVB',CPLEXTHAILAND:'CPLEx Thailand',CPLEXTH:'CPLEx Thailand',CLMV:'CLMV'})[k];if(m)return m;if(/^CPLEX[A-Z0-9]+$/.test(k)){const r=k.slice(5);return 'CPLEx '+(r.length<=3?r:r[0]+r.slice(1).toLowerCase())}return v||''};
 const fromRow=r=>({br2:brN(r.brand),rm:r.rep_month||'',ms:r.match_score,id:r.id,job:r.job_no||'',open:r.open_date||'',close:r.close_date||'',s:sCode(r.sales),as:sCode(r.assistant),cus:r.customer_name||'',cid:r.customer_id||null,lead:r.lead_id||'',sv:r.svc||'EAX',cty:r.country||'',inc:+r.income||0,net:+r.net||0,no:r.new_old||'',ch:normCh(r.channel),br:brN(r.branch)||'',st:r.status||'OPEN',pay:r.pay||'p',src:r.src||'',so:r.so||'',awb:r.awb||'',pt:r.product||'',remark:r.remark||'',promo:r.promo||'',fin:r.fin||'',erp:r.erp||'',cr:!!r.credit,cdue:r.credit_due||'',pf:r.profit==null?null:+r.profit});
@@ -7845,7 +7845,7 @@ function homeSales(sv){
  const NC=A.filter(j=>!j.close&&j.st!=='CANCELED').sort((a,b)=>(b.open||'').localeCompare(a.open||'')),OP=NC.slice(0,5);
  const jobs=`<div class="pn col"><h3>ยังไม่มี Close Date · ${N(NC.length)}${NC.length>OP.length?'<button class="r" data-kp="job|nc">ดูทั้งหมด</button>':''}</h3>${OP.map(jobRow).join('')||'<div class="empty">ไม่มีงานที่ยังไม่ใส่ Close Date</div>'}</div>`;
  const myL=LD.filter(l=>(s.id==='__OFF'?OFFS().has(l.s):l.s===s.id)&&l.st!==ST.Y&&!J.some(j=>String(j.lead)===String(l.id))).slice(0,6);
- const ld=myL.length?`<div class="pn"><h3>Lead ที่กำลังดูแล<button class="r" data-go="lead">ดูทั้งหมด</button></h3><div>${myL.map(l=>`<div class="row"><div class="t">${fd(l.in).slice(0,5)}</div><div style="flex:1;min-width:0"><h4><button class="lk" data-ld2="${l.id}">${esc(l.n)}</button></h4><div class="s">${esc(l.ads)} · ${esc(l.st)}</div></div><div class="a"><button class="btn sm" data-lj="${l.id}">ปิดการขาย</button></div></div>`).join('')}</div></div>`:'';
+ const ld=myL.length?`<div class="pn"><h3>Lead ที่กำลังดูแล${hbRole()==='sales'?'':'<button class="r" data-go="lead">ดูทั้งหมด</button>'}</h3><div>${myL.map(l=>`<div class="row"><div class="t">${fd(l.in).slice(0,5)}</div><div style="flex:1;min-width:0"><h4><button class="lk" data-ld2="${l.id}">${esc(l.n)}</button></h4><div class="s">${esc(l.ads)} · ${esc(l.st)}</div></div><div class="a"><button class="btn sm" data-lj="${l.id}">ปิดการขาย</button></div></div>`).join('')}</div></div>`:'';
  const wk=s.tm==='C'?(setTimeout(()=>wkRep(s.id),0),'<div class="pn wkr" id="wkR" style="margin:14px 0"><h3>สรุปการโทร</h3><div class="empty">…</div></div>'):'';
  return head+dutyToday()+cxToday()+k+wk+`<div class="grid g2e">${target(s)}${payCard(ML,5)}</div>`+crCard(A)+`${ld?`<div class="grid g2e">${jobs}${ld}</div>`:jobs}`+erpAlert(A)+(s.tm==='C'?'':leadAlert(s.id));
 }
@@ -7885,7 +7885,7 @@ function homeCeo(){
 }
 
 /* ---------- linked pages ---------- */
-const MG=sv=>sv==='DOM'?'Domestic':['AX','AE','AD'].includes(sv.slice(1))?'Courier':sv[1]==='A'?'Air':sv[1]==='S'?'Sea':'Truck';
+const MG=sv=>sv==='DOM'||sv==='DDM'?'Domestic':sv==='WH'?'Warehouse':['AX','AE','AD'].includes(sv.slice(1))?'Courier':sv[1]==='A'?'Air':sv[1]==='S'?'Sea':'Truck';
 const MGC={Courier:'var(--br)',Air:'var(--inf)',Sea:'var(--pr)',Truck:'var(--ok)',Domestic:'var(--gy)',Warehouse:'var(--wn)'};
 const cname=k=>(CTY.find(c=>c[0]===k)||[k,k])[1];
 function bars(rows,col){const mx=Math.max(1,...rows.map(x=>x[1]));return rows.map(([a,v,c,n])=>`<div class="row"><div style="width:150px;flex:none">${esc(a)}</div><div class="bar" style="flex:1;--c:${c||col}"><b style="width:${v/mx*100}%"></b></div><b style="white-space:nowrap;min-width:96px;text-align:right">${B(v)}</b><span class="s" style="width:52px;text-align:right">${n} งาน</span></div>`).join('')||'<div class="empty">ยังไม่มีข้อมูล</div>'}
@@ -7897,7 +7897,7 @@ function pageDb(){
  kpi([[B(tot),'ยอดสุทธิ','var(--ok)'],[W.length+' งาน','งานที่ใส่ยอดแล้ว','var(--br)'],[nw.length+' ราย','ลูกค้าใหม่','var(--inf)'],[fromLead.length+' งาน','ปิดจาก Lead','var(--wn)']])+
  `<div class="grid g2" style="margin-top:14px">
  <div class="pn"><h3>แยกตามบริการ</h3>${bars(grp(W,j=>MG(j.sv)).map(([k,[v,n]])=>[k,v,MGC[k],n]))}</div>
- <div class="pn"><h3>Export / Import / Domestic</h3>${bars(grp(W,j=>j.sv==='DOM'?'Domestic':j.sv[0]==='E'?'Export':'Import').map(([k,[v,n]])=>[k,v,k==='Export'?'var(--br)':k==='Import'?'var(--ac)':'var(--gy)',n]))}</div>
+ <div class="pn"><h3>Export / Import / Domestic</h3>${bars(grp(W,j=>j.sv==='DOM'?'Domestic':j.sv==='WH'?'Warehouse':j.sv[0]==='E'?'Export':'Import').map(([k,[v,n]])=>[k,v,k==='Export'?'var(--br)':k==='Import'?'var(--ac)':'var(--gy)',n]))}</div>
  <div class="pn"><h3>ประเทศ</h3>${bars(grp(W,j=>j.cty).slice(0,6).map(([k,[v,n]])=>[cname(k),v,'var(--inf)',n]))}</div>
  <div class="pn"><h3>ที่มาของงาน</h3>${bars(grp(W,j=>j.src||'ไม่ระบุ').map(([k,[v,n]])=>[k,v,k==='ลูกค้าเก่า'?'var(--gy)':'var(--wn)',n]))}</div></div>`;
 }
@@ -8100,7 +8100,7 @@ function drawJob(){
  ${sec(1,'ข้อมูลงาน',`<div class="f sug c2"><span>Customer Name <b class="rq">*</b></span><input class="in" id="jcus" autocomplete="off" value="${esc(F.cus)}"><ul id="jsug" hidden></ul>${F.lead?`<div class="lchip" id="jlchip">${lchipIn()}</div>`:''}</div>
   ${fld('Job No.',`<input class="in mono" id="jno" value="${esc(F.job||nextNo())}">`,{rq:1})}
   ${fld('สถานะ Job',`<select class="in" id="jst">${opt(withV(STA,F.st),F.st)}</select>`)}
-  ${fld('Service',`<select class="in mono" id="jsv">${opt(withV(SVC,F.sv).map(k=>[k,k+' · '+(svDir(k)==='Domestic'?'Domestic':svDir(k)+' '+svType(k))]),F.sv,'—')}</select>`,{rq:1})}
+  ${fld('Service',`<select class="in mono" id="jsv">${opt(withV(SVC,F.sv).map(k=>[k,k+' · '+(['Domestic','Warehouse'].includes(svDir(k))?svDir(k):svDir(k)+' '+svType(k))]),F.sv,'—')}</select>`,{rq:1})}
   ${fld('Country',`<select class="in mono" id="jcty">${opt(ctyOpt(F.cty),F.cty,'—')}</select>`,{rq:1})}
   ${fld('Open Date',dIn('jopen',F.open))}
   ${fld('Closed Date',dIn('jclose',F.close))}
