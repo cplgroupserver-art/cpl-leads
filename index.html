@@ -1303,11 +1303,11 @@ const normCh=v=>{const s=String(v||'').trim(),u=s.toUpperCase().replace(/\s+/g,'
 let SJD={k:null,rows:null,busy:null,L:new Map()};
 function sjGet(lo,hi){const k=(lo||'')+'|'+(hi||'');if(SJD.k===k&&SJD.rows)return SJD.rows;if(SJD.busy!==k)sjLoad(lo,hi,k);return SJD.k===k?SJD.rows:null}
 async function sjLoad(lo,hi,k){SJD.busy=k;try{const cols='id,job_no,rep_month,close_date,open_date,sales,assistant,customer_name,customer_id,lead_id,svc,country,income,net,new_old,channel,branch,status,pay';
- let C2=cols+',brand,promo,credit';const q=(c)=>{let x=sb.from('sales_jobs').select(C2,c?{count:'exact'}:undefined);if(lo)x=x.or(`close_date.gte.${lo},rep_month.gte.${lo.slice(0,7)},open_date.gte.${lo}`);return x.order('id',{ascending:true})};
+ let C2=cols+',brand,promo,credit';const q=(c)=>{let x=sb.from('sales_jobs').select(C2,c?{count:'exact'}:undefined);if(lo)x=x.or(`close_date.gte.${lo},close_date.is.null,rep_month.gte.${lo.slice(0,7)},open_date.gte.${lo}`);return x.order('id',{ascending:true})};
  let f=await q(1).range(0,999);if(f.error){C2=cols+',brand,promo';f=await q(1).range(0,999)}if(f.error){C2=cols+',brand';f=await q(1).range(0,999)}if(f.error){C2=cols;f=await q(1).range(0,999)}if(f.error)throw f.error;let all=f.data||[];const n=f.count||all.length;
  if(n>1000){const P=[];for(let i=1000;i<n;i+=1000)P.push(q().range(i,i+999));(await Promise.all(P)).forEach(x=>{if(!x.error)all=all.concat(x.data||[])})}
  let br=null;
- all=all.filter(j=>j.status!=='CANCELED').map(j=>{const d=j.close_date||(j.rep_month?j.rep_month+'-01':j.open_date||'');return{...j,sales:sName(j.sales),assistant:sName(j.assistant),brand:brN(j.brand||j.branch),_d:d}});
+ all=all.filter(j=>j.status!=='CANCELED').map(j=>{const d=j.close_date||(t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0'))(new Date()),cl=!!j.close_date;return{...j,income:cl?j.income:0,net:cl?j.net:0,profit:cl?j.profit:null,sales:sName(j.sales),assistant:sName(j.assistant),brand:brN(j.brand||j.branch),_d:d}});
  const need=[...new Set(all.map(j=>j.lead_id).filter(id=>id&&!SJD.L.has(id)&&!rows.some(r=>r.id===id)))];
  const P=[];for(let i=0;i<need.length;i+=200)P.push(sb.from('leads').select('id,ads,channel,brand,date,team').in('id',need.slice(i,i+200)));(await Promise.all(P)).forEach(x=>(x.data||[]).forEach(r=>SJD.L.set(r.id,r)));
  SJD.k=k;SJD.rows=all}catch(e){SJD.k=k;SJD.rows=[]}SJD.busy=null;if(!$('vD').classList.contains('hid'))renderDash()}
@@ -7686,7 +7686,7 @@ const ST=HB?HB.ST:{Y:'ปิดการขาย',N:'ยังไม่สน�
 let LV=[],SALES=[],CUS=[],J=[],LD=[],seq=1,ROLES=[],DBERR='';const CB={},CKD={HO:[],BR:[]};
 const comm=(v,s,cb)=>{cb=cb==null?v:cb;return !s.sal?[0,0]:v>=s.t2?[2,cb*.02]:v>=s.t1?[1,cb*.01]:[0,0]};
 const MK=[],MON=[];{const d=new Date();d.setDate(1);for(let i=8;i>=0;i--){const x=new Date(d.getFullYear(),d.getMonth()-i,1);MK.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0'));MON.push(x.toLocaleDateString('th-TH',{month:'short'}))}}
-const CUR=MK[8],EARLY=new Date().getDate()<=7,inM=(j,k)=>(j.close||j.rm||j.open||'').startsWith(k);
+const CUR=MK[8],EARLY=new Date().getDate()<=7,jM=j=>j.close?j.close.slice(0,7):CUR,inM=(j,k)=>jM(j).startsWith(k);
 const LST={[ST.S]:'var(--wn)',[ST.H]:'var(--inf)',[ST.Y]:'var(--ok)'};
 const ctyCode=v=>{if(!v)return '';const t=String(v).trim(),u=t.toUpperCase();const c=CTY.find(x=>x[0]===u||x[1]===t);return c?c[0]:t};
 const leadSv=r=>{const d=String(r.dir||''),sv=Array.isArray(r.svc)?r.svc[0]:r.svc;if(sv==='Warehouse')return 'WH';if(sv==='Domestic'||/^(Domestic|ในประเทศ)$/.test(d))return 'DOM';const io=/^(Import|นำเข้า)/.test(d)?'I':'E';return io+(sv==='Sea'?'SL':sv==='Truck'?'TL':'AX')};
@@ -7701,7 +7701,7 @@ async function loadAll(){
  const m0=(new Date().getFullYear()-1)+'-01',d0=m0+'-01',l0=(d=>(d.setDate(d.getDate()-90),d.toISOString().slice(0,10)))(new Date());
  const lc='id,name,ads,channel,brand,sales,status,date,dir,svc,country,team,customer_id,fu,promo';
  const [tg,jr,lr]=await Promise.all([sb.from('sales_targets').select('*'),
-  all(c=>sb.from('sales_jobs').select('*',c?{count:'exact'}:undefined).or(`rep_month.gte.${m0},close_date.gte.${d0},open_date.gte.${d0}`).order('id',{ascending:true})),
+  all(c=>sb.from('sales_jobs').select('*',c?{count:'exact'}:undefined).or(`rep_month.gte.${m0},close_date.gte.${d0},close_date.is.null,open_date.gte.${d0}`).order('id',{ascending:true})),
   (async()=>{const f=x=>sb.from('leads').select(x).gte('date',l0).not('status','in',`("${ST.Y}","${ST.N}")`).order('date',{ascending:false}).limit(400);const r=await f(lc+',lead_type');return r.error?f(lc):r})()]);
  DBERR=(tg.error||jr.error||{}).message||'';
  const sal={},TG={};(tg.data||[]).forEach(x=>{const k=sCode(x.sales);sal[k]=+x.salary||0;TG[k]=x});
@@ -7725,7 +7725,7 @@ const isBoss=()=>{try{const p=HB.profile()||{};return ['admin','sales_lead'].inc
 const OFFS=()=>new Set(SALES.filter(s=>s.tm==='C').map(s=>s.id)),hasId=(j,id)=>id==='__OFF'?(()=>{const o=OFFS();return o.has(j.s)||o.has(j.as)})():(j.s===id||j.as===id),OFFV=()=>({id:'__OFF',name:'Offline Team',team:'Offline Team',tm:'C',sal:0,t1:0,t2:0,trend:MK.map(()=>0)});const mine=id=>J.filter(j=>hasId(j,id));
 const share=j=>j.as?.5:1;
 const LVJ=j=>j.st!=='CANCELED';const monthJ=id=>mine(id).filter(j=>LVJ(j)&&inM(j,CUR));
-const share$=j=>LVJ(j)?(+j.net||0):0;
+const share$=j=>LVJ(j)&&j.close?(+j.net||0):0;
 let SM=EARLY?MK[7]:'',HT='';const netOf=(id,m)=>J.filter(j=>hasId(j,id)&&inM(j,m||CUR)).reduce((a,j)=>a+share$(j),0);
 const commBase=id=>netOf(id);
 const pend=l=>l.filter(j=>j.pay==='p'&&LVJ(j));
@@ -7799,7 +7799,7 @@ function crCard(L){const A=L.filter(j=>j.cr&&j.pay!=='d').sort((a,b)=>(a.cdue||'
 const erpFollow=L=>L.filter(j=>j.erp==='follow');
 function erpAlert(L){erpSync();if(!ERP_ON)return '';const A=erpFollow(L);if(!A.length)return '';const D=A.slice(0,6);
  return `<div class="pn" style="margin:14px 0 0"><h3>ตาม Booking ปิด ERP · ${N(A.length)}${A.length>D.length?`<button class="r" data-kp="job|erpf">ดูทั้งหมด</button>`:''}</h3><div class="scroll"><table class="jt lmt"><thead><tr><th>Close Date</th><th>Job No.</th><th>ลูกค้า</th><th>สถานะงาน</th><th>ERP</th><th></th></tr></thead><tbody>${D.map(j=>`<tr class="rc" data-ej="${j.id}"><td>${fd(j.close)}</td><td>${jnoB(j)}</td><td><b>${esc(j.cus)}</b></td><td><span class="jst ${STC[j.st]}">${j.st}</span></td><td>${erpCell(j)}</td><td class="n"><button type="button" class="btn sm" data-ej="${j.id}">แก้ไข</button></td></tr>`).join('')}</tbody></table></div></div>`}
-const isOffS=id=>((SALES.find(x=>x.id===id)||{}).tm)==='C';const pfOf=(id,m)=>J.filter(j=>hasId(j,id)&&inM(j,m||CUR)).reduce((a,j)=>a+(+j.pf||0)*(j.as?.5:1),0);
+const isOffS=id=>((SALES.find(x=>x.id===id)||{}).tm)==='C';const pfOf=(id,m)=>J.filter(j=>hasId(j,id)&&j.close&&inM(j,m||CUR)).reduce((a,j)=>a+(+j.pf||0)*(j.as?.5:1),0);
 function ltIco(k,z){const P={new:'<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',active:'<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.8"/>',winback:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};return `<svg class="lti" viewBox="0 0 24 24" width="${z||14}" height="${z||14}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[k]||P.new}</svg>`}
 const LTC={new:'#0096d6',active:'#2fb170',winback:'#f08a24'},LTL={new:'New',active:'Active',winback:'Win-back'};
 const jLT=j=>{const v=String(j.no||'').trim().toUpperCase();return !v?'none':v==='ใหม่'||v==='NEW'?'new':v==='WIN-BACK'||v==='WINBACK'?'winback':'active'};
@@ -7907,7 +7907,7 @@ function homeMkt(){
 }
 function homeCeo(){
  const br=[['CPL-Inter',SALES.filter(s=>s.team==='CPL-Inter'),'var(--br)'],['CPLEx',SALES.filter(s=>s.team==='CPLEx'),'var(--ac)'],['Offline Team',SALES.filter(s=>s.team==='Offline Team'),'var(--ok)']].map(([a,L,c])=>[a,L.reduce((x,s)=>x+netOf(s.id),0),c]);
- const tot=br.reduce((a,b)=>a+b[1],0)||1,months=MK.map(k=>J.filter(j=>LVJ(j)&&inM(j,k)).reduce((a,j)=>a+(+j.net||0),0)),mx=Math.max(1,...months),pv=months[7];
+ const tot=br.reduce((a,b)=>a+b[1],0)||1,months=MK.map(k=>J.filter(j=>LVJ(j)&&j.close&&inM(j,k)).reduce((a,j)=>a+(+j.net||0),0)),mx=Math.max(1,...months),pv=months[7];
  return ``+
  kpi([[B(months[8]),'ยอดขายเดือนนี้','var(--ok)'],[pv?((months[8]-pv)/pv*100).toFixed(1)+'%':'—','เทียบเดือนก่อน','var(--br)'],[B(months.reduce((a,b)=>a+b,0)),'ยอด 9 เดือน','var(--pr)'],[pend(J).length+' งาน','ค้างชำระ','var(--dgr)']])+
  `<div class="grid g2" style="margin-top:14px"><div class="pn"><h3>ยอดขายรายเดือน</h3><div class="trend" style="height:200px">${months.map((v,i)=>`<div title="${B(v)}"><i style="height:${Math.max(2,v/mx*100)}%;--c:${i===8?'var(--ok)':'var(--lt)'}"></i><span>${MON[i]}</span></div>`).join('')}</div></div>
@@ -7921,7 +7921,7 @@ const cname=k=>(CTY.find(c=>c[0]===k)||[k,k])[1];
 function bars(rows,col){const mx=Math.max(1,...rows.map(x=>x[1]));return rows.map(([a,v,c,n])=>`<div class="row"><div style="width:150px;flex:none">${esc(a)}</div><div class="bar" style="flex:1;--c:${c||col}"><b style="width:${v/mx*100}%"></b></div><b style="white-space:nowrap;min-width:96px;text-align:right">${B(v)}</b><span class="s" style="width:52px;text-align:right">${n} งาน</span></div>`).join('')||'<div class="empty">ยังไม่มีข้อมูล</div>'}
 const grp=(L,f)=>{const m={};L.forEach(j=>{const k=f(j);m[k]=m[k]||[0,0];m[k][0]+=+j.net||0;m[k][1]++});return Object.entries(m).sort((a,b)=>b[1][0]-a[1][0])};
 function pageDb(){
- const L=(isSales()?mine(ROLE):J).filter(j=>inM(j,CUR)),W=L.filter(j=>j.net),tot=W.reduce((a,j)=>a+(!isSales()||j.s===ROLE?j.net:0),0);
+ const L=(isSales()?mine(ROLE):J).filter(j=>inM(j,CUR)),W=L.filter(j=>j.close&&j.net),tot=W.reduce((a,j)=>a+(!isSales()||j.s===ROLE?j.net:0),0);
  const fromLead=W.filter(j=>j.lead),nw=W.filter(isNewJ);
  return ``+
  kpi([[B(tot),'ยอดสุทธิ','var(--ok)'],[W.length+' งาน','งานที่ใส่ยอดแล้ว','var(--br)'],[nw.length+' ราย','ลูกค้าใหม่','var(--inf)'],[fromLead.length+' งาน','ปิดจาก Lead','var(--wn)']])+
@@ -7957,7 +7957,7 @@ const iso=v=>{const m=String(v||'').match(/^(\d{2})\/(\d{2})\/(\d{4})$/);return 
 const mEnd=k=>{const[y,m]=k.split('-').map(Number);return k+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0')};
 function jpRange(){const t=TODAY,ym=t.slice(0,7),add=(k,n)=>{const[y,m]=k.split('-').map(Number),d=new Date(y,m-1+n,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
  const ago=n=>{const d=new Date(t);d.setDate(d.getDate()-n);return d.toISOString().slice(0,10)};if(/^M\d{4}-\d{2}$/.test(JP.p)){const k=JP.p.slice(1);return[k+'-01',mEnd(k)]}if(JP.p==='7')return[ago(6),t];if(JP.p==='30')return[ago(29),t];if(JP.p==='m')return[ym+'-01',mEnd(ym)];if(JP.p==='pm'){const k=add(ym,-1);return[k+'-01',mEnd(k)]}if(JP.p==='3')return[add(ym,-2)+'-01',mEnd(ym)];if(JP.p==='y')return[t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31'];if(JP.p==='c')return[JP.f,JP.t];return['','']}
-const jd=j=>j.close||(j.rm?j.rm+'-15':j.open||'');
+const jd=j=>j.close||TODAY;
 const inJP=j=>{if(JF.cd==='none'&&!j.close)return true;const[a,b]=jpRange(),d=jd(j);return(!a||d>=a)&&(!b||d<=b)};
 const PERL=[...MK.slice().reverse().map(k=>['M'+k,thM(k)]),['y','ทั้งปี '+(+CUR.slice(0,4)+543)],['c','กำหนดเอง']];
 const perBar=()=>{const[a,b]=jpRange();return `<div class="fgbar"><div class="fg fg-q"><span class="fg-l"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span>ค้นหา</span></span><div class="fg-b"><input id="jf_q" type="search" autocomplete="off" placeholder="Job No. / ลูกค้า / AWB" value="${esc(JF.q||'')}"></div></div><div class="fg fg-per"><span class="fg-l"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>ช่วงเวลา</span></span><div class="fg-b"><select id="jp_p">${PERL.map(([k,t])=>`<option value="${k}"${JP.p===k?' selected':''}>${t}</option>`).join('')}</select><input id="jp_f" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(a)}"><span class="fg-dash">–</span><input id="jp_t" data-dmy autocomplete="off" inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${fd(b)}"></div></div>${fgSel('สถานะ Job','jf_st',[['','ทุกสถานะ'],['open','ยังไม่ปิด'],...STA.map(x=>[x,x])],JF.st,FI.tag)}${fgSel('Close Date','jf_cd',[['','ทั้งหมด'],['has','ใส่แล้ว'],['none','ยังไม่ใส่']],JF.cd,'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>')}${fgSel('การชำระเงิน','jf_pay',[['','ทั้งหมด'],['p','Pending'],['d','Done']],JF.pay,FI.pay)}${fgSel('งาน','jf_x',[['','ทั้งหมด'],['o','ยังไม่ใส่ยอด'],['nl','ยังไม่ผูก Lead'],['new','ลูกค้าใหม่'],['old','ลูกค้าเก่า'],['cr','เครดิต']],JF.x,FI.doc)}${fgSel('ERP','jf_erp',[['','ทั้งหมด'],['closed','Closed job ERP'],['follow','ต้องตาม Booking'],['none','ยังไม่ระบุ']],JF.erp,FI.doc)}${fgSel('Financial','jf_fin',[['','ทั้งหมด'],['ok','ตรงกับบัญชี'],['diff','ไม่ตรงบัญชี'],['none','ยังไม่ตรวจ']],JF.fin,FI.pay)}${JF.st||JF.pay||JF.x||JF.erp||JF.fin||JF.q||JF.cd?`<button type="button" class="btn sm fxc" data-jfx>ล้างตัวกรอง</button>`:''}</div>`};
@@ -8110,7 +8110,7 @@ function pageRep(){
  const P=MR.p||(+TODAY.slice(8)<=10?prevP(CUR):CUR),pv=prevP(P),M=mIn(P),Mp=mIn(pv),nM=M.length;
  const S=SALES.filter(s=>MR.t==='all'||s.team===MR.t),ids=new Set(S.map(s=>s.id));
  const inT=j=>ids.has(j.s)||ids.has(j.as),inc=(j,ms)=>ms.some(m=>inM(j,m)),op=(j,ms)=>ms.some(m=>(j.open||'').startsWith(m)),cl=(j,ms)=>ms.some(m=>(j.close||'').startsWith(m));
- const T=J.filter(inT),L=T.filter(j=>inc(j,M)),Lp=T.filter(j=>inc(j,Mp)),nv=j=>+j.net||+j.inc||0;
+ const T=J.filter(inT),L=T.filter(j=>inc(j,M)),Lp=T.filter(j=>inc(j,Mp)),nv=j=>j.close?(+j.net||+j.inc||0):0;
  const tot=L.reduce((a,j)=>a+nv(j),0),totp=Lp.reduce((a,j)=>a+nv(j),0);
  const O=T.filter(j=>op(j,M)).length,Op=T.filter(j=>op(j,Mp)).length,C=T.filter(j=>cl(j,M)).length,Cp=T.filter(j=>cl(j,Mp)).length;
  const cu=mrCus(L),cup=mrCus(Lp),cnt=(m,f)=>Object.values(m).filter(f).length,nw=cnt(cu,k=>k==='new'),od=cnt(cu,k=>k!=='new');
