@@ -33,7 +33,7 @@ textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--c);background:#fff}
 .err input,.err select,.err textarea,.err .up{border-color:var(--dgr)!important}
 .em{color:var(--dgr);font-size:12px;font-weight:500}
-.nf{position:relative;display:block}.nf input{padding-right:58px}.nf::after{content:attr(data-u);position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:14px;pointer-events:none}
+.nfc{display:flex;gap:8px}.nfc input{flex:1;min-width:0}.nfc select{width:96px;flex:none}.nf{position:relative;display:block}.nf input{padding-right:58px}.nf::after{content:attr(data-u);position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:14px;pointer-events:none}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sg{position:relative;border:1.5px dashed var(--bd);border-radius:var(--r);background:#fff;height:170px}
 .sg canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;border-radius:var(--r)}
@@ -114,7 +114,7 @@ const FORMS={
    ['qty','จำนวนกล่อง / ชิ้น','Number of boxes / pieces','num',1,null,{u:['ชิ้น','pcs']}],
    ['weight','น้ำหนักรวม','Total weight','num',1,null,{u:['กก.','kg'],d:1}],
    ['dims','ขนาดกล่อง (ยาว × กว้าง × สูง ซม.)','Box size (L × W × H cm)','text',0],
-   ['value','มูลค่าสินค้า','Value of goods','num',0,'value',{u:['บาท','THB'],d:1}],
+   ['value','มูลค่าสินค้า','Value of goods','num',0,'value',{cur:1,d:1}],
    ['ready','วันที่พร้อมส่ง','Ready date','date',1]]],
   [['เอกสาร','Documents'],[
    ['f_invoice','Invoice / Packing list','Invoice / Packing list','file',0],
@@ -218,7 +218,11 @@ function telHtml(f){const k=f[0],cc=S.v[k+'__cc']||'+66';
 function addrHtml(f){const k=f[0],rq=f[4],e=S.err[k+'__p']||{};
  return `<div class="ad">${AP.map(([i,th,en,r,w])=>`<label class="${w?'w':''}${e[i]?' e':''}"><span>${esc(T(th,en))}${rq&&r?' <span class="rq">*</span>':''}</span><input data-k="${k}__${i}"${i==='5'?' inputmode="numeric"':''} autocomplete="off" value="${esc(S.v[k+'__'+i]||'')}"></label>`).join('')}</div>`}
 Object.values(FORMS).forEach(F=>F.steps.forEach(([,fs])=>fs.forEach(f=>{f[4]=0})));
-FORMS.book.steps.forEach(([,fs])=>fs.forEach(f=>{if(f[0]==='f_idc')f[4]=1}));
+const RQK={book:['f_idc','s_phone','s_email','r_name','r_contact','r_phone','r_country','r_address','signer']};
+Object.entries(FORMS).forEach(([kd,F])=>F.steps.forEach(([,fs])=>fs.forEach(f=>{if(['tel','email','sign','check'].includes(f[3])||(RQK[kd]||[]).includes(f[0]))f[4]=1})));
+const reqAll=F=>F&&F.steps.forEach(([,fs])=>fs.forEach(f=>{if(!['terms','head'].includes(f[3]))f[4]=1}));
+const CURS=['THB','USD','EUR','CNY','JPY','GBP','SGD','HKD','AUD','KRW','MYR','VND'];
+const unitOf=f=>{const x=f[6]||{};if(x.cur)return S.v[f[0]+'__cur']||'THB';return x.u?T(x.u[0],x.u[1]):''};
 function fromSchema(sc){sc=sc||{};const pages=(sc.pages||[]).filter(p=>p&&(p.fields||[]).length);
  return{th:sc.title||'ฟอร์ม',en:sc.title_en||sc.title||'Form',custom:1,steps:pages.map(p=>[[p.title||sc.title||'ฟอร์ม',p.title_en||p.title||sc.title_en||sc.title||'Form'],
   p.fields.map(f=>[f.id,f.label||'',f.label_en||f.label||'',f.type||'text',f.req?1:0,null,(f.type==='select'||f.type==='multi')?(f.options||[]).map(o=>[o,o]):(f.map?{map:f.map}:null)])])}}
@@ -236,6 +240,7 @@ function fieldHtml(f){const[k,th,en,ty,rq,,x]=f,lb=`<span class="lb">${esc(T(th,
  if(ty==='addr')return `<div class="f${e?' err':''}">${lb}${addrHtml(f)}${em}</div>`;
  if(ty==='textarea')inp=`<textarea data-k="${k}" rows="3">${esc(v)}</textarea>`;
  else if(ty==='select'){const o=opts(f);inp=`<select data-k="${k}"><option value="">${T('— เลือก —','— Select —')}</option>${o.map(([a,b])=>`<option value="${esc(a)}"${v===a?' selected':''}>${esc(T(a,b))}</option>`).join('')}</select>`}
+ else if(ty==='num'&&x&&x.cur){const c=S.v[k+'__cur']||'THB';inp=`<span class="nfc"><input data-k="${k}" data-num="${x.d?1:0}" inputmode="decimal" autocomplete="off" value="${esc(v)}"><select data-k="${k}__cur" aria-label="${T('สกุลเงิน','Currency')}">${CURS.map(a=>`<option${a===c?' selected':''}>${a}</option>`).join('')}</select></span>`}
  else if(ty==='num'){const u=x&&x.u?T(x.u[0],x.u[1]):'';inp=`<span class="nf" data-u="${esc(u)}"><input data-k="${k}" data-num="${x&&x.d?1:0}" inputmode="decimal" autocomplete="off" value="${esc(v)}"></span>`}
  else if(ty==='date')inp=`<input data-k="${k}" data-date inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" value="${esc(v)}">`;
  else inp=`<input data-k="${k}" type="${ty==='email'?'email':ty==='tel'?'tel':'text'}"${x&&x.tax?' inputmode="numeric" maxlength="13"':''} value="${esc(v)}" autocomplete="off">`;
@@ -250,7 +255,7 @@ function render(){const app=$('app');document.documentElement.lang=LANG;
  app.innerHTML=head(st)+`<main><h2>${esc(T(h[0],h[1]))}</h2>${fs.map(fieldHtml).join('')}${last?summary():''}</main><footer><button type="button" class="btn" id="back"${S.step?'':' disabled'}>${T('ย้อนกลับ','Back')}</button><button type="button" class="btn p" id="next">${last?T('ส่งข้อมูล','Submit'):T('ถัดไป','Next')}</button></footer>`}
 function summary(){cmbAll();const st=steps(),rows=[];st.slice(0,-1).forEach(([,fs])=>fs.forEach(f=>{if(f[3]==='sign'||f[3]==='terms')return;if(f[3]==='file'){if(S.files[f[0]])rows.push([T(f[1],f[2]),S.files[f[0]].name])}else if(S.v[f[0]])rows.push([T(f[1],f[2]),dispV(f)])}));
  return rows.length?`<div class="sum">${rows.map(([a,b])=>`<div><em>${esc(a)}</em><span>${esc(b)}</span></div>`).join('')}</div>`:''}
-function dispV(f){const v=S.v[f[0]];if(Array.isArray(v))return v.join(', ');if(f[3]==='select'){const o=opts(f).find(x=>x[0]===v);return o?T(o[0],o[1]):v}if(f[3]==='num'&&f[6]&&f[6].u)return v+' '+T(f[6].u[0],f[6].u[1]);return v}
+function dispV(f){const v=S.v[f[0]];if(Array.isArray(v))return v.join(', ');if(f[3]==='select'){const o=opts(f).find(x=>x[0]===v);return o?T(o[0],o[1]):v}if(f[3]==='num'&&f[6]&&(f[6].u||f[6].cur)&&v)return v+' '+unitOf(f);return v}
 function validDate(s){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s||'');if(!m)return false;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==+m[2]-1}
 function check(){const[,fs]=steps()[S.step];S.err={};fs.forEach(cmb);
  fs.forEach(f=>{const[k,,,ty,rq,,x]=f,v=ty==='file'||ty==='sign'?S.files[k]:S.v[k];
@@ -275,7 +280,7 @@ const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(S
 async function submit(btn){cmbAll();btn.disabled=true;btn.textContent=T('กำลังส่ง…','Sending…');
  const all=FORMS[S.form.kind].steps.flatMap(s=>s[1]),SEC0=0;let SEC;SEC={};FORMS[S.form.kind].steps.forEach(([h,fs])=>fs.forEach(f=>{SEC[f[0]]=h}));const custom=!!FORMS[S.form.kind].custom;
  if(S.preview){btn.disabled=false;btn.textContent=T('ส่งข้อมูล','Submit');alert(T('นี่คือตัวอย่างฟอร์ม ข้อมูลจะไม่ถูกส่ง','This is a preview. Nothing was sent.'));return}
- const answers=all.filter(f=>f[3]!=='file'&&f[3]!=='sign'&&f[3]!=='head').map(f=>({k:f[0],l:f[1],e:f[2],...(custom?{s:SEC[f[0]][0],se:SEC[f[0]][1]}:{}),v:f[3]==='check'?(S.v[f[0]]?'ยินยอม':''):Array.isArray(S.v[f[0]])?S.v[f[0]].join(', '):(S.v[f[0]]==null?'':String(S.v[f[0]]))+(f[3]==='num'&&f[6]&&f[6].u&&S.v[f[0]]?' '+f[6].u[0]:'')}));
+ const answers=all.filter(f=>f[3]!=='file'&&f[3]!=='sign'&&f[3]!=='head').map(f=>({k:f[0],l:f[1],e:f[2],...(custom?{s:SEC[f[0]][0],se:SEC[f[0]][1]}:{}),v:f[3]==='check'?(S.v[f[0]]?'ยินยอม':''):Array.isArray(S.v[f[0]])?S.v[f[0]].join(', '):(S.v[f[0]]==null?'':String(S.v[f[0]]))+(f[3]==='num'&&f[6]&&S.v[f[0]]?(f[6].cur?' '+(S.v[f[0]+'__cur']||'THB'):f[6].u?' '+f[6].u[0]:''):'')}));
  const mp=m=>{const f=all.find(x=>x[6]&&x[6].map===m);return f?String(S.v[f[0]]||''):''};
  const ct=S.v.s_contact||S.v.ct_name||S.v.c_contact||S.v.t_contact||S.v.j_pos||mp('contact')||'',gss=()=>{const f=all.find(x=>x[3]==='text'&&/บริษัท|company|ชื่อนิติ|ผู้ติดต่อ|ผู้ขอ|ลูกค้า|^ชื่อ|name|contact/i.test((x[1]||'')+' '+(x[2]||''))&&!/อีเมล|email|โทร|phone|ที่อยู่|address/i.test((x[1]||'')+' '+(x[2]||''))&&String(S.v[x[0]]||'').trim());return f?String(S.v[f[0]]).trim():''},co=S.v.s_company||S.v.co_name||S.v.c_name||S.v.t_name||S.v.j_name||mp('company')||ct||gss()||'';
  try{const{data,error}=await sb.rpc('form_submit',{p_token:S.k,p_answers:answers,p_files:[],p_sheet:null,p_company:co,p_contact:ct});if(error)throw error}
@@ -311,6 +316,7 @@ document.addEventListener('click',e=>{const l=e.target.closest('[data-lang]');if
  if(!sb||!/^[0-9a-f-]{36}$/i.test(S.k)){render();return}
  const{data,error}=await sb.rpc('form_get',{p_token:S.k});
  if(!error&&data&&data.kind==='custom'&&data.schema)FORMS.custom=fromSchema(data.schema);
+ if(!error&&data&&data.brand==='CPLEx'&&FORMS[data.kind])reqAll(FORMS[data.kind]);
  if(!error&&data&&(data.kind==='tc'||data.kind==='book')){const p=data.prefill=data.prefill||{};if(!p.terms){try{const r=await fetch('assets/terms/'+encodeURIComponent(data.brand||'CPL-Inter')+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();p.terms=j.th||'';p.terms_en=j.en||''}}catch(e){}}}
  if(!error&&data&&FORMS[data.kind]){S.form=data;['s_address','reg_address','c_address','j_address'].forEach(k=>{S.v[k+'__6']=data.brand==='CLMV'?'':'ไทย'});if(!sv&&data.brand==='CLMV')LANG='en';const p=data.prefill||{};FORMS[data.kind].steps.forEach(([,fs])=>fs.forEach(f=>{if(f[5]&&p[f[5]]!=null&&p[f[5]]!==''){let v=String(p[f[5]]);if(f[3]==='select'&&!opts(f).some(o=>o[0]===v))return;if(f[3]==='num')v=fmtN(v,f[6]&&f[6].d);if(f[3]==='tel'){const m=/^(\+\d{1,4})\s*(.*)$/.exec(v.trim());if(m&&CC.some(c=>c[1]===m[1])){S.v[f[0]+'__cc']=m[1];S.v[f[0]+'__n']=m[2]}else S.v[f[0]+'__n']=v;return}if(f[3]==='addr'){S.v[f[0]+'__1']=v;return}S.v[f[0]]=v}}))}
  render()})();
