@@ -5586,7 +5586,7 @@ function callsV(){
  const n=k=>live.filter(c=>c.status===k).length,cbDue=live.filter(c=>c.status==='cb'&&c.callback_date&&c.callback_date<=td).length,doneToday=live.filter(c=>(c.last_call_at||'').slice(0,10)===td).length;
  const cnt=k=>base.filter(c=>c.status===k).length,tot=base.length,pc2=v=>tot?Math.round(v/tot*100)+'%':'0%';
  const sbar=L=>`<div class="soc-bar">${SK.map(k=>{const v=L.filter(c=>c.status===k).length;return v?`<i style="flex:${v};background:${SC[k]}" title="${E(TT(ST[k][0],ST[k][1])+' '+v)}"></i>`:''}).join('')}</div>`;
- const stats=`<div class="so2-p soc-sp"><div class="soc-sh"><h3>${E(TT('สถานะทั้งหมด','All statuses'))}</h3><span>${E(TT('ทั้งหมด ','Total '))}<b>${NF(tot)}</b>${E(TT(' รายชื่อ',''))}</span></div>${sbar(base)}<div class="soc-ss">${SK.map(k=>`<button type="button" class="soc-s${f.st===k?' on':''}" data-ca="st" data-k="${k}"><span><i style="background:${SC[k]}"></i>${E(TT(ST[k][0],ST[k][1]))}</span><b>${NF(cnt(k))}</b><em>${k==='cb'?E(TT('วันนี้ ','Today '))+NF(cbDue):pc2(cnt(k))}</em></button>`).join('')}</div><div class="soc-tpr"><span>${E(TT('โอกาสปิดการขาย','Win chance'))}</span>${Object.entries(TEMP).map(([k,[l,c]])=>`<button type="button" class="${f.tp===k?'on':''}" data-ca="tp" data-k="${k}" style="--c:${c}"><i></i>${l}<b>${NF(base.filter(x=>(x.data||{}).temp===k).length)}</b></button>`).join('')}</div></div>`;
+ const stats=`<div class="so2-p soc-sp"><div class="soc-sh"><h3>${E(TT('สถานะทั้งหมด','All statuses'))}</h3><span>${E(TT('ทั้งหมด ','Total '))}<b>${NF(tot)}</b>${E(TT(' รายชื่อ',''))}</span></div>${sbar(base)}<div class="soc-ss">${SK.map(k=>`<button type="button" class="soc-s${f.st===k?' on':''}" data-ca="st" data-k="${k}" style="--c:${SC[k]}"><span><i style="background:${SC[k]}"></i>${E(TT(ST[k][0],ST[k][1]))}</span><b>${NF(cnt(k))}</b><em>${k==='cb'?E(TT('วันนี้ ','Today '))+NF(cbDue):pc2(cnt(k))}</em><u><s style="width:${tot?Math.max(cnt(k)?2:0,Math.round(cnt(k)/tot*100)):0}%"></s></u></button>`).join('')}</div><div class="soc-tpr"><span>${E(TT('โอกาสปิดการขาย','Win chance'))}</span>${Object.entries(TEMP).map(([k,[l,c]])=>`<button type="button" class="${f.tp===k?'on':''}" data-ca="tp" data-k="${k}" style="--c:${c}"><i></i>${l}<b>${NF(base.filter(x=>(x.data||{}).temp===k).length)}</b></button>`).join('')}</div></div>`;
  const ppl=mine?[me()]:[...new Set(SO.calls.filter(c=>SO.page==='O'?isOn(c):!isOn(c)).map(c=>c.assignee).filter(Boolean))].sort();
  const prog=ppl.map(p=>{const L=SO.calls.filter(c=>hasPh(c)&&(SO.page==='O'?isOn(c):!isOn(c))&&c.assignee===p),d=L.filter(c=>c.status!=='new').length;
   return `<div class="soc-pp"><b>${E(p)}</b>${sbar(L)}<span>${E(TT('โทรแล้ว ','Called '))}${NF(d)} / ${NF(L.length)}</span></div>`}).join('');
@@ -8579,6 +8579,25 @@ function cuJobOpen(jid){try{tab('HB')}catch(_){}let n=0;const go=()=>{const fr=$
 /* Calculator / Rate is parked until the core system settles (turn back on: remove the calc-off class) */
 (function(){document.body.classList.add('calc-off');const _t=tab;tab=function(k){if(document.body.classList.contains('calc-off')&&(k==='C'||k==='RS'))return;return _t.apply(this,arguments)}})();
 </script>
+<style id="socss2">
+#vSO .soc-bar{height:10px;gap:2px;background:transparent}#vSO .soc-bar i{border-radius:3px}#vSO .soc-bar i:first-child{border-radius:999px 3px 3px 999px}#vSO .soc-bar i:last-child{border-radius:3px 999px 999px 3px}
+#vSO .soc-ss{grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}
+@media(max-width:1280px){#vSO .soc-ss{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#vSO .soc-s{position:relative;overflow:hidden;padding:12px 14px 14px;gap:2px;border-radius:14px;min-width:0}
+#vSO .soc-s::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c)}
+#vSO .soc-s span{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+#vSO .soc-s span i{display:none}
+#vSO .soc-s b{font-size:24px;line-height:1.25;margin-top:2px}
+#vSO .soc-s em{font-size:12px}
+#vSO .soc-s u{display:block;height:4px;border-radius:999px;background:var(--fld);margin-top:8px;overflow:hidden;text-decoration:none}
+#vSO .soc-s u s{display:block;height:100%;border-radius:999px;background:var(--c);text-decoration:none}
+#vSO .soc-s.on{border:1px solid var(--c);padding:12px 14px 14px;background:color-mix(in srgb,var(--c) 7%,var(--card));box-shadow:0 0 0 1px var(--c)}
+#vSO .soc-tpr{margin-top:14px;padding-top:12px;border-top:1px dashed var(--bd);gap:6px}
+#vSO .soc-tpr>span{font-weight:600;color:var(--tx);margin-right:8px}
+#vSO .soc-tpr button{height:30px;border-radius:999px;padding:0 12px 0 10px;font-weight:600}
+#vSO .soc-tpr b{background:var(--fld);border-radius:999px;padding:1px 7px;font-size:11.5px;color:var(--tx)}
+#vSO .soc-tpr .on b{background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c)}
+</style>
 <style id="ux10a">
 #em.emb:not(.hid),.emr .emb{display:flex;flex-direction:column;align-items:center;gap:12px;padding:56px 0;color:var(--mu)}
 .emr>td{background:var(--card)!important}
