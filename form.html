@@ -33,7 +33,7 @@ textarea{min-height:84px;resize:vertical}
 input:focus,select:focus,textarea:focus{border-color:var(--c);background:#fff}
 .err input,.err select,.err textarea,.err .up{border-color:var(--dgr)!important}
 .em{color:var(--dgr);font-size:12px;font-weight:500}
-.nfc{display:flex;gap:8px}.nfc input{flex:1;min-width:0}.nfc select{width:96px;flex:none}.nf{position:relative;display:block}.nf input{padding-right:58px}.nf::after{content:attr(data-u);position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:14px;pointer-events:none}
+.itw{display:flex;flex-direction:column;gap:12px}.itb{border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px}.ith{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}.itx{border:0;background:none;color:var(--dgr,#d92d20);font:inherit;font-size:13px;cursor:pointer}.itg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 12px}.itg .f{font-size:12.5px;font-weight:500}.itg .lb{color:var(--mu)}.itd{grid-column:span 2}.itg .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.itcb{margin-left:10px;font-size:12.5px;font-weight:600;color:var(--c,#0082c0);background:color-mix(in srgb,var(--c,#0082c0) 10%,transparent);padding:2px 8px;border-radius:999px}.itcb:empty{display:none}.itc{background:transparent;border:1px dashed var(--bd)}.itf{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.itadd{min-height:42px}.itt{font-size:14px;font-weight:600;color:var(--tx)}@media(max-width:640px){.itg{grid-template-columns:repeat(2,minmax(0,1fr))}.itd{grid-column:1/-1}}.nfc{display:flex;gap:8px}.nfc input{flex:1;min-width:0}.nfc select{width:96px;flex:none}.nf{position:relative;display:block}.nf input{padding-right:58px}.nf::after{content:attr(data-u);position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mu);font-size:14px;pointer-events:none}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sg{position:relative;border:1.5px dashed var(--bd);border-radius:var(--r);background:#fff;height:170px}
 .sg canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;border-radius:var(--r)}
@@ -223,12 +223,24 @@ Object.entries(FORMS).forEach(([kd,F])=>F.steps.forEach(([,fs])=>fs.forEach(f=>{
 const OPTK=['f_invoice','note'];
 const reqAll=F=>F&&F.steps.forEach(([,fs])=>fs.forEach(f=>{if(!['terms','head'].includes(f[3])&&!OPTK.includes(f[0]))f[4]=1}));
 const CURS=['THB','USD','EUR','CNY','JPY','GBP','SGD','HKD','AUD','KRW','MYR','VND'];
+const ITU=[['CTN','CTN'],['BOX','BOX'],['PLT','PLT'],['PCS','PCS'],['BAG','BAG'],['CRATE','CRATE'],['ROLL','ROLL'],['DRUM','DRUM']];
+const ITF=[['d','Description','รายละเอียดสินค้า',''],['q','Qty','จำนวน','n'],['u','Unit','หน่วย','u'],['w','Width (cm)','กว้าง (ซม.)','n'],['l','Length (cm)','ยาว (ซม.)','n'],['h','Height (cm)','สูง (ซม.)','n'],['kg','Weight (kg)','น้ำหนัก (กก.)','n']];
+const itRows=k=>{let a=S.v[k];if(!Array.isArray(a)||!a.length||typeof a[0]!=='object'){a=[{}];S.v[k]=a}return a};
+const itNum=v=>+String(v==null?'':v).replace(/,/g,'')||0;
+const itCbm=r=>{const c=itNum(r.w)*itNum(r.l)*itNum(r.h)/1e6*(itNum(r.q)||1);return c?Math.round(c*1000)/1000:0};
+const itFilled=k=>itRows(k).filter(r=>String(r.d||'').trim()||r.q);
+const itTot=k=>{const R=itFilled(k);return{c:Math.round(R.reduce((a,r)=>a+itCbm(r),0)*1000)/1000,kg:Math.round(R.reduce((a,r)=>a+itNum(r.kg),0)*100)/100}};
+const itTxt=k=>{const R=itFilled(k);if(!R.length)return'';const t=itTot(k);return R.map((r,i)=>`${i+1}. ${String(r.d||'').trim()} · ${r.q||'-'} ${r.u||''} · ${r.w||'-'}×${r.l||'-'}×${r.h||'-'} cm · ${r.kg||'-'} kg · ${itCbm(r)} CBM`).join('\n')+(R.length>1?`\n${T('รวม','Total')} ${t.c} CBM · ${t.kg} kg`:'')};
+function itemsHtml(f){const k=f[0],R=itRows(k),tt=itTot(k);
+ return `<div class="itw">${R.map((r,i)=>`<div class="itb"><div class="ith"><b>${T('สินค้า','Item')} ${i+1}<span class="itcb" data-itc="${k}|${i}">${itCbm(r)?itCbm(r)+' CBM':''}</span></b>${R.length>1?`<button type="button" class="itx" data-itr="${k}|${i}">${T('ลบ','Remove')}</button>`:''}</div><div class="itg">${ITF.map(([c,en,th,ty])=>`<label class="f${c==='d'?' itd':''}"><span class="lb">${esc(LANG==='en'?en:th)}</span>${ty==='u'?`<select data-it="${k}|${i}|u"><option value="">—</option>${ITU.map(([v,t])=>`<option value="${v}"${r.u===v?' selected':''}>${esc(LANG==='en'?v:t)}</option>`).join('')}</select>`:`<input data-it="${k}|${i}|${c}"${ty==='n'?' inputmode="decimal"':''} autocomplete="off" value="${esc(r[c]==null?'':r[c])}">`}</label>`).join('')}</div></div>`).join('')}
+ <div class="itf"><button type="button" class="btn itadd" data-ita="${k}">+ ${T('เพิ่มสินค้า','Add item')}</button><span class="itt" data-itt="${k}">${tt.c||tt.kg?`${T('รวม','Total')} ${tt.c} CBM · ${tt.kg} kg`:''}</span></div></div>`}
 const unitOf=f=>{const x=f[6]||{};if(x.cur)return S.v[f[0]+'__cur']||'THB';return x.u?T(x.u[0],x.u[1]):''};
 function fromSchema(sc){sc=sc||{};const pages=(sc.pages||[]).filter(p=>p&&(p.fields||[]).length);
  return{th:sc.title||'ฟอร์ม',en:sc.title_en||sc.title||'Form',custom:1,steps:pages.map(p=>[[p.title||sc.title||'ฟอร์ม',p.title_en||p.title||sc.title_en||sc.title||'Form'],
   p.fields.map(f=>[f.id,f.label||'',f.label_en||f.label||'',f.type||'text',f.req?1:0,null,(f.type==='select'||f.type==='multi')?(f.options||[]).map(o=>[o,o]):(f.map?{map:f.map}:null)])])}}
 function fieldHtml(f){const[k,th,en,ty,rq,,x]=f,lb=`<span class="lb">${esc(T(th,en))}${rq?'<span class="rq">*</span>':''}</span>`,v=S.v[k]==null?'':S.v[k],e=S.err[k];
  const em=e?`<span class="em">${esc(e)}</span>`:'';
+ if(ty==='items')return `<div class="f${e?' err':''}">${lb}${itemsHtml(f)}${em}</div>`;
  if(ty==='head')return `<div class="fhd"><b>${esc(T(th,en))}</b></div>`;
  if(ty==='multi'){const a=Array.isArray(v)?v:[];return `<div class="f${e?' err':''}">${lb}<div class="mc">${opts(f).map(([o,oe])=>`<label class="mcx"><input type="checkbox" data-mk="${k}" value="${esc(o)}"${a.includes(o)?' checked':''}><span>${esc(T(o,oe))}</span></label>`).join('')}</div>${em}</div>`}
  if(k==='t_sales'&&!x&&S.form&&S.form.kind==='tc'){const p=S.form.prefill||{},tx=(LANG==='en'?(p.terms_en||p.terms):(p.terms||p.terms_en))||'';if(tx)return `<div class="tcx"><b>${T('ข้อตกลงและเงื่อนไขการใช้บริการ','Terms & Conditions of Service')}</b><div class="tcb">${tx.split('\n').map(l=>{const t=l.trim();return !t?'':(t.length<=60?'<b class="tch">'+esc(t)+'</b>':'<p>'+esc(t)+'</p>')}).join('')}</div></div>`+fieldHtml([k,th,en,ty,rq,f[5],1])}
@@ -256,10 +268,11 @@ function render(){const app=$('app');document.documentElement.lang=LANG;
  app.innerHTML=head(st)+`<main><h2>${esc(T(h[0],h[1]))}</h2>${fs.map(fieldHtml).join('')}${last?summary():''}</main><footer><button type="button" class="btn" id="back"${S.step?'':' disabled'}>${T('ย้อนกลับ','Back')}</button><button type="button" class="btn p" id="next">${last?T('ส่งข้อมูล','Submit'):T('ถัดไป','Next')}</button></footer>`}
 function summary(){cmbAll();const st=steps(),rows=[];st.slice(0,-1).forEach(([,fs])=>fs.forEach(f=>{if(f[3]==='sign'||f[3]==='terms')return;if(f[3]==='file'){if(S.files[f[0]])rows.push([T(f[1],f[2]),S.files[f[0]].name])}else if(S.v[f[0]])rows.push([T(f[1],f[2]),dispV(f)])}));
  return rows.length?`<div class="sum">${rows.map(([a,b])=>`<div><em>${esc(a)}</em><span>${esc(b)}</span></div>`).join('')}</div>`:''}
-function dispV(f){const v=S.v[f[0]];if(Array.isArray(v))return v.join(', ');if(f[3]==='select'){const o=opts(f).find(x=>x[0]===v);return o?T(o[0],o[1]):v}if(f[3]==='num'&&f[6]&&(f[6].u||f[6].cur)&&v)return v+' '+unitOf(f);return v}
+function dispV(f){if(f[3]==='items')return itTxt(f[0]);const v=S.v[f[0]];if(Array.isArray(v))return v.join(', ');if(f[3]==='select'){const o=opts(f).find(x=>x[0]===v);return o?T(o[0],o[1]):v}if(f[3]==='num'&&f[6]&&(f[6].u||f[6].cur)&&v)return v+' '+unitOf(f);return v}
 function validDate(s){const m=/^(\d{2})\/(\d{2})\/(\d{4})$/.exec(s||'');if(!m)return false;const d=new Date(+m[3],+m[2]-1,+m[1]);return d.getDate()==+m[1]&&d.getMonth()==+m[2]-1}
 function check(){const[,fs]=steps()[S.step];S.err={};fs.forEach(cmb);
  fs.forEach(f=>{const[k,,,ty,rq,,x]=f,v=ty==='file'||ty==='sign'?S.files[k]:S.v[k];
+  if(ty==='items'){const R=itFilled(k);if(rq&&!R.length)S.err[k]=T('กรุณากรอกสินค้าอย่างน้อย 1 รายการ','Add at least one item');else if(R.some(r=>!String(r.d||'').trim()||!r.q))S.err[k]=T('กรอกรายละเอียดและจำนวนให้ครบทุกรายการ','Each item needs a description and quantity');return}
   if(rq&&(!v||(typeof v==='string'&&!v.trim())||(Array.isArray(v)&&!v.length)))S.err[k]=ty==='check'?T('กรุณายืนยัน','Please confirm'):ty==='file'?T('กรุณาแนบไฟล์','Please attach a file'):ty==='sign'?T('กรุณาลงลายมือชื่อ','Please sign'):T('กรุณากรอกช่องนี้','This field is required');
   else if(v&&ty==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))S.err[k]=T('รูปแบบอีเมลไม่ถูกต้อง','Invalid email');
   else if(v&&ty==='date'&&!validDate(v))S.err[k]=T('รูปแบบวันที่ต้องเป็น dd/mm/yyyy','Use dd/mm/yyyy');
@@ -281,7 +294,7 @@ const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(S
 async function submit(btn){cmbAll();btn.disabled=true;btn.textContent=T('กำลังส่ง…','Sending…');
  const all=FORMS[S.form.kind].steps.flatMap(s=>s[1]),SEC0=0;let SEC;SEC={};FORMS[S.form.kind].steps.forEach(([h,fs])=>fs.forEach(f=>{SEC[f[0]]=h}));const custom=!!FORMS[S.form.kind].custom;
  if(S.preview){btn.disabled=false;btn.textContent=T('ส่งข้อมูล','Submit');alert(T('นี่คือตัวอย่างฟอร์ม ข้อมูลจะไม่ถูกส่ง','This is a preview. Nothing was sent.'));return}
- const answers=all.filter(f=>f[3]!=='file'&&f[3]!=='sign'&&f[3]!=='head').map(f=>({k:f[0],l:f[1],e:f[2],...(custom?{s:SEC[f[0]][0],se:SEC[f[0]][1]}:{}),v:f[3]==='check'?(S.v[f[0]]?'ยินยอม':''):Array.isArray(S.v[f[0]])?S.v[f[0]].join(', '):(S.v[f[0]]==null?'':String(S.v[f[0]]))+(f[3]==='num'&&f[6]&&S.v[f[0]]?(f[6].cur?' '+(S.v[f[0]+'__cur']||'THB'):f[6].u?' '+f[6].u[0]:''):'')}));
+ const answers=all.filter(f=>f[3]!=='file'&&f[3]!=='sign'&&f[3]!=='head').map(f=>({k:f[0],l:f[1],e:f[2],...(custom?{s:SEC[f[0]][0],se:SEC[f[0]][1]}:{}),v:f[3]==='items'?itTxt(f[0]):f[3]==='check'?(S.v[f[0]]?'ยินยอม':''):Array.isArray(S.v[f[0]])?S.v[f[0]].join(', '):(S.v[f[0]]==null?'':String(S.v[f[0]]))+(f[3]==='num'&&f[6]&&S.v[f[0]]?(f[6].cur?' '+(S.v[f[0]+'__cur']||'THB'):f[6].u?' '+f[6].u[0]:''):'')}));
  const mp=m=>{const f=all.find(x=>x[6]&&x[6].map===m);return f?String(S.v[f[0]]||''):''};
  const ct=S.v.s_contact||S.v.ct_name||S.v.c_contact||S.v.t_contact||S.v.j_pos||mp('contact')||'',gss=()=>{const f=all.find(x=>x[3]==='text'&&/บริษัท|company|ชื่อนิติ|ผู้ติดต่อ|ผู้ขอ|ลูกค้า|^ชื่อ|name|contact/i.test((x[1]||'')+' '+(x[2]||''))&&!/อีเมล|email|โทร|phone|ที่อยู่|address/i.test((x[1]||'')+' '+(x[2]||''))&&String(S.v[x[0]]||'').trim());return f?String(S.v[f[0]]).trim():''},co=S.v.s_company||S.v.co_name||S.v.c_name||S.v.t_name||S.v.j_name||mp('company')||ct||gss()||'';
  try{const{data,error}=await sb.rpc('form_submit',{p_token:S.k,p_answers:answers,p_files:[],p_sheet:null,p_company:co,p_contact:ct});if(error)throw error}
@@ -297,6 +310,9 @@ async function submit(btn){cmbAll();btn.disabled=true;btn.textContent=T('กำ�
 async function sendFiles(){S.up='busy';render();
  try{const r=await fetch(GAS_URL,{method:'POST',body:JSON.stringify(S.payload)}),j=await r.json();if(!j.ok&&j.error!=='already_sent')throw 0;S.up=null}catch(_){S.up='fail'}
  render()}
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.it)return;const[k,i,c]=t.dataset.it.split('|'),r=itRows(k)[+i];if(!r)return;r[c]=t.value;const cb=document.querySelector(`[data-itc="${k}|${i}"]`);if(cb)cb.textContent=itCbm(r)?itCbm(r)+' CBM':'';const tt=itTot(k),el=document.querySelector(`[data-itt="${k}"]`);if(el)el.textContent=tt.c||tt.kg?`${T('รวม','Total')} ${tt.c} CBM · ${tt.kg} kg`:'';if(S.err[k]){delete S.err[k];const w=t.closest('.err');if(w){w.classList.remove('err');const m=w.querySelector(':scope>.em');if(m)m.remove()}}});
+document.addEventListener('change',e=>{const t=e.target;if(t.tagName==='SELECT'&&t.dataset&&t.dataset.it){const[k,i,c]=t.dataset.it.split('|'),r=itRows(k)[+i];if(r)r[c]=t.value}});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-ita],[data-itr]');if(!a)return;if(a.dataset.ita){itRows(a.dataset.ita).push({});render()}else{const[k,i]=a.dataset.itr.split('|');itRows(k).splice(+i,1);render()}});
 document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;if(!k)return;
  if(t.matches('[data-num]')){const d=t.dataset.num==='1',c=t.value.length-t.selectionStart;t.value=fmtN(t.value,d);const p=Math.max(0,t.value.length-c);try{t.setSelectionRange(p,p)}catch(_){}}
  if(t.matches('[data-date]')){const v=t.value.replace(/\D/g,'').slice(0,8);t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v}
