@@ -2354,10 +2354,10 @@ function ta(n){if(!n.getAttribute)return;AT.forEach(a=>{const oa='data-o-'+a,has
  const src=has&&v===n.getAttribute('data-t-'+a)?n.getAttribute(oa):v;if(src==null)return;const tg=xl(src);
  if(tg!==src){n.setAttribute(oa,src);n.setAttribute('data-t-'+a,tg);if(v!==tg)n.setAttribute(a,tg)}else if(has){n.removeAttribute(oa);n.removeAttribute('data-t-'+a);if(v!==src)n.setAttribute(a,src)}})}
 function tn(n){
- if(n.nodeType===3){const pe=n.parentNode;if(pe&&pe.nodeType===1&&/^(SCRIPT|STYLE|TEXTAREA)$/.test(pe.tagName))return;const t=n.nodeValue;if(!t||!t.trim())return;const o=O.get(n),src=o&&t===o.t?o.o:t,tg=xl(src);
+ if(n.nodeType===3){const pe=n.parentNode;if(pe&&pe.nodeType===1&&(/^(SCRIPT|STYLE|TEXTAREA)$/.test(pe.tagName)||pe.closest('[data-notr]')))return;const t=n.nodeValue;if(!t||!t.trim())return;const o=O.get(n),src=o&&t===o.t?o.o:t,tg=xl(src);
   if(tg!==src){O.set(n,{o:src,t:tg});if(t!==tg)n.nodeValue=tg}else if(o){O.delete(n);if(t!==src)n.nodeValue=src}
  }else if(n.nodeType===1){
-  if(/^(SCRIPT|STYLE|TEXTAREA|CANVAS)$/.test(n.tagName))return;
+  if(/^(SCRIPT|STYLE|TEXTAREA|CANVAS)$/.test(n.tagName)||n.hasAttribute('data-notr'))return;
   ta(n);Array.from(n.childNodes).forEach(tn)}else if(n.nodeType===9||n.nodeType===11)Array.from(n.childNodes).forEach(tn)
 }
 const DOCS=new Set();
@@ -4492,7 +4492,7 @@ function renderHome(){const all=mine(),hs=!!profile&&profile.role==='sales',q=$(
  $('fo_bseg').innerHTML=[['',TT('ทั้งหมด','All')]].concat(BR.map(b=>[b,b])).map(([k,v])=>`<button type="button" class="${bf===k?'on':''}" data-fob="${H(k)}">${k?`<i class="fo-bd" style="background:${BRC[k]}"></i>`:''}${H(v)}</button>`).join('');
  const card=(k,b)=>{const L=all.filter(f=>f.kind===k&&f.brand===b),D=L.filter(subOf),n=D.filter(isNew).length,w=L.filter(f=>f.status==='sent'&&!isTpl(f)).length,last=D.reduce((m,f)=>{const t=f.submitted_at||f.created_at;return t>m?t:m},'');
   return `<div class="fo-card" style="--bc:${BRC[b]};--bt:${BRT[b]};--bx:${BRX[b]}"><div class="fo-ct"><span class="fo-lgw">${blogo(b,22)}</span>${n?`<em class="fo-new">${N(n)} ${TT('ใหม่','new')}</em>`:''}${/^c\d/.test(k)?`<span class="fo-tx"><button type="button" class="fo-ib2" data-fte="${k.slice(1)}" title="${TT('แก้ไขแบบฟอร์ม','Edit form')}" aria-label="${TT('แก้ไขแบบฟอร์ม','Edit form')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button><button type="button" class="fo-ib2" data-ftc="${k.slice(1)}" title="${TT('คัดลอกแบบฟอร์ม','Copy form')}" aria-label="${TT('คัดลอกแบบฟอร์ม','Copy form')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button type="button" class="fo-ib2" data-ftd="${k.slice(1)}" title="${TT('ลบแบบฟอร์ม','Delete form')}" aria-label="${TT('ลบแบบฟอร์ม','Delete form')}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></span>`:''}</div>
-  <div class="fo-cn"><span class="fo-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIC[k]}</svg></span><span class="fo-ct2">${H(kn(k))}</span>${w?`<em class="fo-wt">${TT('รอกรอก','Waiting')} ${N(w)}</em>`:''}</div>
+  <div class="fo-cn"><span class="fo-ic"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${KIC[k]}</svg></span><span class="fo-ct2"${/^c\d/.test(k)?' data-notr':''}>${H(kn(k))}</span>${w?`<em class="fo-wt">${TT('รอกรอก','Waiting')} ${N(w)}</em>`:''}</div>
   <div class="fo-cc"><b>${N(D.length)}</b><span>${TT('คำตอบ','submissions')}${last?' · '+TT('ล่าสุด ','last ')+dd(last):''}</span></div>${k==='job'?`<div class="fo-cx">${TT('ลิงก์ถาวร · เห็นเฉพาะ Admin','Permanent link · Admin only')}</div>`:''}
   <div class="fo-ca"><button type="button" class="btn p sm" data-fov="${k}|${b}">${TT('ดูคำตอบ','View answers')}</button><button type="button" class="btn sm" data-fonl="${k}|${b}">${TT('+ สร้างลิงก์','+ New link')}</button></div></div>`};
  const has=(k,b)=>all.some(f=>f.kind===k&&f.brand===b),okB=b=>!bf||b===bf,okQ=(k,b)=>!q||(kn(k)+' '+b).toLowerCase().includes(q);
@@ -4579,9 +4579,9 @@ function secs(f,ans){ans=ans.filter(a=>String(a.v==null?'':a.v).trim()!=='');if(
   const x={...a,l};let k;
   if(f.source!=='jotform'){k=Object.keys(KEYSEC).find(p=>a.k===p||(p.endsWith('_')&&String(a.k).startsWith(p)));k=k?KEYSEC[k]:'oth'}
   else{k=l==='รายการสินค้า'?'gds':l==='ยอมรับเงื่อนไข'?'oth':jfSec(a.l||'',cur,f.kind);cur=k==='oth'?cur:k}add(k,x)});
- if(ans.some(a=>a.s)){const G=new Map();ans.forEach(a=>{const t=TT(a.s||'',a.se||a.s||'');if(!G.has(t))G.set(t,[]);G.get(t).push(a)});return [...G].map(([t,L])=>`<section class="fo-sec"><h4>${H(t||TT('คำตอบ','Answers'))}</h4><dl class="fo-dl">${L.map(a=>`<div><dt>${H(TT(a.l,a.e||a.l))}</dt><dd>${val(a.v)}</dd></div>`).join('')}</dl></section>`).join('')}
+ if(ans.some(a=>a.s)){const G=new Map();ans.forEach(a=>{const t=TT(a.s||'',a.se||a.s||'');if(!G.has(t))G.set(t,[]);G.get(t).push(a)});return [...G].map(([t,L])=>`<section class="fo-sec"><h4${t?' data-notr':''}>${H(t||TT('คำตอบ','Answers'))}</h4><dl class="fo-dl">${L.map(a=>`<div><dt data-notr>${H(TT(a.l,a.e||a.l))}</dt><dd data-notr>${val(a.v)}</dd></div>`).join('')}</dl></section>`).join('')}
  const ord=['per','app','clm','cd','cus','trn','shp','rcv','gds','co','ct','tm','ans','oth'];
- return ord.filter(k=>B.has(k)).map(k=>`<section class="fo-sec"><h4>${H(TT(SECN[k][0],SECN[k][1]))}</h4><dl class="fo-dl">${B.get(k).map(a=>{const w=/^[\[{]/.test(String(a.v).trim());return `<div${w?' class="fo-w"':''}><dt>${H(f.source==='jotform'?lab(a.l):TT(a.l,a.e||a.l))}</dt><dd>${val(a.v)}</dd></div>`}).join('')}</dl></section>`).join('')}
+ return ord.filter(k=>B.has(k)).map(k=>`<section class="fo-sec"><h4>${H(TT(SECN[k][0],SECN[k][1]))}</h4><dl class="fo-dl">${B.get(k).map(a=>{const w=/^[\[{]/.test(String(a.v).trim());return `<div${w?' class="fo-w"':''}><dt${f.source==='jotform'?'':' data-notr'}>${H(f.source==='jotform'?lab(a.l):TT(a.l,a.e||a.l))}</dt><dd data-notr>${val(a.v)}</dd></div>`}).join('')}</dl></section>`).join('')}
 const FO_GAS='https://script.google.com/macros/s/AKfycbzdkXD-47WaWAQxOZUmz4Vdo6-fBPz1Lm5OA-ZJVgd2R6FtAGjN3AK-Gb1D6QqUQlOH/exec',IMC={};
 const IMP={},IMD={},GQ={};
 const fdid=u=>{const m=/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/.exec(String(u||''));return m?m[1]:null};
@@ -4745,14 +4745,14 @@ const FBTB={up:'<path d="M12 19V5M6 11l6-6 6 6"/>',dn:'<path d="M12 5v14M6 13l6 
 const fbSv=(k,n)=>`<svg viewBox="0 0 24 24" width="${n||16}" height="${n||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FBTB[k]}</svg>`;
 function fbBody(x){const op=(x.options||[]).filter(v=>String(v).trim()),box=(c,t)=>`<div class="fbx-fk ${c||''}">${t||''}</div>`;
  switch(x.type){case'textarea':return box('fbx-ta');case'tel':return `<div class="fbx-row">${box('fbx-cc','+66')}${box('','')}</div>`;case'addr':return `<div class="fbx-g2">${box()}${box()}${box()}${box()}</div>`;
- case'select':case'multi':return `<div class="fbx-ops">${(op.length?op:['—']).map(v=>`<span class="fbx-op"><i class="${x.type==='multi'?'sq':'rd'}"></i>${H(v)}</span>`).join('')}</div>`;
- case'file':return box('fbx-dz',fbIc('file')+' '+TT('แนบไฟล์','Attach file'));case'sign':return box('fbx-dz fbx-sg',fbIc('sign')+' '+TT('ลายเซ็น','Signature'));case'check':return `<span class="fbx-op"><i class="sq"></i>${H(x.label||'')}</span>`;
+ case'select':case'multi':return `<div class="fbx-ops">${(op.length?op:['—']).map(v=>`<span class="fbx-op"><i class="${x.type==='multi'?'sq':'rd'}"></i><span data-notr>${H(v)}</span></span>`).join('')}</div>`;
+ case'file':return box('fbx-dz',fbIc('file')+' '+TT('แนบไฟล์','Attach file'));case'sign':return box('fbx-dz fbx-sg',fbIc('sign')+' '+TT('ลายเซ็น','Signature'));case'check':return `<span class="fbx-op"><i class="sq"></i><span data-notr>${H(x.label||'')}</span></span>`;
  case'date':return box('fbx-sm','dd/mm/yyyy');
  case'terms':{const tx=x.std===0?String(x.text||'').trim():'';return `${box('fbx-ta',H(tx?tx.slice(0,90)+(tx.length>90?'…':''):TT('ข้อตกลงมาตรฐานของแบรนด์','Brand standard terms')))}<span class="fbx-op"><i class="sq"></i>${TT('ข้าพเจ้าได้อ่านและยอมรับข้อตกลงและเงื่อนไข','I have read and accept the terms')}</span>`}
  case'items':return `<div class="fbx-ops">${['Description','Qty','Unit','W','L','H','Weight','CBM'].map(v=>`<span class="fbx-op">${v}</span>`).join('')}</div>${box('fbx-sm','+ '+TT('เพิ่มสินค้า','Add item'))}`;default:return box()}}
 function fbCard(x,i){const t=fbTy(x.type),sel=i===FB.sel,mp=x.map&&!fbNoMap(x.type)?FMAP.find(m=>m[0]===x.map):null;
- if(x.type==='page')return `<div class="fbx-it fbx-pg${sel?' on':''}" data-i="${i}" draggable="true"><span class="fbx-gp">${fbSv('grip')}</span><span class="fbx-pgl">${fbIc('page')}${H(x.label||TT('หน้าใหม่','New page'))}</span>${sel?fbTools(i):''}</div>`;
- const ttl=x.type==='head'?`<b class="fbx-hd">${H(x.label||TT('หัวข้อ','Heading'))}</b>`:`<b>${H(x.label||TT('คำถามใหม่','New question'))}${x.req?' <span class="rq">*</span>':''}</b>`;
+ if(x.type==='page')return `<div class="fbx-it fbx-pg${sel?' on':''}" data-i="${i}" draggable="true"><span class="fbx-gp">${fbSv('grip')}</span><span class="fbx-pgl">${fbIc('page')}${x.label?`<span data-notr>${H(x.label)}</span>`:TT('หน้าใหม่','New page')}</span>${sel?fbTools(i):''}</div>`;
+ const ttl=x.type==='head'?`<b class="fbx-hd">${x.label?`<span data-notr>${H(x.label)}</span>`:TT('หัวข้อ','Heading')}</b>`:`<b>${x.label?`<span data-notr>${H(x.label)}</span>`:TT('คำถามใหม่','New question')}${x.req?' <span class="rq">*</span>':''}</b>`;
  return `<div class="fbx-it${sel?' on':''}" data-i="${i}" draggable="true"><span class="fbx-gp">${fbSv('grip')}</span><div class="fbx-ib"><div class="fbx-ih">${ttl}${x.label_en?`<span class="fbx-en">${H(x.label_en)}</span>`:''}${mp?`<span class="fbx-mp">${fbSv('lk',12)}${H(TT(mp[1],mp[2]))}</span>`:''}<span class="fbx-ty">${H(TT(t[1],t[2]))}</span></div>${x.type==='head'||x.type==='check'?(x.type==='check'?fbBody(x):''):fbBody(x)}</div>${sel?fbTools(i):''}</div>`}
 function fbTools(i){const b=(k,a,l,dis)=>`<button type="button" class="fbx-tb" data-fbt="${a}" aria-label="${l}" title="${l}"${dis?' disabled':''}>${fbSv(k)}</button>`;return `<div class="fbx-tools">${b('up','-1',TT('เลื่อนขึ้น','Move up'),!i)}${b('dn','1',TT('เลื่อนลง','Move down'),i>=FB.items.length-1)}${b('cp','cp',TT('ทำซ้ำ','Duplicate'))}${b('rm','rm',TT('ลบคำถาม','Delete'))}</div>`}
 function fbHead(){const f=$('fbf'),k={'CPL-Inter':'cplinter','CPLEx':'cplex','CLMV':'clmv','IMTH':'imthai'}[f.brand.value],L=typeof LOGOS!=='undefined'&&LOGOS[k];
@@ -6238,8 +6238,7 @@ ${CLF.warn('ตู้ที่รับออกจากท่าเรือ�
 <div class="clfx">CBM = กว้าง (ม.) × ยาว (ม.) × สูง (ม.) × จำนวนกล่อง</div>
 <h3>ตัวอย่าง</h3><p>กล่อง 60 × 50 × 40 ซม. จำนวน 20 กล่อง</p><ol><li>แปลงเป็นเมตร: 0.6 × 0.5 × 0.4</li><li>ปริมาตรต่อกล่อง = 0.12 CBM</li><li>รวม 20 กล่อง = <b>2.4 CBM</b></li></ol>
 ${CLF.cards([['📏','ซม. → ม.',['หาร 100 ก่อนคูณ','60 ซม. = 0.6 ม.']],['🧮','ซม.³ → CBM',['คูณทั้งหมดเป็น ซม. แล้วหาร 1,000,000']],['⚖️','W/M',['1 CBM เทียบเท่า 1,000 กก.','คิดค่าที่มากกว่า']]],'3 อย่างที่ต้องจำ')}
-<h3>W/M คืออะไร</h3><p>ทางเรือ LCL คิดเงินแบบ <b>Weight or Measurement</b> คือเทียบระหว่าง CBM กับน้ำหนักเป็นตัน (1,000 กก. = 1) แล้วคิดตามค่าที่มากกว่า เช่น สินค้า 2.4 CBM หนัก 800 กก. จะคิดที่ 2.4 แต่ถ้าหนัก 3,000 กก. จะคิดที่ 3</p>
-${CLF.tip('ใช้เครื่องคำนวณในแถบ "คำนวณ" ของเว็บนี้ช่วยได้ ไม่ต้องคิดมือทุกครั้ง')}`},
+<h3>W/M คืออะไร</h3><p>ทางเรือ LCL คิดเงินแบบ <b>Weight or Measurement</b> คือเทียบระหว่าง CBM กับน้ำหนักเป็นตัน (1,000 กก. = 1) แล้วคิดตามค่าที่มากกว่า เช่น สินค้า 2.4 CBM หนัก 800 กก. จะคิดที่ 2.4 แต่ถ้าหนัก 3,000 กก. จะคิดที่ 3</p>`},
  {id:'c2l5',t:'Sea Freight แบบ LCL',m:6,h:`<p><b>LCL (Less than Container Load)</b> คือการส่งสินค้าทางเรือแบบรวมตู้ ลูกค้าหลายรายแชร์ตู้เดียวกัน คิดเงินตามปริมาตร (CBM) หรือน้ำหนัก แล้วแต่อย่างไหนมากกว่า</p>${CLF.cont()}
 ${CLF.tip('สินค้าน้อยกว่าประมาณ 15 CBM มักคุ้มกว่าถ้าใช้ LCL ถ้ามากกว่านั้น ลองเทียบราคากับตู้ FCL 20\'')}
 <h3>ขั้นตอนการส่ง LCL</h3>${CLF.flow(['รับสินค้า','รวมตู้ที่|CFS','ส่งทางเรือ','แยกตู้|ปลายทาง','ส่งถึง|ลูกค้า'],'CFS (Container Freight Station) คือโกดังที่รวมและแยกสินค้าก่อนและหลังเข้าตู้')}
@@ -6346,8 +6345,7 @@ ${CLF.tip('LCL ส่วนใหญ่มีขั้นต่ำ 1 CBM ถ้�
  {id:'c6l4',t:'ตัวอย่างคำนวณค่าส่ง',m:5,h:`<h3>ตัวอย่าง · ส่งกล่อง 3 ใบ ทาง Courier</h3><p>กล่องขนาด 50×40×40 ซม. หนักใบละ 8 กก. ตัวหาร 5,000</p><ol><li>ปริมาตรต่อกล่อง = 50×40×40 = 80,000 ซม³</li><li>น้ำหนักตามปริมาตร = 80,000 ÷ 5,000 = <b>16 กก./กล่อง</b></li><li>เทียบน้ำหนักจริง 8 กก. → ใช้ 16 กก.</li><li>รวม 3 กล่อง = <b>48 กก.</b> ใช้เรท 48 กก. หรือปัดขึ้นตามขั้นของผู้ให้บริการ</li></ol>
 ${CLF.flow(['วัด ก×ย×ส','÷ ตัวหาร','เทียบ|น้ำหนักจริง','เลือก|ค่าที่มากกว่า','× เรท|ต่อกก.'])}
 ${CLF.tip('ถ้าลูกค้าแพ็กกล่องใหม่ให้เล็กลงหรือรวมกล่อง น้ำหนักตามปริมาตรจะลดลง ช่วยประหยัดได้มาก เป็นคำแนะนำที่ลูกค้าชอบ')}
-${CLF.warn('ผู้ให้บริการส่วนใหญ่ปัดน้ำหนักขึ้นทีละ 0.5 กก. และวัดขนาดใหม่ที่ศูนย์คัดแยก ถ้าลูกค้าแจ้งขนาดผิด จะโดนเรียกเก็บส่วนต่างภายหลัง')}
-<p>ใช้แถบ <b>คำนวณ</b> ของเว็บนี้คำนวณให้อัตโนมัติได้</p>`}],
+${CLF.warn('ผู้ให้บริการส่วนใหญ่ปัดน้ำหนักขึ้นทีละ 0.5 กก. และวัดขนาดใหม่ที่ศูนย์คัดแยก ถ้าลูกค้าแจ้งขนาดผิด จะโดนเรียกเก็บส่วนต่างภายหลัง')}`}],
  Q:[['Chargeable weight คืออะไร',['น้ำหนักจริงเสมอ','น้ำหนักตามปริมาตรเสมอ','ค่าที่มากกว่าระหว่างน้ำหนักจริงกับตามปริมาตร','ค่าเฉลี่ย'],2,'ใช้ค่าที่มากกว่า'],['กล่อง 60×50×40 ซม. ตัวหาร 6,000 น้ำหนักตามปริมาตรเท่าไร',['12 กก.','20 กก.','24 กก.','30 กก.'],1,'120,000 ÷ 6,000 = 20'],['LCL สินค้า 1.5 CBM หนัก 2,400 กก. คิดที่เท่าไร',['1.5 RT','2.4 RT','3.9 RT','1 RT'],1,'2.4 ตัน มากกว่า 1.5 CBM'],['ตัวหารยิ่งน้อย น้ำหนักตามปริมาตรจะเป็นอย่างไร',['น้อยลง','มากขึ้น','เท่าเดิม','เป็นศูนย์'],1,'หารด้วยตัวเลขน้อย ผลลัพธ์มาก'],['วิธีช่วยลูกค้าลดค่าส่งของเบาแต่ใหญ่',['แจ้งน้ำหนักต่ำกว่าจริง','แพ็กกล่องให้เล็กลง','ใช้ตัวหารเอง','แยกส่งทีละชิ้น'],1,'ลดปริมาตรช่วยลดน้ำหนักตามปริมาตร']]},
 {id:'c7',lv:'m',e:'🧾',t:'ภาษีนำเข้า HS Code และ VAT',L:[
  {id:'c7l1',t:'พิกัด HS Code คืออะไร',m:4,h:`<p><b>HS Code (Harmonized System)</b> คือรหัสจำแนกประเภทสินค้าที่ใช้ทั่วโลก 6 หลักแรกเป็นสากล ประเทศไทยใช้ <b>8 หลัก</b> ตามระบบพิกัดอาเซียน (AHTN) รหัสนี้กำหนดอัตราอากร และบอกว่าสินค้าต้องมีใบอนุญาตหรือไม่</p>
@@ -8572,5 +8570,10 @@ function cuJobOpen(jid){try{tab('HB')}catch(_){}let n=0;const go=()=>{const fr=$
 <style>#ads_wrap{position:relative}#ads_wrap .ads-sp{position:absolute;top:0;right:2px;display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:var(--mut,#6b7a8c);cursor:pointer}#ads_wrap .ads-sp input{width:15px;height:15px;margin:0;accent-color:#d93a3a;cursor:pointer}#ads_wrap .ads-sp input:checked+span{color:#d93a3a}</style>
 <style>body.r-sl #tL,body.r-sl #tPT{display:none!important}</style>
 <script>(function(){const _a=applyRoleUI;applyRoleUI=function(p){const r=_a.apply(this,arguments);const sl=!!(p&&p.role==='sales_lead');document.body.classList.toggle('r-sl',sl);if(sl){const vl=$('vL'),vp=$('vPT');if((vl&&!vl.classList.contains('hid'))||(vp&&!vp.classList.contains('hid'))){try{tab('HB')}catch(e){}}}return r};try{if(typeof profile!=='undefined'&&profile&&profile.role==='sales_lead')applyRoleUI(profile)}catch(e){}})();</script>
+<style>body.calc-off #tC,body.calc-off #tRS,body.calc-off #ngh_t,body.calc-off #vC,body.calc-off #vRS,body.calc-off .fqq{display:none!important}</style>
+<script>
+/* Calculator / Rate is parked until the core system settles (turn back on: remove the calc-off class) */
+(function(){document.body.classList.add('calc-off');const _t=tab;tab=function(k){if(document.body.classList.contains('calc-off')&&(k==='C'||k==='RS'))return;return _t.apply(this,arguments)}})();
+</script>
 </body>
 </html>
