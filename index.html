@@ -1536,7 +1536,7 @@ function onSave(e){
  if(!editId&&isBeta()&&!window.__qinCid){e.preventDefault();dupCheck(o).then(async d=>{if(!d.length){$('dlg').close();saveLead(editId,o);return}const c=await dupAsk(o,d);if(!c)return;$('dlg').close();if(c==='new')saveLead(editId,o);else actAdd(c,o)}).catch(()=>{$('dlg').close();saveLead(editId,o)});return}
  saveLead(editId,o);
 }
-async function del(id){if(!await ask('ลบ Lead นี้?\nลบแล้วกู้คืนไม่ได้',{t:'ยืนยันการลบ',te:'Confirm delete',ok:'ลบ Lead',oke:'Delete lead',danger:true}))return;const bk=rows;rows=rows.filter(x=>x.id!==id);SRX=SRX.filter(x=>x.id!==id);CLZ.delete(id);refresh();const{error}=await sb.from('leads').delete().eq('id',id);if(error){alert('ลบไม่สำเร็จ: '+error.message);rows=bk;reload()}else ltSync()}
+async function del(id){const bk=rows,bs=SRX,bz=CLZ.get&&CLZ.get(id);rows=rows.filter(x=>x.id!==id);SRX=SRX.filter(x=>x.id!==id);CLZ.delete(id);refresh();const go=await (window.undoBar?undoBar(TT('ลบ Lead แล้ว','Lead deleted')):Promise.resolve(true));if(!go){rows=bk;SRX=bs;if(bz&&CLZ.set)CLZ.set(id,bz);refresh();return}const{error}=await sb.from('leads').delete().eq('id',id);if(error){alert(TT('ลบไม่สำเร็จ ลองใหม่อีกครั้ง','Could not delete. Please try again.'));rows=bk;reload()}else ltSync()}
 const inLr=r=>{const a=$('lf').value,b=$('lt').value,d=r.date||'';return (!a||d>=a)&&(!b||d<=b)};
 const inVm=r=>{const m=$('vm').value;return !m||(r.date||'').slice(0,7)===m};
 let SRX=[],QZ=0;
@@ -2301,7 +2301,7 @@ function render(){
   .map(([a,b,k])=>`<div class="st clk${k&&(k==='fu'?LFU:!LFU&&fv===k)?' on':''}" data-lk="${k}" role="button" tabindex="0"><b>${N(b)}</b><span>${a}</span></div>`).join('');
  $('lfx').classList.toggle('hid',!($('q').value.trim()||($('qf')||{}).value||$('fs').value||($('fo')||{}).value||$('fc').value||$('fa').value||$('fm').value||($('fty')||{}).value||LFU));window.__LDONE=1;fuBadge();if(!$('vD').classList.contains('hid'))renderDash();fitWrap();document.querySelectorAll('#tb td').forEach(td=>{if(!td.querySelector('svg,button')&&!td.title)td.title=td.textContent.trim()});
  $('adsl').innerHTML=[...new Set(rows.map(r=>r.ads).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
- $('cl').innerHTML=[...new Set(rows.map(r=>r.country).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
+ $('cl').innerHTML=window.ctyOpts?ctyOpts():[...new Set(rows.map(r=>r.country).filter(Boolean))].map(v=>`<option value="${esc(v)}">`).join('');
 }
 async function exportXlsx(a,b){
  let from='',to='';
@@ -8615,6 +8615,40 @@ new MutationObserver(ms=>{ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.id!=='nvpo
  if(x)x.before(w);else n.append(w);i.value=typeof fuDays==='function'?fuDays():3}))}).observe(document.body,{childList:true});
 window.acOpen=()=>{const a=document.getElementById('acct');a&&a.click()};
 try{if(typeof profile!=='undefined'&&profile)foBadge()}catch(e){}
+})();
+</script>
+<style id="ux10b">
+input:user-invalid,select:user-invalid,textarea:user-invalid,input.xbad{border-color:var(--dgr,#dc2626)!important;box-shadow:0 0 0 3px rgba(220,38,38,.12)!important}
+.nf:has(input:user-invalid){border-radius:12px}
+#undob{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:1000;display:flex;align-items:center;gap:14px;background:#0e2238;color:#fff;border-radius:14px;padding:10px 10px 10px 18px;box-shadow:0 12px 32px rgba(15,23,42,.28);font-size:14px;transition:.2s}
+#undob.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#undob button{border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font:inherit;font-weight:600;padding:7px 14px;cursor:pointer}
+#undob button:hover{background:rgba(255,255,255,.24)}
+#undob i{display:block;height:3px;background:#7cc4ff;border-radius:2px;position:absolute;left:12px;right:12px;bottom:4px;transform-origin:left;animation:undoT linear forwards}
+@keyframes undoT{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+</style>
+<script>
+/* UX10 · undo instead of "are you sure", country picked from one list, red border as soon as a field is wrong */
+(function(){
+let cur=null;
+window.undoBar=function(msg,ms){ms=ms||6000;if(cur)cur.finish(true);let b=document.getElementById('undob');if(!b){b=document.createElement('div');b.id='undob';b.setAttribute('role','status');document.body.appendChild(b)}
+ return new Promise(res=>{let done=false;const finish=go=>{if(done)return;done=true;clearTimeout(t);b.classList.remove('on');cur=null;res(go)};
+  b.innerHTML=`<span>${msg}</span><button type="button">${TT('เลิกทำ','Undo')}</button><i style="animation-duration:${ms}ms"></i>`;
+  b.querySelector('button').onclick=()=>finish(false);requestAnimationFrame(()=>b.classList.add('on'));const t=setTimeout(()=>finish(true),ms);cur={finish}})};
+addEventListener('pagehide',()=>{if(cur)cur.finish(true)});
+/* countries: one list, Thai names; common ones first */
+let OPTS='';const CS='input[list="cl"],#fm_ input[data-k="country"],#fm_ input[name="cl_cty"],#dl2 input[data-k="c"]';let PAIRS=null;const PR=()=>PAIRS||(PAIRS=(()=>{const D=(typeof DIAL!=='undefined'?DIAL:[]).filter(d=>!/\//.test(d[1])).map(d=>[d[1],d[2]]),W=typeof WORLD==='function'?WORLD():[];const m=new Map();D.concat(W).forEach(([t,e])=>{if(!m.has(t))m.set(t,e)});return [...m]})());
+const ALL=()=>PR().map(p=>p[0]);
+const ALIAS={usa:'สหรัฐอเมริกา',us:'สหรัฐอเมริกา',america:'สหรัฐอเมริกา','สหรัฐฯ':'สหรัฐอเมริกา','อเมริกา':'สหรัฐอเมริกา',uk:'สหราชอาณาจักร',england:'สหราชอาณาจักร','อังกฤษ':'สหราชอาณาจักร',uae:'สหรัฐอาหรับเอมิเรตส์',korea:'เกาหลีใต้','เกาหลี':'เกาหลีใต้'};
+const ctyRes=q=>{q=String(q||'').trim();if(!q)return'';const l=q.toLowerCase();if(ALIAS[l])return ALIAS[l];const P=PR();let m=P.find(([t,e])=>t.toLowerCase()===l||String(e).toLowerCase()===l);if(!m)m=P.find(([t,e])=>t.toLowerCase().startsWith(l)||String(e).toLowerCase().startsWith(l));return m?m[0]:q};
+window.ctyOpts=()=>OPTS||(OPTS=ALL().map(v=>`<option value="${esc(v)}">`).join(''));
+const known=v=>ALL().includes(v);
+const ctyMark=(i,canon)=>{const v=i.value.trim();if(!v){i.classList.remove('xbad');i.setCustomValidity('');return true}const r=ctyRes(v);if(known(r)){if(canon&&i.value!==r)i.value=r;i.classList.remove('xbad');i.setCustomValidity('');return true}i.classList.add('xbad');i.setCustomValidity(TT('เลือกประเทศจากรายการ','Pick a country from the list'));return false};
+const ctyChk=e=>{const i=e.target;if(i&&i.matches&&i.matches(CS))ctyMark(i,true)};addEventListener('change',ctyChk,true);addEventListener('focusout',ctyChk,true);
+document.addEventListener('input',e=>{const i=e.target;if(i.matches&&i.matches(CS)){i.classList.remove('xbad');i.setCustomValidity('')}},true);
+const fm=document.getElementById('fm_');if(fm){new MutationObserver(()=>fm.querySelectorAll(CS).forEach(i=>{if(i.value.trim()&&document.activeElement!==i)ctyMark(i,false)})).observe(fm,{childList:true,subtree:true});
+ fm.addEventListener('submit',e=>{const bad=[...fm.querySelectorAll(CS)].filter(i=>i.offsetParent&&!ctyMark(i,true));if(bad.length){e.preventDefault();e.stopImmediatePropagation();bad[0].scrollIntoView({block:'center'});bad[0].focus();window.toast&&toast(TT('เลือกประเทศจากรายการ','Pick a country from the list'),true)}},true)}
+try{const c=document.getElementById('cl');if(c&&!c.children.length)c.innerHTML=ctyOpts()}catch(e){}
 })();
 </script>
 </body>
