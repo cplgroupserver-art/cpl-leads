@@ -1173,7 +1173,7 @@ function init(){
  fill($('fs'),OPT.status,'ทุก Status');fill($('fc'),OPT.channel,'ทุกช่องทาง');fill($('fm'),OPT.svc,'ทุกบริการ');
  let _qt;$('q').addEventListener('input',()=>{clearTimeout(_qt);_qt=setTimeout(()=>{render();qFetch()},160)});['fs','fo','fc','fa','fm','fty'].forEach(i=>$(i).addEventListener('input',render));$('fa').addEventListener('change',()=>{const v=$('fa').value;if(v&&$('rg').value!=='all'&&!rows.some(r=>r.team===team&&r.sales===v)){$('rg').value='all';$('rg').dispatchEvent(new Event('change'))}});
  f.status.addEventListener('change',toggleReason);f.fu_status.addEventListener('change',toggleReason);
- $('lfx').onclick=()=>{$('q').value='';if($('qf')){$('qf').value='';$('qf').dispatchEvent(new Event('change'))}['fs','fo','fc','fa','fm','fty'].forEach(i=>$(i).value='');LFU=false;try{SRX=[]}catch(e){}render()};$('cap').addEventListener('click',e=>{const b=e.target.closest('[data-lpg]');if(b&&!b.disabled){window.__LPG=+b.dataset.lpg;render();const t=$('tb').closest('.pn,.tw,table');if(t)t.scrollIntoView({block:'start'})}});$('tb').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;if(String(getSelection()))return;const tr=e.target.closest('tr[data-id]');if(tr)openForm(Number(tr.dataset.id))});
+ $('lfx').onclick=()=>{$('q').value='';if($('qf')){$('qf').value='';$('qf').dispatchEvent(new Event('change'))}['fs','fo','fc','fa','fm','fty'].forEach(i=>$(i).value='');LFU=false;try{SRX=[]}catch(e){}render()};$('cap').addEventListener('click',e=>{const b=e.target.closest('[data-lpg]');if(b&&!b.disabled){window.__LPG=+b.dataset.lpg;render();const t=$('tb').closest('.pn,.tw,table');if(t)t.scrollIntoView({block:'start'})}});$('tb').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,textarea'))return;if(String(getSelection()))return;const tr=e.target.closest('tr[data-id]');if(tr)(window.leadDrawer||openForm)(Number(tr.dataset.id))});
  $('add').onclick=()=>openForm();
  $('fm_').addEventListener('input',e=>{const t=e.target;if(t.dataset&&'dmy' in t.dataset){let v=t.value.replace(/\D/g,'').slice(0,8);t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v}markEmpty()});$('fm_').addEventListener('change',markEmpty);
  cgBind('cgf');cgBind('cgc',calc);$('tC').onclick=()=>tab('C');['cl_mode','cl_rate','cl_flat'].forEach(i=>$(i).oninput=calc);$('cl_q').addEventListener('input',calcPick);$('cl_clear').onclick=clClear;$('qsv').onclick=async()=>{if(!selId())return alert('เลือก Lead ก่อน');if(!CQ.qty)return alert('กรอกขนาด/น้ำหนักสินค้าก่อน');const ok=await recQuote();if(!ok)return alert('บันทึกไม่สำเร็จ');await calcSave(true)};$('fq_list').addEventListener('click',e=>{const b=e.target.closest('[data-ql]');if(!b)return;const id=b.closest('[data-q]').dataset.q,r=rows.find(x=>x.id===editId),q=((r&&r.detail&&r.detail.quotes)||[]).find(x=>x.id===id);if(!q)return;$('dlg').close();tab('C');const k=Object.keys(CLM).find(x=>CLM[x]===String(r.id));if(k){$('cl_q').value=k;calcPick()}qlLoad(q)});$('fq_list').addEventListener('change',async e=>{const t=e.target;if(!t.matches('[data-qs]'))return;const id=t.closest('[data-q]').dataset.q,r=rows.find(x=>x.id===editId);if(!r||!can(r))return;const qs=((r.detail&&r.detail.quotes)||[]).map(x=>x.id===id?{...x,st:t.value}:x),d={...(r.detail||{}),quotes:qs},{error}=await sb.from('leads').update({detail:d}).eq('id',r.id);if(!error)r.detail=d;else alert('บันทึกไม่สำเร็จ')});svcRender();bsInit();$('cl_remark').addEventListener('input',()=>{if(typeof CQ!=='undefined'&&CQ)try{drawQuote()}catch(e){console.error(e)}});
@@ -2282,7 +2282,7 @@ async function calcSave(q){const r=rows.find(x=>String(x.id)===selId());if(!r)re
 function openDetail(id){openForm(id);const d=$('dd');d.open=true;setTimeout(()=>d.scrollIntoView({block:'start',behavior:'smooth'}),60)}
 function fitWrap(){const w=document.querySelector('#vL .wrap');if(!w||w.offsetParent===null)return;const t=w.getBoundingClientRect().top+window.scrollY;w.style.maxHeight=Math.max(300,window.innerHeight-t-16)+'px'}
 window.addEventListener('resize',fitWrap);
-function leadRow(r,act){return `<tr${can(r)?` class="rw" data-id="${r.id}" title="คลิกเพื่อแก้ไข"`:''}>
+function leadRow(r,act){return `<tr${can(r)?` class="rw" data-id="${r.id}" title=""`:''}>
   <td${E(r.date)}>${esc(fmtD(r.date))}</td><td${E(r.ads)}>${esc(r.ads)}</td><td${E(r.name)}>${ltChip(r)} <b>${esc(r.name)}</b></td>
   <td${E(r.dir||r.country||r.svc.length||r.note)}><div class="dl2">${cinfo(r)}${r.note?`<div class="sub">${esc(r.note)}</div>`:''}</div></td>
   <td${E(r.channel)}><span class="chm">${chIcon(r.channel)}${((r.detail&&r.detail.ch2)||[]).map(c=>`<span class="ch2i">${chIcon(c,20)}</span>`).join('')}</span></td><td title="${r.fu?TT('ติดตาม: ','Follow-up: ')+fmtD(r.fu):''}"><span class="tag ${SC[dispSt(r)]||''}">${esc(dispSt(r))}</span>${r.team==='C'&&(r.detail||{}).temp&&typeof tpChip==='function'?' '+tpChip(r.detail.temp):''}${r.deal_amt||r.deal_date?`<div class="sub" style="margin-top:3px">${r.deal_amt?`<b>${N(r.deal_amt)} ฿</b>`:''}${r.deal_amt&&r.deal_date?' · ':''}${r.deal_date?esc(fmtD(r.deal_date)):''}${((r.detail&&r.detail.deals)||[]).length?' · +'+r.detail.deals.length:''}</div>`:''}</td>
@@ -2293,7 +2293,7 @@ function render(){
  const l=filtered(),t=today(),tr=rows.filter(r=>r.team===team&&inVm(r)&&inLr(r));buildSeg();
  const sig=[team,$('q').value,($('qf')||{}).value,$('fs').value,($('fo')||{}).value,$('fc').value,$('fa').value,$('fm').value,($('fty')||{}).value,LFU,$('lf').value,$('lt').value,$('vm').value].join('|');if(sig!==window.__LSIG){window.__LSIG=sig;window.__LPG=1}
  const PS=100,np=Math.max(1,Math.ceil(l.length/PS)),pg=window.__LPG=Math.min(Math.max(1,window.__LPG||1),np);
- $('tb').innerHTML=l.slice((pg-1)*PS,pg*PS).map(r=>leadRow(r)).join('');
+ $('tb').innerHTML=l.slice((pg-1)*PS,pg*PS).map(r=>leadRow(r)).join('');if(window.v2Count)v2Count(l.length);
  $('em').classList.toggle('hid',l.length>0);if(!l.length&&window.emLead)emLead();const pb=(t,p2,on,dis)=>`<button type="button" class="btn sm${on?' p':''}" data-lpg="${p2}"${dis?' disabled':''}>${t}</button>`,ps=[];for(let k=1;k<=np;k++)if(k===1||k===np||Math.abs(k-pg)<=1)ps.push(k);else if(ps[ps.length-1]!=='…')ps.push('…');
  $('cap').innerHTML=l.length?`<span>${TT('แสดง','Showing')} ${N((pg-1)*PS+1)}–${N(Math.min(pg*PS,l.length))} ${TT('จาก','of')} ${N(l.length)}</span>${np>1?`<span class="lpg">${pb('‹',pg-1,0,pg===1)}${ps.map(k=>k==='…'?'<span>…</span>':pb(k,k,k===pg)).join('')}${pb('›',pg+1,0,pg===np)}</span>`:''}`:'';
  const n=s=>tr.filter(r=>effS(r)===s).length,due=tr.filter(r=>r.fu&&r.fu<=t&&![ST_Y,ST_N].includes(effS(r))).length;
@@ -8294,6 +8294,7 @@ document.addEventListener('paste',e=>{const g=jgEl();if(!g||e.target!==g||JGS.ed
 document.addEventListener('copy',e=>{const g=jgEl();if(!g||e.target!==g||JGS.ed||!JGS.sel)return;const id=JGS.rows[JGS.sel.r],R=id&&jgR(id),c=JGS.C[JGS.sel.c];if(!R||!c)return;e.preventDefault();e.clipboardData.setData('text/plain',jgTxtPlain(R,c))});
 addEventListener('scroll',()=>{const p=document.querySelector('.jg-pop');if(p&&JGS.ed){const cell=jgCell(JGS.sel.r,JGS.sel.c);if(cell)jgPop(cell,JGS.ed.O||[],JGS.ed.hi)}},true);
 document.head.insertAdjacentHTML('beforeend',`<style>
+.fgbar>.fg-per{order:-1}.fgbar>.fg-search,.fgbar>.fg-q,.fgbar>.fg:has(.qbox),.fgbar>.fg:has(input[type=search]){order:-2}
 .jg-vt{display:inline-flex;background:var(--fld,#eef3f9);border-radius:12px;padding:3px;gap:2px}
 .jg-vt button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--mu);cursor:pointer}
 .jg-vt button.on{background:#fff;color:var(--pr,#0082c0);box-shadow:0 1px 3px rgba(14,34,56,.12)}
@@ -8923,6 +8924,58 @@ document.getElementById('fbk_f').addEventListener('submit',async e=>{e.preventDe
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.id!=='nvpop')return;const x=n.querySelector('.np-x');const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.className='np-fb';
  b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg><span>${TT('แจ้งปัญหา','Report a problem')}</span>`;
  b.onclick=e=>{e.stopPropagation();n.remove();fbOpen()};if(x)x.before(b);else n.append(b)}))).observe(document.body,{childList:true});
+})();
+</script>
+<style id="v2lead">
+.fgbar>.fg-per{order:-1}.fgbar>.fg-search,.fgbar>.fg-q,.fgbar>.fg:has(.qbox),.fgbar>.fg:has(input[type=search]){order:-2}
+#vL .lhd{justify-content:flex-start!important}#vL .lhd .v2t{display:flex;align-items:baseline;gap:8px;margin-right:14px;white-space:nowrap}#vL .lhd .v2t b{font-size:20px;font-weight:700;color:var(--tx)}#vL .lhd .v2t span{font-size:13.5px;color:var(--mu)}#vL .lhd #seg{margin-right:auto!important}
+#vL #stats{display:flex!important;gap:0!important;margin-bottom:14px}
+#vL #stats .st{flex:1;min-width:0;border:0!important;border-radius:0!important;box-shadow:none!important;background:#f2f6fa;padding:9px 18px 9px 30px!important;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%,16px 50%);margin-left:-10px;transition:background .15s}
+#vL #stats .st:first-child{margin-left:0;padding-left:18px!important;clip-path:polygon(0 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,0 100%);border-radius:12px 0 0 12px!important}
+#vL #stats .st:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,16px 50%)}
+#vL #stats .st::before{display:none!important}#vL #stats .st:hover{background:#e7eef6}
+#vL #stats .st b{font-size:20px!important;line-height:1.25;display:flex;align-items:center;gap:8px}#vL #stats .st span{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#vL #stats .st.on{background:linear-gradient(135deg,var(--br),var(--pr))!important}#vL #stats .st.on b,#vL #stats .st.on span,#vL #stats .st.on svg{color:#fff!important}
+.v2ov{position:fixed;inset:0;background:rgba(14,34,56,.38);z-index:70;opacity:0;transition:opacity .18s}.v2ov.on{opacity:1}
+.v2dr{position:fixed;top:0;right:0;bottom:0;width:min(62vw,980px);min-width:560px;background:var(--bg,#f4f7fa);box-shadow:-12px 0 40px rgba(14,34,56,.25);z-index:71;display:flex;flex-direction:column;gap:12px;padding:16px 20px;overflow:auto;transform:translateX(100%);transition:transform .2s}.v2dr.on{transform:none}.v2dr.full{width:calc(100vw - var(--hbl,96px));min-width:0}
+.v2dr .xb{position:absolute;top:14px;right:16px;width:36px;height:36px;border-radius:10px;border:1px solid var(--bd);background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--mu);cursor:pointer}.v2dr .xb2{right:60px}
+.v2c{background:var(--card);border:1px solid var(--bd);border-radius:16px}
+.v2h{display:flex;gap:14px;align-items:flex-start;padding:18px 104px 16px 18px}.v2av{width:52px;height:52px;border-radius:14px;background:#e0f3fc;color:#0082c0;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex:none}
+.v2h h2{margin:0 0 6px;font-size:20px;line-height:1.3}.v2tags{display:flex;flex-wrap:wrap;gap:6px}.v2tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:600;background:#eef2f6;color:#4a5b6e}
+.v2acts{display:flex;gap:8px;padding:0 18px 16px;flex-wrap:wrap}.v2acts .btn{display:inline-flex;align-items:center;gap:7px}
+.v2kv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--bd)}.v2kv>div{padding:12px 16px;border-right:1px solid var(--bd);min-width:0}.v2kv>div:last-child{border-right:0}
+.v2kv span,.v2g span{display:block;font-size:12px;color:var(--mu)}.v2kv b,.v2g b{display:block;font-size:14.5px;font-weight:600;overflow-wrap:anywhere}.v2red{color:var(--er,#b42318)!important}
+.v2s{padding:16px 18px}.v2s+.v2s{border-top:1px solid var(--bd)}.v2s h4{margin:0 0 12px;font-size:14px;display:flex;align-items:center;gap:8px;color:var(--tx)}.v2s h4 svg{color:var(--mu)}
+.v2g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 16px}.v2g>div{min-width:0}.v2g .w2{grid-column:span 2}.v2g .w4{grid-column:1/-1}
+@media(max-width:1100px){.v2kv{grid-template-columns:repeat(3,minmax(0,1fr))}.v2g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<script>
+(function(){
+const I=(p,w)=>`<svg viewBox="0 0 24 24" width="${w||16}" height="${w||16}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const P={x:'<path d="M6 6l12 12M18 6L6 18"/>',full:'<path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>',ed:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',ok:'<path d="M20 6L9 17l-5-5"/>',fo:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',us:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/>',cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',bt:'<path d="M3 12h18M12 3v18"/>'};
+const v=x=>x==null||x===''?'—':esc(String(x));
+const kv=(l,x,c)=>`<div><span>${l}</span><b${c?' class="v2red"':''}>${x}</b></div>`;
+function addTitle(){const h=document.querySelector('#vL .lhd');if(!h||h.querySelector('.v2t'))return;const t=document.createElement('div');t.className='v2t';t.innerHTML=`<b>Lead</b><span id="v2lc"></span>`;h.prepend(t)}
+window.v2Count=n=>{addTitle();const e=document.getElementById('v2lc');if(e)e.textContent='· '+N(n)+' '+TT('รายการ','items')};
+function close(){const d=document.querySelector('.v2dr'),o=document.querySelector('.v2ov');if(d)d.classList.remove('on');if(o)o.classList.remove('on');setTimeout(()=>{d&&d.remove();o&&o.remove()},200)}
+window.leadDrawer=id=>{const r=rows.find(x=>x.id===id);if(!r)return openForm(id);close();
+ const dt=r.detail||{},ph=dt.p0||dt.ph||r.phone||'',em=dt.em||dt.email||'',t=today(),fu=r.fu||'',st=effS(r),lt=typeof ltOf==='function'?ltOf(r):'',ltn=(typeof LTN!=='undefined'&&LTN[lt])?TT(LTN[lt][0],LTN[lt][1]):'';
+ const temp=dt.temp||'',tc={Hot:'#e5484d',Warm:'#d08a2a',Cold:'#1d7fd6'}[temp];
+ const stc=st===ST_Y?['#dff4ea','#11794a']:st===ST_N?['#fde6e3','#b42318']:['#fdf1dc','#a35a00'];
+ const tags=[ltn?`<span class="v2tag" style="background:#e0f3fc;color:#0072ac">${esc(ltn)}</span>`:'',r.brand?`<span class="v2tag">${esc(r.brand)}</span>`:'',r.ads?`<span class="v2tag">${esc(r.ads)}</span>`:'',temp&&tc?`<span class="v2tag" style="color:${tc}"><i style="width:8px;height:8px;border-radius:50%;background:${tc};display:inline-block"></i>${esc(temp)}</span>`:'',`<span class="v2tag" style="background:${stc[0]};color:${stc[1]}">${esc(TT(st,st))}</span>`].join('');
+ const ov=document.createElement('div');ov.className='v2ov';const d=document.createElement('aside');d.className='v2dr';d.setAttribute('role','dialog');
+ const jobOk=st===ST_Y&&r.team!=='C';
+ d.innerHTML=`<button type="button" class="xb" data-v2x aria-label="ปิด">${I(P.x,18)}</button><button type="button" class="xb xb2" data-v2f aria-label="เต็มหน้า">${I(P.full,16)}</button>
+ <div class="v2c"><div class="v2h"><div class="v2av">${esc((r.name||'?').trim().charAt(0).toUpperCase())}</div><div style="min-width:0"><h2>${esc(r.name||'-')}</h2><div class="v2tags">${tags}</div></div></div>
+ <div class="v2acts">${can(r)?`<button type="button" class="btn" data-v2e>${I(P.ed)}${TT('แก้ไข','Edit')}</button>`:''}${jobOk?`<button type="button" class="btn p" data-v2j>${I(P.ok)}${TT('ลงงานปิดการขาย','Log closing job')}</button>`:''}</div>
+ <div class="v2kv">${kv(TT('เบอร์โทร','Phone'),v(ph))}${kv(TT('ช่องทาง','Channel'),v(r.channel))}${kv('Sales',v(r.sales))}${kv(TT('วันที่รับ','Date'),v(fmtD(r.date)))}${kv(TT('นัดติดตามครั้งถัดไป','Next follow-up'),fu?esc(fmtD(fu))+(fu<t&&st!==ST_Y?' · '+TT('เลยกำหนด','overdue'):''):'—',fu&&fu<t&&st!==ST_Y)}</div></div>
+ <div class="v2c"><div class="v2s"><h4>${I(P.us)}${TT('ข้อมูลติดต่อ','Contact')}</h4><div class="v2g">${kv(TT('อีเมล','Email'),v(em))}${kv(TT('เลขผู้เสียภาษี','Tax ID'),v(r.tax_id||dt.tax||''))}${kv(TT('ทีม','Team'),v((typeof TEAMS!=='undefined'&&TEAMS[r.team])||r.team))}${kv('Brand',v(r.brand))}</div></div>
+ <div class="v2s"><h4>${I(P.box)}${TT('สิ่งที่สนใจ','Interest')}</h4><div class="v2g"><div class="w2"><span>${TT('บริการ / ประเทศ','Service / Country')}</span><b>${typeof cinfo==='function'?cinfo(r)||'—':'—'}</b></div>${kv('Ads',v(r.ads))}${kv(TT('โปรโมชัน','Promotion'),v(r.promo))}${r.note?`<div class="w4"><span>${TT('หมายเหตุ','Note')}</span><b style="font-weight:500;white-space:pre-wrap" data-notr>${esc(r.note)}</b></div>`:''}</div></div>
+ <div class="v2s"><h4>${I(P.cal)}${TT('การติดตาม','Follow-up')}</h4><div class="v2g">${kv(TT('สถานะ','Status'),v(TT(r.status,r.status)))}${kv(TT('สถานะการติดตาม','Follow-up status'),v(r.fu_status))}${kv(TT('วันนัดติดตามครั้งถัดไป','Next follow-up date'),fu?esc(fmtD(fu)):'—',fu&&fu<t&&st!==ST_Y)}${st===ST_N?kv(TT('เหตุผลที่ยังไม่สนใจ','Reason'),v(r.reason)):''}${r.deal_amt?kv(TT('ยอดที่ปิดได้','Closed amount'),'฿ '+Number(r.deal_amt).toLocaleString('en-US',{maximumFractionDigits:2})):''}${r.deal_date?kv(TT('วันที่ปิดการขาย','Closed date'),esc(fmtD(r.deal_date))):''}</div></div></div>`;
+ document.body.append(ov,d);requestAnimationFrame(()=>{ov.classList.add('on');d.classList.add('on')});
+ ov.onclick=close;d.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-v2x'))return close();if(b.hasAttribute('data-v2f'))return d.classList.toggle('full');if(b.hasAttribute('data-v2e')){close();return openForm(id)}if(b.hasAttribute('data-v2j')){close();return lfJobOpen(r)}})};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.v2dr.on')&&!document.querySelector('dialog[open]'))close()});
+addTitle();
 })();
 </script>
 </body>
