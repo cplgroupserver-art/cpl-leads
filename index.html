@@ -8143,8 +8143,181 @@ function pageJob(){
  return ``+
  kpi([[N(bl.length),'งาน','','job|all'],[B(sum),'รายได้สุทธิ','','job|all'],[N(pend(bl).length),'ค้างชำระ',pend(bl).length?'var(--dgr)':'','job|p'],[N(bl.filter(j=>!j.lead).length),'ยังไม่ผูก Lead','','job|nl']])+
  `<div style="margin-top:14px">${perBar()}</div>
- <div class="pn" style="padding:6px 8px"><div class="scroll"><table class="jt jt2"><thead><tr><th>Close Date</th><th>Job No.</th><th>ลูกค้า</th>${sc?'<th>เซลล์</th>':''}<th class="n inc">รายได้</th><th>สถานะงาน</th><th>ชำระเงิน</th><th>ERP / Financial</th><th></th></tr></thead><tbody>${L.map(j=>`<tr class="rc" data-ej="${j.id}"><td>${j.close?fd(j.close):'—'}</td><td>${jnoB(j)}<div class="jmeta"><span class="code" style="--c:${SCOL(j.sv)}">${j.sv}</span></div></td><td class="nm"><b>${cusB(j)}</b><div class="jmeta">${ltTag(j)} ${c3h(j.cty)}${(j.br2||j.br)?` · ${esc(j.br2||j.br)}`:''}</div>${!sc&&j.as?`<div>${shTag(j)}</div>`:''}</td>${sc?`<td>${j.as?`<div>${esc(sNm(j.s))} Owner</div><span class="shr">${esc(sNm(j.as))} Assistant</span>`:esc(sNm(j.s))}</td>`:''}<td class="n inc">${j.inc?NM(j.inc):'—'}${j.as&&j.inc?`<div class="split">Net · ${NM(share$(j))}</div>`:''}</td><td><button class="jst ${STC[j.st]}" data-adv="${j.id}">${j.st}</button></td><td><button class="pay ${j.pay}" data-pay="${j.id}">${j.pay==='d'?'ชำระแล้ว':'ค้างชำระ'}</button>${crTag(j)}</td><td><div class="stk2">${erpCell(j)}${finCell(j)}</div></td><td><button class="btn sm" data-ej="${j.id}">${j.inc?'แก้ไข':'ใส่ยอด'}</button></td></tr>`).join('')||`<tr><td colspan="14" class="empty">ไม่มีงาน</td></tr>`}</tbody></table></div></div>`;
+ ${JGV==='g'?jgHtml(L):`<div class="pn" style="padding:6px 8px"><div class="scroll"><table class="jt jt2"><thead><tr><th>Close Date</th><th>Job No.</th><th>ลูกค้า</th>${sc?'<th>เซลล์</th>':''}<th class="n inc">รายได้</th><th>สถานะงาน</th><th>ชำระเงิน</th><th>ERP / Financial</th><th></th></tr></thead><tbody>${L.map(j=>`<tr class="rc" data-ej="${j.id}"><td>${j.close?fd(j.close):'—'}</td><td>${jnoB(j)}<div class="jmeta"><span class="code" style="--c:${SCOL(j.sv)}">${j.sv}</span></div></td><td class="nm"><b>${cusB(j)}</b><div class="jmeta">${ltTag(j)} ${c3h(j.cty)}${(j.br2||j.br)?` · ${esc(j.br2||j.br)}`:''}</div>${!sc&&j.as?`<div>${shTag(j)}</div>`:''}</td>${sc?`<td>${j.as?`<div>${esc(sNm(j.s))} Owner</div><span class="shr">${esc(sNm(j.as))} Assistant</span>`:esc(sNm(j.s))}</td>`:''}<td class="n inc">${j.inc?NM(j.inc):'—'}${j.as&&j.inc?`<div class="split">Net · ${NM(share$(j))}</div>`:''}</td><td><button class="jst ${STC[j.st]}" data-adv="${j.id}">${j.st}</button></td><td><button class="pay ${j.pay}" data-pay="${j.id}">${j.pay==='d'?'ชำระแล้ว':'ค้างชำระ'}</button>${crTag(j)}</td><td><div class="stk2">${erpCell(j)}${finCell(j)}</div></td><td><button class="btn sm" data-ej="${j.id}">${j.inc?'แก้ไข':'ใส่ยอด'}</button></td></tr>`).join('')||`<tr><td colspan="14" class="empty">ไม่มีงาน</td></tr>`}</tbody></table></div></div>`}`;
 }
+/* ---------- job grid (spreadsheet entry) ---------- */
+let JGV=(()=>{try{return localStorage.getItem('hbJobView')||'g'}catch(e){return 'g'}})(),JGS={w:{},nw:[],n:0,sel:null,ed:null,tm:{},busy:{},st:{},bad:{}};
+const jvTog=()=>`<span class="jg-vt" role="tablist"><button type="button" class="${JGV==='g'?'on':''}" data-jv="g"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg>ตาราง</button><button type="button" class="${JGV==='c'?'on':''}" data-jv="c"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/></svg>การ์ด</button></span>`;
+const jgEn=k=>{try{const a=c3(k).a;return a?new Intl.DisplayNames(['en'],{type:'region'}).of(a.toUpperCase()):''}catch(e){return ''}};
+const jgPr=s=>{let a=[];try{a=HB.promos(((SALES.find(x=>x.id===s)||{}).tm)||'')||[]}catch(e){}return a.map(x=>Array.isArray(x)?x:[x,x])};
+const jgBase=R=>R.close||R.open||TODAY;
+const jgCrd=R=>R.cr?(R.cdue?String(Math.round((Date.parse(R.cdue)-Date.parse(jgBase(R)))/864e5)):'c'):'';
+const JGP={wn:['#fdf1dc','#a35a00'],inf:['#e0f3fc','#0072ac'],ok:['#dff4ea','#11794a'],er:['#fde6e3','#b42318'],gy:['#eef2f6','#62768c']};
+const jgPill=(t,k)=>{const c=JGP[k]||JGP.gy;return `<span class="jg-pl" style="background:${c[0]};color:${c[1]}">${esc(t)}</span>`};
+function jgCols(){const sc=!isSales(),W=innerWidth,off=isSales()?isOffS(ROLE):false;const C=[
+ {k:'_',w:'34px'},
+ {k:'close',t:'Close Date',ty:'date',w:'94px'},
+ {k:'job',t:'Job No.',ty:'txt',w:'102px',rq:1,m:1},
+ {k:'cus',t:'Customer Name',ty:'cus',w:'minmax(130px,1fr)',rq:1},
+ ...(sc?[{k:'s',t:'Sales',ty:'sel',w:'88px',rq:1,o:()=>SALES.map(x=>[x.id,x.id,x.team||''])}]:[]),
+ {k:'sv',t:'Service',ty:'sel',w:'76px',rq:1,m:1,o:()=>SVC.map(k=>[k,k,['Domestic','Warehouse'].includes(svDir(k))?svDir(k):svDir(k)+' '+svType(k)])},
+ {k:'cty',t:'Country',ty:'sel',w:'112px',rq:1,o:()=>CC.map(k=>[k,c3(k).n,k+' '+jgEn(k)])},
+ {k:'st',t:'สถานะ Job',ty:'sel',w:'104px',o:()=>STA.map(k=>[k,k])},
+ {k:'inc',t:off?'ยอดขาย':'Income',ty:'num',w:'96px'},
+ ...(off?[{k:'pf',t:'กำไร',ty:'num',w:'90px'}]:[]),
+ {k:'as',t:'Assist',ty:'sel',w:'82px',o:R=>[['','—'],...SALES.filter(x=>x.id!==R.s).map(x=>[x.id,x.id,x.team||''])]},
+ {k:'pay',t:'ชำระเงิน',ty:'sel',w:'94px',o:()=>[['p','ค้างชำระ'],['d','ชำระแล้ว']]},
+ {k:'crd',t:'ชำระแบบ',ty:'sel',w:'110px',o:R=>{const a=[['','เงินสด / โอน'],...[7,15,30,45,60].map(d=>[String(d),'เครดิต '+d+' วัน'])],v=jgCrd(R);return v&&!a.some(x=>x[0]===v)?[...a,[v,v==='c'?'เครดิต':'เครดิต '+v+' วัน']]:a}},
+ {k:'promo',t:'Promotion',ty:'sel',w:'104px',o:R=>[['','—'],...jgPr(R.s)]},
+ {k:'awb',t:'AWB/BL No.',ty:'txt',w:'104px',m:1},
+ {k:'rm',w:'38px',ty:'rm'}];
+ const av=((document.getElementById('ct')||document.body).clientWidth||W)-40,px=c=>parseInt(c.w)||130,tot=()=>C.reduce((a,c)=>a+px(c),0);
+ for(const k of ['awb','promo','as','crd','pf','st']){if(tot()<=av)break;const i=C.findIndex(c=>c.k===k);if(i>=0)C.splice(i,1)}return C}
+const jgR=id=>JGS.w[id]||(String(id).startsWith('n')?JGS.nw.find(x=>x.id===id):null)||(()=>{const j=J.find(x=>String(x.id)===String(id));if(!j)return null;JGS.w[id]={...j,_edit:true,_job0:j.job,no:noN(j.no)};return JGS.w[id]})();
+function jgNew(){const sid=(!isSales()&&ROLE&&ROLE!=='HEAD'?ROLE:null)||meName()||(isSales()?ROLE:(SALES[0]||{}).id||'');const R={id:'n'+(++JGS.n),s:sid,cus:'',sv:'',cty:'',inc:'',net:'',no:'New',ch:'',br2:'',st:'PACKING',pay:'p',open:TODAY,close:'',awb:'',remark:'',as:'',lead:'',src:'',cid:null,promo:'',br:(SALES.find(x=>x.id===sid)||{}).br||'CPL-INTER',_edit:false};JGS.nw.push(R);return R}
+function jgTxt(R,c){const v=R[c.k];switch(c.k){
+ case 'close':return v?fd(v):'';case 'job':return R._edit?esc(v||''):(v?esc(v):`<span class="jg-ph">${esc(nextNo())}</span>`);
+ case 'cus':return esc(v||'');case 's':case 'as':return v?esc(v):(c.k==='as'?'<span class="jg-ph">—</span>':'');
+ case 'sv':return esc(v||'');case 'cty':return v?esc(c3(v).n):'';case 'st':return v?jgPill(v,STC[v]):'';
+ case 'inc':case 'pf':return v!==''&&v!=null&&!(c.k==='inc'&&!+v)?NM(+v):'';
+ case 'pay':return v==='d'?jgPill('ชำระแล้ว','ok'):jgPill('ค้างชำระ','wn');
+ case 'crd':{const d=jgCrd(R);return d===''?'เงินสด / โอน':d==='c'?'เครดิต':'เครดิต '+d+' วัน'}
+ case 'promo':return v?esc(v):'<span class="jg-ph">—</span>';case 'awb':return esc(v||'');}return ''}
+const JGI={ok:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',sv:'<svg class="jg-spin" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',er:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',nw:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',rm:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'};
+function jgRow(R,ri,C,blank){const id=blank?'_new':R.id,st=blank?'nw':(JGS.st[id]||(R._edit?'ok':'nw')),bad=JGS.bad[id]||[];
+ return `<div class="jg-r${blank?' jg-nw':''}" data-id="${esc(String(id))}">`+C.map((c,ci)=>{const cls=['jg-c'];if(c.ty==='sel')cls.push('jg-dd');if(c.ty==='num')cls.push('jg-n');if(c.m)cls.push('mono');if(bad.includes(c.k))cls.push('jg-bad');
+  if(c.k==='_')return `<div class="jg-c jg-ic jg-${st}" data-r="${ri}" data-c="${ci}">${JGI[st]||''}</div>`;
+  if(c.k==='rm')return `<div class="jg-c jg-ic" data-r="${ri}" data-c="${ci}">${blank?'':`<button type="button" class="jg-rm${R.remark?' has':''}${bad.includes('rm')?' jg-badb':''}" data-jrm="${esc(String(id))}" aria-label="Remark" title="${esc(R.remark||'Remark')}">${JGI.rm}</button>`}</div>`;
+  return `<div class="${cls.join(' ')}" data-r="${ri}" data-c="${ci}">${blank?(c.k==='cus'?'<span class="jg-add">พิมพ์ชื่อลูกค้า</span>':c.k==='job'?`<span class="jg-ph">${esc(nextNo())}</span>`:''):jgTxt(R,c)}</div>`}).join('')+`</div>`}
+function jgHtml(L){const C=jgCols(),tpl=C.map(c=>c.w).join(' ');JGS.L=L.map(j=>String(j.id));JGS.C=C;
+ const rows=[...JGS.L,...JGS.nw.filter(x=>!x._saved).map(x=>x.id)];JGS.rows=rows;
+ return `<div class="pn jg-wrap"><div class="jg" tabindex="0" style="--jgt:${tpl}"><div class="jg-r jg-h">${C.map(c=>`<div class="jg-c">${c.t?esc(c.t)+(c.rq?' <b class="rq">*</b>':''):''}</div>`).join('')}</div><div class="jg-b">${rows.map((id,i)=>jgRow(jgR(id),i,C)).join('')}${jgRow(null,rows.length,C,true)}</div></div></div>`}
+const jgEl=()=>document.querySelector('.jg');
+const jgCell=(r,c)=>{const g=jgEl();return g&&g.querySelector(`.jg-c[data-r="${r}"][data-c="${c}"]`)};
+function jgSel(r,c,nofocus){const g=jgEl();if(!g)return;const C=JGS.C,max=JGS.rows.length;r=Math.max(0,Math.min(max,r));c=Math.max(1,Math.min(C.length-1,c));g.querySelectorAll('.jg-c.on').forEach(x=>x.classList.remove('on'));JGS.sel={r,c};const el=jgCell(r,c);if(el){el.classList.add('on');el.scrollIntoView({block:'nearest'})}if(!nofocus)g.focus({preventScroll:true})}
+function jgPaint(id){const g=jgEl();if(!g)return;const i=JGS.rows.indexOf(String(id));if(i<0)return;const old=g.querySelector(`.jg-r[data-id="${CSS.escape(String(id))}"]`);if(!old)return;const R=jgR(id);if(!R)return;const t=document.createElement('div');t.innerHTML=jgRow(R,i,JGS.C);old.replaceWith(t.firstChild);if(JGS.sel&&JGS.sel.r===i){const el=jgCell(JGS.sel.r,JGS.sel.c);if(el)el.classList.add('on')}}
+function jgRebody(){const g=jgEl();if(!g)return;JGS.rows=[...JGS.L,...JGS.nw.filter(x=>!x._saved).map(x=>x.id)];g.querySelector('.jg-b').innerHTML=JGS.rows.map((id,i)=>jgRow(jgR(id),i,JGS.C)).join('')+jgRow(null,JGS.rows.length,JGS.C,true)}
+function jgMiss(R){const sc=!isSales(),m=[];if(!String(R.cus||'').trim())m.push('cus');if(sc&&!R.s)m.push('s');if(!R.sv)m.push('sv');if(!R.cty)m.push('cty');if(R.st==='ISSUE'&&!String(R.remark||'').trim())m.push('rm');if(R.cr&&!R.cdue)m.push('crd');return m}
+function jgQueue(id,now){clearTimeout(JGS.tm[id]);JGS.tm[id]=setTimeout(()=>jgSave(id),now?0:600)}
+async function jgSave(id){const R=jgR(id);if(!R)return;if(JGS.busy[id]){JGS.again=JGS.again||{};JGS.again[id]=1;return}
+ const m=jgMiss(R);JGS.bad[id]=m;if(m.length){JGS.st[id]='er';jgPaint(id);return}
+ JGS.st[id]='sv';jgPaint(id);JGS.busy[id]=1;let r;
+ try{r=await jobSave(R)}catch(e){r={err:'บันทึกไม่สำเร็จ'}}finally{JGS.busy[id]=0}
+ if(r.err){JGS.st[id]='er';JGS.bad[id]=r.fld==='jno'?['job']:[];jgPaint(id);toast(r.err);return}
+ const nj=r.nj;if(!R._edit){R._saved=1;JGS.nw=JGS.nw.filter(x=>x!==R);const i=JGS.rows.indexOf(id);delete JGS.st[id];delete JGS.bad[id];JGS.L.push(String(nj.id));JGS.w[nj.id]={...nj,_edit:true,_job0:nj.job,no:noN(nj.no)};JGS.st[nj.id]='ok';
+  const g=jgEl(),old=g&&g.querySelector(`.jg-r[data-id="${CSS.escape(id)}"]`);if(old)old.dataset.id=String(nj.id);if(i>=0)JGS.rows[i]=String(nj.id);if(JGS.ed&&JGS.ed.id===id)JGS.ed.id=String(nj.id);jgPaint(nj.id);{const b=g&&g.querySelector('.jg-r[data-id="_new"]');if(b){const t=document.createElement('div');t.innerHTML=jgRow(null,JGS.rows.length,JGS.C,true);b.replaceWith(t.firstChild)}}toast('ลงงาน '+r.no+' แล้ว')}
+ else{JGS.w[id]={...nj,_edit:true,_job0:nj.job,no:noN(nj.no)};JGS.st[id]='ok';JGS.bad[id]=[];jgPaint(id)}
+ if(JGS.again&&JGS.again[id]){JGS.again[id]=0;jgQueue(R._saved?nj.id:id)}}
+const jgDmy=v=>{v=String(v||'').trim();let m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/);if(m)return m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=v.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[1]+'-'+m[2]+'-'+m[3];m=v.replace(/\D/g,'');if(m.length===8)return m.slice(4)+'-'+m.slice(2,4)+'-'+m.slice(0,2);return null};
+function jgOpts(c,R){return (c.o?c.o(R):[]).map(x=>Array.isArray(x)?x:[x,x])}
+function jgMatch(c,R,t){t=String(t||'').trim().toLowerCase();if(!t)return null;const O=jgOpts(c,R);return (O.find(o=>String(o[0]).toLowerCase()===t||String(o[1]).toLowerCase()===t)||O.find(o=>String(o[1]).toLowerCase().startsWith(t)||String(o[0]).toLowerCase().startsWith(t))||O.find(o=>(o[1]+' '+(o[2]||'')).toLowerCase().includes(t))||[null])[0]}
+function jgSet(R,c,v){const k=c.k;
+ if(k==='close'){R.close=v||'';if(R.cr&&R.cdue){const d=+jgCrd(R);if(d)R.cdue=dAddI(jgBase(R),d)}}
+ else if(k==='inc'||k==='pf'){R[k]=v===''?'':pnum(v);if(k==='inc')R.net=R.as?(+R.inc||0)/2:(+R.inc||0)}
+ else if(k==='crd'){if(!v){R.cr=false;R.cdue=''}else{R.cr=true;R.cdue=v==='c'?R.cdue:dAddI(jgBase(R),+v)}}
+ else if(k==='s'){R.s=v;if(R.as===v)R.as='';const s=SALES.find(x=>x.id===v);if(s)R.br=s.br}
+ else R[k]=v}
+function jgCommit(val,move){const E=JGS.ed;if(!E)return;JGS.ed=null;const R=jgR(E.id),c=JGS.C[E.c];const pop=document.querySelector('.jg-pop');if(pop)pop.remove();
+ if(R&&val!==undefined){let v=val;if(c.ty==='date'){v=val===''?'':jgDmy(val);if(v===null)v=R.close}if(c.ty==='sel'){if(val===''&&!c.rq)v='';else if(val!==''){v=jgMatch(c,R,val);if(v==null)v=R[c.k]}else v=R[c.k]}
+  if(c.ty==='txt'||c.ty==='cus')v=String(val).trim();
+  const before=JSON.stringify(R);if(c.k==='cus'&&!E.pick&&v!==R.cus)R.cid=null;jgSet(R,c,v);if(c.k==='cus'&&E.pick)Object.assign(R,E.pick);if(JSON.stringify(R)!==before){JGS.bad[E.id]=(JGS.bad[E.id]||[]).filter(k=>k!==c.k);jgQueue(E.id)}}
+ jgPaint(E.id);if(move)jgSel(JGS.sel.r+(move==='d'?1:move==='u'?-1:0),JGS.sel.c+(move==='r'?1:move==='l'?-1:0));else jgSel(JGS.sel.r,JGS.sel.c)}
+function jgPop(cell,items,hi){let p=document.querySelector('.jg-pop');if(!p){p=document.createElement('div');p.className='jg-pop';document.body.appendChild(p)}
+ const r=cell.getBoundingClientRect();p.style.left=Math.min(r.left,innerWidth-260)+'px';p.style.top=(r.bottom+4)+'px';p.style.minWidth=Math.max(r.width,200)+'px';
+ p.innerHTML=items.length?items.map((o,i)=>`<div class="jg-o${i===hi?' on':''}" data-jo="${i}"><span>${o.h||esc(o[1])}</span>${o[2]&&!o.h?`<small>${esc(o[2])}</small>`:''}</div>`).join(''):'';p.hidden=!items.length;const on=p.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});JGS.pop=items}
+function jgEdit(ch){const s=JGS.sel;if(!s)return;let id=JGS.rows[s.r];const c=JGS.C[s.c];if(!c||c.k==='_'||c.k==='rm')return;
+ if(s.r>=JGS.rows.length){const R=jgNew();jgRebody();id=R.id;jgSel(s.r,s.c,1)}
+ const R=jgR(id),cell=jgCell(s.r,s.c);if(!R||!cell)return;
+ let v0=c.ty==='date'?fd(R.close):c.ty==='num'?(R[c.k]===''||R[c.k]==null||(c.k==='inc'&&!+R[c.k])?'':NM(+R[c.k])):c.ty==='sel'?'':String(R[c.k]||'');if(c.k==='job'&&!R._edit&&!R.job)v0='';
+ JGS.ed={id:String(id),c:s.c,hi:0};cell.classList.add('ed');cell.innerHTML=`<input class="jg-in${c.m?' mono':''}" ${c.ty==='num'||c.ty==='date'?'inputmode="decimal"':''} autocomplete="off" value="${esc(ch!=null?ch:v0)}" placeholder="${c.ty==='sel'?esc(jgTxtPlain(R,c)):c.ty==='date'?'dd/mm/yyyy':c.k==='job'&&!R._edit?esc(nextNo()):''}">`;
+ const inp=cell.querySelector('input');inp.focus();if(ch==null)inp.select();else inp.setSelectionRange(inp.value.length,inp.value.length);
+ if(c.ty==='sel'){const O=jgOpts(c,R),cur=O.findIndex(o=>String(o[0])===String(c.k==='crd'?jgCrd(R):R[c.k]??''));JGS.ed.hi=Math.max(0,cur);jgFilt(inp)}
+ if(c.ty==='cus'&&ch!=null)jgCus(inp)}
+const jgTxtPlain=(R,c)=>{const t=document.createElement('div');t.innerHTML=jgTxt(R,c);return t.textContent};
+function jgFilt(inp){const E=JGS.ed;if(!E)return;const c=JGS.C[E.c],R=jgR(E.id),t=inp.value.trim().toLowerCase();let O=jgOpts(c,R);if(t)O=O.filter(o=>(o[0]+' '+o[1]+' '+(o[2]||'')).toLowerCase().includes(t));if(E.hi>=O.length)E.hi=0;if(t)E.hi=Math.max(0,O.findIndex(o=>String(o[0]).toLowerCase().startsWith(t)||String(o[1]).toLowerCase().startsWith(t)));E.O=O;jgPop(inp.parentElement,O,E.hi)}
+let _jgq=0,_jgt=null;
+function jgCus(inp){const E=JGS.ed;if(!E)return;E.pick=null;const q=inp.value.trim();clearTimeout(_jgt);if(q.length<2){const p=document.querySelector('.jg-pop');if(p)p.remove();E.O=null;return}
+ _jgt=setTimeout(async()=>{const id=++_jgq,sb=HB.sb(),like='%'+q.replace(/[%_,()]/g,' ').trim()+'%';const lc='id,name,ads,channel,brand,sales,status,date,dir,svc,country,team,customer_id,fu,promo';
+  let lr=await sb.from('leads').select(lc+',lead_type').ilike('name',like).order('date',{ascending:false}).limit(6);if(lr.error)lr=await sb.from('leads').select(lc).ilike('name',like).order('date',{ascending:false}).limit(6);
+  const cr=await sb.from('customers').select('id,name,owner').ilike('name',like).limit(4);if(id!==_jgq||!JGS.ed||JGS.ed!==E)return;
+  const O=[...(lr.data||[]).map(x=>({k:'l',x,h:`<b class="ltag">Lead</b>${esc(x.name)}<small>${fd(x.date)} · ${esc(x.ads||x.channel||'')} · ${esc(x.sales||'')}</small>`})),...(cr.data||[]).map(x=>({k:'c',x,h:`<b class="ltag ctag">ลูกค้า</b>${esc(x.name)}<small>${esc(x.owner||'')}</small>`}))];
+  E.O=O;E.hi=-1;jgPop(inp.parentElement,O,-1)},220)}
+function jgPickCus(o){const E=JGS.ed,R=jgR(E.id);const p={};if(o.k==='l'){const l=o.x;Object.assign(p,{lead:l.id,cus:l.name||R.cus,cid:l.customer_id||R.cid,ch:l.channel||R.ch,br2:brN(l.brand)||R.br2,src:l.ads||R.src});if(l.promo&&!R.promo)p.promo=l.promo;
+  p.no=l.ads==='ลูกค้าเก่า'&&(!l.lead_type||l.lead_type==='new'||l.lead_type==='repeat_inquiry')?'Active':l.lead_type&&LTJ[l.lead_type]?LTJ[l.lead_type]:'New';const cc=ctyCode(l.country);if(!R.cty&&CC.includes(cc))p.cty=cc;if(!R.sv)p.sv=leadSv(l)}
+ else{const c=o.x,last=J.filter(x=>String(x.cid)===String(c.id)&&x.close&&x.id!==R.id).map(x=>x.close).sort().pop();Object.assign(p,{cus:c.name,cid:c.id,no:!last?'New':(Date.parse(TODAY)-Date.parse(last))/864e5<=90?'Active':'Win-back'})}
+ E.pick=p;return p.cus}
+function jgPaste(txt){const s=JGS.sel;if(!s||!txt)return;const lines=txt.replace(/\r/g,'').replace(/\n$/,'').split('\n').map(l=>l.split('\t'));const touched=new Set();
+ lines.forEach((cols,i)=>{let r=s.r+i;let id=JGS.rows[r];if(r>=JGS.rows.length){const R=jgNew();JGS.rows.push(R.id);id=R.id}const R=jgR(id);
+  cols.forEach((v,j)=>{const c=JGS.C[s.c+j];if(!c||c.k==='_')return;v=String(v).trim();if(c.k==='rm'){R.remark=v;touched.add(id);return}
+   let x=v;if(c.ty==='date'){x=v?jgDmy(v):'';if(x===null)return}else if(c.ty==='sel'){x=v?jgMatch(c,R,v):'';if(x==null)return}else if(c.k==='job'&&!R._edit&&!v)return;jgSet(R,c,x);touched.add(id)})});
+ jgRebody();touched.forEach(id=>jgQueue(id));jgSel(s.r,s.c)}
+function jgRm(id,btn){const R=jgR(id);if(!R)return;let p=document.querySelector('.jg-rmp');if(p)p.remove();p=document.createElement('div');p.className='jg-rmp';const r=btn.getBoundingClientRect();p.style.top=(r.bottom+6)+'px';p.style.left=Math.max(12,r.right-320)+'px';
+ p.innerHTML=`<label><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>Remark${R.st==='ISSUE'?' <b class="rq">*</b>':''} · ${esc(R.job||R.cus||'')}</label><textarea class="in">${esc(R.remark||'')}</textarea><div class="jg-rmf"><button type="button" class="btn sm" data-jrmx>ยกเลิก</button><button type="button" class="btn p sm" data-jrmok>บันทึก</button></div>`;document.body.appendChild(p);p.dataset.id=id;const ta=p.querySelector('textarea');ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}
+function jgRmDone(ok){const p=document.querySelector('.jg-rmp');if(!p)return;const id=p.dataset.id,R=jgR(id);if(ok&&R){const v=p.querySelector('textarea').value;if(v!==(R.remark||'')){R.remark=v;JGS.bad[id]=(JGS.bad[id]||[]).filter(k=>k!=='rm');jgQueue(id)}}p.remove();jgPaint(id);const g=jgEl();if(g)g.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const t=e.target;
+ const vt=t.closest&&t.closest('[data-jv]');if(vt){JGV=vt.dataset.jv;try{localStorage.setItem('hbJobView',JGV)}catch(_){}render();return}
+ if(t.closest('[data-jrmok]'))return jgRmDone(true);if(t.closest('[data-jrmx]'))return jgRmDone(false);
+ const o=t.closest('.jg-o');if(o&&JGS.ed){const E=JGS.ed,it=E.O&&E.O[+o.dataset.jo];if(!it)return;if(it.k){jgCommit(jgPickCus(it),'d')}else jgCommit(String(it[0])===''?'':it[1]===''?it[0]:it[0],'d');return}
+ const rb=t.closest('[data-jrm]');if(rb){e.stopPropagation();return jgRm(rb.dataset.jrm,rb)}
+ if(document.querySelector('.jg-rmp')&&!t.closest('.jg-rmp'))jgRmDone(true);
+ const cell=t.closest('.jg .jg-b .jg-c');if(!cell){if(JGS.ed&&!t.closest('.jg-pop')){const i=document.querySelector('.jg-in');jgCommit(i?i.value:undefined)}return}
+ if(t.closest('.jg-in'))return;const r=+cell.dataset.r,c=+cell.dataset.c;const was=JGS.sel&&JGS.sel.r===r&&JGS.sel.c===c;
+ if(JGS.ed){const i=document.querySelector('.jg-in');jgCommit(i?i.value:undefined)}jgSel(r,c);const col=JGS.C[c];if(col&&(was||col.ty==='sel'||r>=JGS.rows.length))jgEdit()});
+document.addEventListener('dblclick',e=>{const cell=e.target.closest&&e.target.closest('.jg .jg-b .jg-c');if(cell&&!JGS.ed){jgSel(+cell.dataset.r,+cell.dataset.c);jgEdit()}});
+document.addEventListener('input',e=>{if(!e.target.classList.contains('jg-in')||!JGS.ed)return;const c=JGS.C[JGS.ed.c];if(c.ty==='sel')jgFilt(e.target);else if(c.ty==='cus')jgCus(e.target);else if(c.ty==='date'){let v=e.target.value.replace(/\D/g,'').slice(0,8);e.target.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v}});
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('.jg-rmp')&&e.target.closest&&e.target.closest('.jg-rmp')){if(e.key==='Escape'){e.preventDefault();jgRmDone(false)}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();jgRmDone(true)}return}
+ const inp=e.target.classList&&e.target.classList.contains('jg-in');
+ if(inp&&JGS.ed){const E=JGS.ed,c=JGS.C[E.c],O=E.O;
+  if((e.key==='ArrowDown'||e.key==='ArrowUp')&&O&&O.length){e.preventDefault();E.hi=Math.max(0,Math.min(O.length-1,(E.hi<0?-1:E.hi)+(e.key==='ArrowDown'?1:-1)));jgPop(e.target.parentElement,O,E.hi);return}
+  const take=()=>{if(O&&O.length&&E.hi>=0){const it=O[E.hi];return it.k?jgPickCus(it):String(it[0])===''&&c.ty==='sel'?'':it[0]}return c.ty==='sel'&&e.target.value.trim()===''?undefined:e.target.value};
+  if(e.key==='Enter'){e.preventDefault();jgCommit(take(),e.shiftKey?'u':'d');return}
+  if(e.key==='Tab'){e.preventDefault();jgCommit(take(),e.shiftKey?'l':'r');return}
+  if(e.key==='Escape'){e.preventDefault();jgCommit(undefined);return}return}
+ const g=jgEl();if(!g||e.target!==g||!JGS.sel)return;const s=JGS.sel,mv={ArrowDown:[1,0],ArrowUp:[-1,0],ArrowRight:[0,1],ArrowLeft:[0,-1]}[e.key];
+ if(mv){e.preventDefault();return jgSel(s.r+mv[0],s.c+mv[1])}
+ if(e.key==='Tab'){e.preventDefault();return jgSel(s.r,s.c+(e.shiftKey?-1:1))}
+ if(e.key==='Enter'||e.key==='F2'){e.preventDefault();return jgEdit()}
+ if((e.key==='Delete'||e.key==='Backspace')&&s.r<JGS.rows.length){const c=JGS.C[s.c];if(c.rq||c.k==='_'||c.k==='rm'||c.k==='pay'||c.k==='st'||c.k==='job')return;e.preventDefault();const id=JGS.rows[s.r],R=jgR(id);jgSet(R,c,c.ty==='num'?'':'');jgPaint(id);jgQueue(id);return}
+ if(e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();jgEdit(e.key)}});
+document.addEventListener('paste',e=>{const g=jgEl();if(!g||e.target!==g||JGS.ed)return;const t=(e.clipboardData||window.clipboardData).getData('text');if(!t)return;e.preventDefault();jgPaste(t)});
+document.addEventListener('copy',e=>{const g=jgEl();if(!g||e.target!==g||JGS.ed||!JGS.sel)return;const id=JGS.rows[JGS.sel.r],R=id&&jgR(id),c=JGS.C[JGS.sel.c];if(!R||!c)return;e.preventDefault();e.clipboardData.setData('text/plain',jgTxtPlain(R,c))});
+addEventListener('scroll',()=>{const p=document.querySelector('.jg-pop');if(p&&JGS.ed){const cell=jgCell(JGS.sel.r,JGS.sel.c);if(cell)jgPop(cell,JGS.ed.O||[],JGS.ed.hi)}},true);
+document.head.insertAdjacentHTML('beforeend',`<style>
+.jg-vt{display:inline-flex;background:var(--fld,#eef3f9);border-radius:12px;padding:3px;gap:2px}
+.jg-vt button{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:0;border-radius:9px;background:transparent;font:inherit;font-size:13.5px;font-weight:600;color:var(--mu);cursor:pointer}
+.jg-vt button.on{background:#fff;color:var(--pr,#0082c0);box-shadow:0 1px 3px rgba(14,34,56,.12)}
+.jg-wrap{padding:0!important;overflow:visible}
+.jg{outline:none;font-size:13.5px;color:var(--tx)}
+.jg-r{display:grid;grid-template-columns:var(--jgt)}
+.jg-h{background:var(--fld2,#f5f8fc);border-bottom:1px solid var(--bd);border-radius:16px 16px 0 0;position:sticky;top:0;z-index:2}
+.jg-h .jg-c{height:42px;font-size:13px;font-weight:600;color:var(--mu);white-space:nowrap;border:0}
+.jg-c{height:40px;padding:0 9px;display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #edf2f7;border-right:1px solid #f1f5f9;cursor:default;position:relative}
+.jg-b .jg-r:nth-child(even) .jg-c{background:#fafcfe}
+.jg-n{justify-content:flex-end;font-variant-numeric:tabular-nums}
+.jg-dd::after{content:'';margin-left:auto;width:6px;height:6px;border-right:1.6px solid #9aabbd;border-bottom:1.6px solid #9aabbd;transform:rotate(45deg) translateY(-2px);flex:none}
+.jg-c.on{box-shadow:inset 0 0 0 2px var(--br,#0096d6);background:#fff!important;z-index:1}
+.jg-c.ed::after{display:none}.jg-c.ed{box-shadow:inset 0 0 0 2px var(--br,#0096d6);background:#fff!important;padding:0 2px}
+.jg-in{width:100%;height:34px;border:0;outline:0;background:transparent;font:inherit;color:inherit;padding:0 7px}
+.jg-bad{box-shadow:inset 0 0 0 2px #e5484d;background:#fff5f5!important}
+.jg-ic{justify-content:center;padding:0}
+.jg-ok{color:var(--ok,#11794a)}.jg-sv{color:var(--pr,#0082c0)}.jg-er{color:var(--er,#b42318)}.jg-nw{color:#8a9bb0}
+.jg-spin{animation:jgsp 1s linear infinite}@keyframes jgsp{to{transform:rotate(360deg)}}
+.jg-nw .jg-c{background:#f7fbff!important;border-bottom:0}
+.jg-b .jg-r.jg-nw:last-child .jg-c:first-child{border-radius:0 0 0 16px}.jg-b .jg-r.jg-nw:last-child .jg-c:last-child{border-radius:0 0 16px 0}
+.jg-add{color:var(--pr,#0082c0);font-weight:500}.jg-ph{color:#9aabbd}
+.jg-pl{display:inline-flex;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:600}
+.jg-rm{width:26px;height:26px;border:0;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#9aabbd;background:transparent;cursor:pointer}
+.jg-rm:hover{background:var(--fld,#eef3f9)}.jg-rm.has{color:var(--pr,#0082c0);background:#e0f3fc}.jg-rm.jg-badb{color:#b42318;box-shadow:0 0 0 2px #e5484d}
+.jg-pop{position:fixed;z-index:60;background:#fff;border:1px solid var(--bd,#e0e8f0);border-radius:12px;box-shadow:0 12px 32px rgba(14,34,56,.16);padding:6px;max-height:280px;overflow:auto;font-size:13.5px}
+.jg-o{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 10px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.jg-o span{display:flex;align-items:center;gap:6px}.jg-o small{color:#8a9bb0;font-size:12px}
+.jg-o:hover{background:var(--fld,#eef3f9)}.jg-o.on{background:#e0f3fc;color:#0072ac;font-weight:600}
+.jg-rmp{position:fixed;z-index:60;width:320px;background:#fff;border:1px solid var(--bd,#e0e8f0);border-radius:14px;box-shadow:0 12px 32px rgba(14,34,56,.18);padding:12px;display:flex;flex-direction:column;gap:8px}
+.jg-rmp label{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13.5px}.jg-rmp textarea{min-height:110px;resize:vertical}
+.jg-rmf{display:flex;justify-content:flex-end;gap:8px}
+</style>`);
+
 /* ---------- meeting report (sales lead) ---------- */
 let MR={p:'',t:'all',d:'all'};
 const mrEN=()=>{try{return localStorage.getItem('lang')==='en'}catch(e){return false}},LX=(th,en)=>mrEN()?en:th;
@@ -8221,7 +8394,7 @@ const subTabs=()=>{const r=tabGrp(tabList(),k=>PAGE===k,(k,t,on)=>`<button class
 function render(){try{erpSync()}catch(e){}
  renderNav();
  const c=$('ct');
- c.innerHTML=`<div class="topr">${subTabs()}<span class="dtop">${DLBL}</span><div class="tctl">${(PAGE==='home'&&isSales())||PAGE==='offh'?`<label class="vsel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>เดือน</span><select id="tg_m" aria-label="เลือกเดือน">${MK.slice().reverse().map(k=>`<option value="${k}"${k===(SM||CUR)?' selected':''}>${thM(k)}</option>`).join('')}</select></label>`:''}${isBoss()&&PAGE!=='offh'?`<div class="vsel tsel${TSO?' open':''}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2.2.6 3.5 2.4 3.5 5.4"/></svg><span>ทีม</span><button type="button" class="tsb" data-tso aria-haspopup="true" aria-expanded="${TSO}">${HT.length?esc(HT.join(', ')):'ทุกทีม'}</button><div class="tsp" role="menu"><label><input type="checkbox" data-ht=""${HT.length?'':' checked'}>ทุกทีม</label>${TEAMS.map(t=>`<label><input type="checkbox" data-ht="${t}"${HT.includes(t)?' checked':''}>${t}</label>`).join('')}</div></div>`:''}${isBoss()?`<label class="vsel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>เซลล์</span><select id="vs_r" aria-label="เลือกเซลล์">${[['HEAD','ทุกคน'],...SALES.filter(x=>PAGE==='offh'?x.tm==='C':inHT(x)).map(x=>[x.id,(x.name||x.id)+' · '+x.team])].map(([k,t])=>`<option value="${esc(k)}"${ROLE===k||(k==='HEAD'&&!isSales())?' selected':''}>${esc(t)}</option>`).join('')}</select></label>${PAGE==='job'?'<button class="btn p" data-nj>+ ลงงานปิดการขาย</button>':''}`:(PAGE==='job'||(PAGE==='home'&&isSales())?'<button class="btn p" data-nj>+ ลงงานปิดการขาย</button>':'')}</div></div>`+(PAGE==='duty'?pageDuty():PAGE==='cxd'?pageCx():PAGE==='job'?pageJob():PAGE==='rep'?pageRep():PAGE==='lead'?pageLead():PAGE==='cus'?pageCus():PAGE==='db'?pageDb():PAGE==='offh'?homeSales(OFFSEL()):isSales()?homeSales():ROLE==='HEAD'?homeHead():homeCeo());
+ c.innerHTML=`<div class="topr">${subTabs()}<span class="dtop">${DLBL}</span><div class="tctl">${(PAGE==='home'&&isSales())||PAGE==='offh'?`<label class="vsel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><span>เดือน</span><select id="tg_m" aria-label="เลือกเดือน">${MK.slice().reverse().map(k=>`<option value="${k}"${k===(SM||CUR)?' selected':''}>${thM(k)}</option>`).join('')}</select></label>`:''}${isBoss()&&PAGE!=='offh'?`<div class="vsel tsel${TSO?' open':''}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2.2.6 3.5 2.4 3.5 5.4"/></svg><span>ทีม</span><button type="button" class="tsb" data-tso aria-haspopup="true" aria-expanded="${TSO}">${HT.length?esc(HT.join(', ')):'ทุกทีม'}</button><div class="tsp" role="menu"><label><input type="checkbox" data-ht=""${HT.length?'':' checked'}>ทุกทีม</label>${TEAMS.map(t=>`<label><input type="checkbox" data-ht="${t}"${HT.includes(t)?' checked':''}>${t}</label>`).join('')}</div></div>`:''}${isBoss()?`<label class="vsel"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>เซลล์</span><select id="vs_r" aria-label="เลือกเซลล์">${[['HEAD','ทุกคน'],...SALES.filter(x=>PAGE==='offh'?x.tm==='C':inHT(x)).map(x=>[x.id,(x.name||x.id)+' · '+x.team])].map(([k,t])=>`<option value="${esc(k)}"${ROLE===k||(k==='HEAD'&&!isSales())?' selected':''}>${esc(t)}</option>`).join('')}</select></label>${PAGE==='job'?jvTog()+'<button class="btn p" data-nj>+ ลงงานปิดการขาย</button>':''}`:(PAGE==='job'?jvTog():'')+(PAGE==='job'||(PAGE==='home'&&isSales())?'<button class="btn p" data-nj>+ ลงงานปิดการขาย</button>':'')}</div></div>`+(PAGE==='duty'?pageDuty():PAGE==='cxd'?pageCx():PAGE==='job'?pageJob():PAGE==='rep'?pageRep():PAGE==='lead'?pageLead():PAGE==='cus'?pageCus():PAGE==='db'?pageDb():PAGE==='offh'?homeSales(OFFSEL()):isSales()?homeSales():ROLE==='HEAD'?homeHead():homeCeo());
 }
 
 /* ---------- job entry ---------- */
@@ -8324,12 +8497,17 @@ fj.addEventListener('submit',async e=>{e.preventDefault();
  const need=[['jcus',!F.cus.trim()],['jsv',!F.sv],['jcty',!F.cty],['jno',!(F.job||(F._edit?'':nextNo())).trim()],['jrem',F.st==='ISSUE'&&!String(F.remark||'').trim()],['jcdue',!!F.cr&&!F.cdue]].filter(x=>x[1]);
  fj.querySelectorAll('.in.em').forEach(x=>x.classList.remove('em'));need.forEach(([id])=>$(id)&&$(id).classList.add('em'));
  if(need.length){$(need[0][0]).focus();toast('กรอกช่องที่มี * ให้ครบ');return}
+ const btn=fj.querySelector('[type=submit]');btn.disabled=true;
+ try{const r=await jobSave(F);if(r.err){if(r.fld&&$(r.fld)){$(r.fld).classList.add('em');$(r.fld).focus()}toast(r.err);return}
+  toast(F._edit?'บันทึกแล้ว':'ลงงาน '+r.no+' แล้ว');$('dj').close();render();
+ }finally{btn.disabled=false}
+});
+async function jobSave(F){
  const no=(F.job||nextNo()).trim();
- if(!/^\d{10}$/.test(no)&&!(!F._edit&&no===nextNo())&&!(F._edit&&no===String(F._job0||''))){$('jno').classList.add('em');$('jno').focus();toast('Job No. ต้องเป็นตัวเลข 10 หลัก เช่น 2611000016');return}
+ if(!/^\d{10}$/.test(no)&&!(!F._edit&&no===nextNo())&&!(F._edit&&no===String(F._job0||'')))return{err:'Job No. ต้องเป็นตัวเลข 10 หลัก เช่น 2611000016',fld:'jno'};
  const o={job:no,s:F.s,as:F.as||'',lead:F.lead||'',cid:F.cid||null,src:F.src||'',cus:F.cus.trim(),sv:F.sv,cty:F.cty,inc:+F.inc||0,net:F.as?(+F.inc||0)/2:(+F.inc||0),no:F.no||'New',ch:F.ch,br:F.br,br2:F.br2,st:F.st,pay:F.pay,open:F.open,close:F.close,pt:F.pt,awb:F.awb,so:F.so,remark:F.remark,promo:F.promo||'',fin:F.fin||'',erp:ERP_ON?(F.erp||''):(F.erp||''),cr:!!F.cr,cdue:F.cr?F.cdue||'':'',pf:isOffS(F.s)?(F.pf===''||F.pf==null?null:+F.pf):null};
- const btn=fj.querySelector('[type=submit]');btn.disabled=true;const sb=HB.sb();
- try{
-  {const{data:dup}=await sb.from('sales_jobs').select('id,customer_name,sales').eq('job_no',no).limit(3);const d=(dup||[]).find(x=>String(x.id)!==String(F.id));if(d){$('jno').classList.add('em');$('jno').focus();toast('Job No. '+no+' มีอยู่แล้ว · '+(d.customer_name||'')+' ('+sCode(d.sales)+')');return}}
+ const sb=HB.sb();
+  {const{data:dup}=await sb.from('sales_jobs').select('id,customer_name,sales').eq('job_no',no).limit(3);const d=(dup||[]).find(x=>String(x.id)!==String(F.id));if(d)return{err:'Job No. '+no+' มีอยู่แล้ว · '+(d.customer_name||'')+' ('+sCode(d.sales)+')',fld:'jno'}}
   if(!F._edit&&!o.cid){const{data:ex}=await sb.from('customers').select('id').eq('name',o.cus).limit(1);if(ex&&ex[0])o.cid=ex[0].id;else{const{data:c}=await sb.from('customers').insert({name:o.cus,owner:o.s||null}).select('id').single();if(c)o.cid=c.id}}
   let row=toRow(o);if(!BRAND_OK)delete row.brand;if(!PROMO_OK)delete row.promo;if(!FIN_OK)delete row.fin;if(!PROFIT_OK)delete row.profit;if(!ERP_OK){delete row.erp;delete row.credit;delete row.credit_due}
   const go=()=>F._edit?sb.from('sales_jobs').update(row).eq('id',F.id).select().single():sb.from('sales_jobs').insert(row).select().single();
@@ -8338,15 +8516,14 @@ fj.addEventListener('submit',async e=>{e.preventDefault();
   if(error&&/promo/.test(error.message||'')){PROMO_OK=false;delete row.promo;({data,error}=await go())}if(error&&/profit/.test(error.message||'')){PROFIT_OK=false;delete row.profit;({data,error}=await go())}
   if(error&&/brand/.test(error.message||'')){BRAND_OK=false;delete row.brand;({data,error}=await go())}
   if(error&&/erp|credit/.test(error.message||'')){ERP_OK=false;delete row.erp;delete row.credit;delete row.credit_due;({data,error}=await go())}
-  if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return}
+  if(error)return{err:'บันทึกไม่สำเร็จ: '+error.message}
   const nj=data?fromRow(data):fromRow({...toRow(o),id:F.id});if(F._edit){const k=J.findIndex(x=>String(x.id)===String(F.id));if(k>=0)J[k]=nj}else{J.unshift(nj);seq++}
   if(!F._edit&&o.lead){try{const{data:l}=await sb.from('leads').select('status,deal_amt,detail,customer_id').eq('id',o.lead).single();if(l){const dt={...(l.detail||{})},g=MG(o.sv),sv=g==='Sea'?'Sea':g==='Truck'?'Truck':'Air',dir=o.sv[0]==='I'?'นำเข้า':'ส่งออก',up={status:ST.Y};
    if(!+l.deal_amt&&!(dt.deals||[]).length){up.deal_amt=o.net||o.inc||0;up.deal_date=o.close;dt.cl={dir,svc:sv,cty:cname(o.cty)}}else dt.deals=[...(dt.deals||[]),{d:o.close,a:o.net||o.inc||0,dr:dir,s:sv,c:cname(o.cty)}];
    up.detail=dt;if(!l.customer_id&&o.cid)up.customer_id=o.cid;await sb.from('leads').update(up).eq('id',o.lead)}}catch(e){}}
   SALES.forEach(s=>s.trend=MK.map(k=>J.filter(j=>(j.s===s.id||j.as===s.id)&&inM(j,k)).reduce((a,j)=>a+share$(j),0)/1000));
-  toast(F._edit?'บันทึกแล้ว':'ลงงาน '+no+' แล้ว');$('dj').close();render();
- }finally{btn.disabled=false}
-});
+ return{ok:1,no,nj};
+}
 
 /* ---------- new customer (quick) ---------- */
 let SALID='';
