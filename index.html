@@ -2099,7 +2099,7 @@ const apIco=u=>/^https?:\/\//i.test(u||'')?`<a href="${esc(u)}" target="_blank" 
 function apCard(r){const R=apRounds(r),L=R[R.length-1],n=R.length,col=apCol(r),os=profile.role==='zimp',as=apSd(r)==='assign',last=[...R].reverse().find(x=>x.res==='rev'&&x.cm);
  const meta=col==='zp'?[r.status==='Revise'?TT('แก้แล้วส่งรอบ ','Resubmit round ')+(n+1):'',r.due?TT('ส่งภายใน ','Due ')+dd(r.due):'',r.deadline?TT('เดดไลน์ ','Deadline ')+dd(r.deadline):''].filter(Boolean).join(' · '):col==='mk'?TT('ส่งรอบ ','Round ')+n+(L&&L.at?TT(' เมื่อ ',' on ')+dd(String(L.at).slice(0,10)):'')+(r.appr?' · Approve '+dd(r.appr):''):(r.status==='Cancelled'?TT('ยกเลิก','Cancelled'):TT('อนุมัติ ','Approved ')+dd(r.decided||String(r._at||'').slice(0,10)))+(n?' · '+(n>1?TT('แก้ ','revised ')+(n-1)+TT(' รอบ',' times'):TT('ผ่านรอบแรก','first pass')):'');
  const act=col==='mk'&&!os?`<div class="apac"><button type="button" class="btn sm apok" data-apx="ok" data-id="${r.id}">✓ ${TT('ผ่าน','Pass')}</button><button type="button" class="btn sm aprv" data-apx="rv" data-id="${r.id}">↺ ${TT('ส่งกลับแก้','Send back')}</button></div>`:col==='zp'&&os&&as&&r.status==='Assigned'?`<div class="apac"><button type="button" class="btn sm p" data-apx="go" data-id="${r.id}">✓ ${TT('รับทราบ · เริ่มทำ','Accept · start')}</button></div>`:col==='zp'&&os?`<div class="apac"><button type="button" class="btn sm p" data-apx="sd" data-id="${r.id}">${n?TT('ส่งงานรอบที่ ','Submit round ')+(n+1):TT('ส่งงาน','Submit')}</button></div>`:'';
- return `<div class="apk" data-apo="${r.id}"><div class="apk-h">${as?chp(TT('มอบหมาย','Assign'),'#e1efff;color:#1456a0'):chp(TT('ขออนุมัติ','Approval'),'#fff0d6;color:#8a5200')}${n>1||(r.status==='Revise')?`<span class="aprd">↺ ${TT('รอบที่ ','Round ')}${r.status==='Revise'?n+1:n}</span>`:''}${col==='zp'?apChip(r.status==='Assigned'?'Assigned':r.status):''}<span class="apk-l">${apIco(r.brieflink)}${apIco(L&&L.link||r.link)}</span></div>
+ return `<div class="apk" data-apo="${r.id}" draggable="true"><div class="apk-h">${as?chp(TT('มอบหมาย','Assign'),'#e1efff;color:#1456a0'):chp(TT('ขออนุมัติ','Approval'),'#fff0d6;color:#8a5200')}${n>1||(r.status==='Revise')?`<span class="aprd">↺ ${TT('รอบที่ ','Round ')}${r.status==='Revise'?n+1:n}</span>`:''}${col==='zp'?apChip(r.status==='Assigned'?'Assigned':r.status):''}<span class="apk-l">${apIco(r.brieflink)}${apIco(L&&L.link||r.link)}</span></div>
  <b class="apk-t">${esc(r.list||'')}</b>${R.length?`<div class="apdots">${R.map(x=>`<i class="${x.res==='rev'?'x':x.res==='ok'?'g':'w'}"></i>`).join('')}</div>`:''}<div class="sub apk-m">${esc(meta)}${r.by?' · '+esc(r.by):''}</div>
  ${col==='zp'&&last?`<div class="apcm"><small>${TT('คอมเมนต์ที่ให้แก้','Revision note')}</small>${mkLinkify(last.cm)}</div>`:''}${r.remark&&col!=='dn'?`<div class="sub apk-r">${mkLinkify(r.remark)}</div>`:''}${act}</div>`}
 function mkApTab(){const all=mkOf('approval'),TY=MK.apt||'all',q=(MK.aps||'').trim().toLowerCase(),os=profile.role==='zimp',m0=today().slice(0,7);
@@ -9107,6 +9107,7 @@ addTitle();
 [data-theme=dark] .v2kc{background:var(--card)}
 </style>
 <style id="v2home">
+.apk[draggable]{cursor:grab;user-select:none;-webkit-user-select:none}.apk.v2drg{opacity:.45}.apcol.v2dov{outline:2px dashed var(--pr);outline-offset:-6px}
 #vHM{padding-bottom:30px}
 .v2hb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
 .v2hs{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:4px}
@@ -9154,6 +9155,20 @@ addTitle();
 @media (max-width:1100px){.v2hg{grid-template-columns:1fr}}
 </style>
 <script id="v2homejs">
+/* approval board: drag a card to the next column = the same action as its button */
+(function(){let dg=null;const v=()=>document.getElementById('vW');const tt=m=>{try{window.toast?toast(m):alert(m)}catch(e){}};
+ const colOf=el=>{const c=el&&el.closest&&el.closest('.apcol');if(!c)return null;const m=c.className.match(/apc-(zp|mk|dn)/);return m?{el:c,k:m[1]}:null};
+ document.addEventListener('dragstart',e=>{const k=e.target.closest&&e.target.closest('.apk[draggable]');if(!k)return;dg={id:k.dataset.apo,from:(colOf(k)||{}).k};e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',dg.id)}catch(_){}setTimeout(()=>k.classList.add('v2drg'),0)});
+ document.addEventListener('dragend',()=>{dg=null;document.querySelectorAll('.v2drg,.v2dov').forEach(x=>x.classList.remove('v2drg','v2dov'))});
+ document.addEventListener('dragover',e=>{if(!dg)return;const c=colOf(e.target);if(!c)return;e.preventDefault();e.dataTransfer.dropEffect='move';document.querySelectorAll('.apcol.v2dov').forEach(x=>x!==c.el&&x.classList.remove('v2dov'));c.el.classList.add('v2dov')});
+ document.addEventListener('drop',e=>{if(!dg)return;const c=colOf(e.target);if(!c)return;e.preventDefault();const{id,from}=dg,to=c.k;dg=null;document.querySelectorAll('.v2drg,.v2dov').forEach(x=>x.classList.remove('v2drg','v2dov'));if(from===to)return;
+  const it=MK.items.find(x=>x.id==id);if(!it)return;const os=profile&&profile.role==='zimp';
+  if(from==='zp'&&to==='mk'){if(os)return apShow(id,'ap_lk');const lk=it.link||'';if(/^https?:\/\//i.test(lk))return apDo('sd',id,lk);tt('ใส่ลิงก์งานก่อนส่งตรวจ');const b=document.createElement('button');b.dataset.apx='ed';b.dataset.id=id;b.style.display='none';document.body.appendChild(b);b.click();b.remove();return}
+  if(from==='mk'&&to==='dn'){if(os)return tt('Marketing เป็นผู้อนุมัติงาน');return apDo('ok',id)}
+  if(from==='mk'&&to==='zp'){if(os)return tt('Marketing เป็นผู้ส่งกลับแก้');return apShow(id,'ap_cm')}
+  tt(to==='dn'?'งานต้องผ่านการตรวจก่อน':'ย้ายงานที่เสร็จแล้วไม่ได้')});
+})();
+
 (function(){
 const g=id=>document.getElementById(id);
 const HR=['marketing','ads','zimp','ceo'];
