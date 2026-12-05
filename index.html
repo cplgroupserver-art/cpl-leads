@@ -8418,6 +8418,7 @@ addEventListener('scroll',()=>{const p=document.querySelector('.jg-pop');if(p&&J
 document.head.insertAdjacentHTML('beforeend',`<style>
 .fgbar>.fg-per{order:-1}.fgbar>.fg-search,.fgbar>.fg-q,.fgbar>.fg:has(.qbox),.fgbar>.fg:has(input[type=search]){order:-2}
 .v2at{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}.v2ab{display:flex;align-items:center;gap:14px;padding:16px 16px 16px 18px;border:1px solid var(--bd);border-left:4px solid var(--c);border-radius:16px;background:var(--card);cursor:pointer;font:inherit;color:var(--tx);text-align:left;transition:box-shadow .15s}.v2ab:hover{box-shadow:0 6px 18px rgba(14,34,56,.08)}.v2ab i{width:44px;height:44px;border-radius:12px;background:var(--c2);color:var(--c);display:flex;align-items:center;justify-content:center;flex:none}.v2ab span{flex:1;min-width:0}.v2ab b{display:block;font-size:24px;line-height:1.2}.v2ab em{display:block;font-style:normal;font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v2chev{color:var(--mu);flex:none}
+@media (min-width:761px){.topr .tctl>[data-nj]{display:none!important}}
 .v2a4{grid-template-columns:repeat(4,minmax(0,1fr))!important}
 .v2s3{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr);gap:14px;margin-bottom:16px}
 .v2sc{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--bd);border-radius:16px;padding:18px 20px;min-width:0;position:relative}.v2gr{position:absolute;top:10px;right:10px;width:32px;height:32px;border:0;border-radius:9px;background:none;color:var(--mu);display:flex;align-items:center;justify-content:center;cursor:pointer}.v2gr:hover{background:#eef4fa;color:var(--pr,#0082c0)}
@@ -9380,6 +9381,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-v2lv],[dat
 </script>
 
 <style id="v2shell">
+@media (min-width:761px){body.v2n-lead #add,body.v2n-cus #cu_new,body.v2n-asg #mkbody .aptb [data-add="approval"]{display:none!important}}
 .v2dty{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;flex:1 1 auto}
 .v2dh{display:inline-flex;align-items:center;gap:6px;border:0;background:#fff4e6;color:#c25e00;border-radius:10px;height:34px;padding:0 10px;font:inherit;cursor:pointer;white-space:nowrap;flex:none}.v2dh b{font-weight:700;font-size:13.5px}.v2dh small{font-size:12.5px;opacity:.85}
 .v2dc{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;background:#f0f4f8;font-size:13px;font-weight:600;white-space:nowrap;flex:none}.v2dc em{font-style:normal;font-weight:500;color:var(--mu)}.v2dc.v2lgo{background:#fff;border:1px solid var(--bd);height:34px;gap:8px;padding:0 10px}.v2dc.v2lgo svg,.v2dc.v2lgo img{max-height:18px;width:auto}.v2dc .dlt{display:inline-flex;align-items:center;gap:5px}.v2dc .dcty{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--mu)}.v2dc .dch{font-size:12.5px}.v2dc.v2lgo.lv{border-color:#f5c2bc}.v2dc.v2hp{border-style:dashed}.v2dc.lv{background:#fde6e3;color:#b42318}
@@ -9435,7 +9437,7 @@ const newFor=r=>r==='marketing'||r==='ads'?['lead','asg','req']:r==='ceo'||r==='
 function build(){let t=g('v2top');if(t)return t;t=document.createElement('div');t.id='v2top';
  t.innerHTML=`<div class="v2dty" id="v2dty"></div><div class="v2tp"><div class="v2nw" id="v2nw"></div><div class="v2nw" id="v2bw"><button type="button" class="v2bel" id="v2bel" aria-label="การแจ้งเตือน">${SV(I.bell,20)}<i></i></button><div class="v2mn bl" id="v2belm" role="menu"></div></div></div>`;
  document.body.appendChild(t);return t}
-function drawNew(){const w=g('v2nw');if(!w)return;const r=rl(),L=newFor(r);
+function drawNew(){const w=g('v2nw');if(!w)return;const r=rl(),L=newFor(r);['lead','cus','asg'].forEach(k=>document.body.classList.toggle('v2n-'+k,L.includes(k)));
  if(r==='zimp'){w.innerHTML=`<button type="button" class="v2nb" data-v2n="zs">${SV(I.send)}ส่งงาน</button>`;return}
  if(!L.length){w.innerHTML='';return}
  w.innerHTML=`<button type="button" class="v2nb" data-v2n="tg" aria-haspopup="true">${SV(I.plus)}สร้างใหม่${SV(I.dn,16)}</button><div class="v2mn" role="menu">${L.map(k=>`<button type="button" role="menuitem" data-v2n="${k}">${SV(NEW[k][1])}${NEW[k][0]}</button>`).join('')}</div>`}
