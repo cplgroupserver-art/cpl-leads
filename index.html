@@ -9421,7 +9421,7 @@ const NEW={
  req:['ขออนุมัติ',I.ap,()=>{MK.tab='ap';tab('W');setTimeout(()=>{const L=document.querySelectorAll('#mkbody [data-add="approval"]');const b=L[L.length-1];if(b)b.click()},300)}]};
 const newFor=r=>r==='marketing'||r==='ads'?['lead','asg','req']:r==='ceo'||r==='zimp'?[]:r==='keyer'?['lead']:['lead','job','cus'];
 function build(){let t=g('v2top');if(t)return t;t=document.createElement('div');t.id='v2top';
- t.innerHTML=`<div class="v2q" id="v2q">${SV(I.q)}<input id="v2qi" type="search" autocomplete="off" placeholder="ค้นหา Lead, ลูกค้า, เลขงาน, เบอร์โทร" aria-label="ค้นหา"><div class="v2qr" id="v2qr" role="listbox"></div></div><div class="v2tp"><div class="v2nw" id="v2nw"></div><div class="v2nw" id="v2bw"><button type="button" class="v2bel" id="v2bel" aria-label="การแจ้งเตือน">${SV(I.bell,20)}<i></i></button><div class="v2mn bl" id="v2belm" role="menu"></div></div></div>`;
+ t.innerHTML=`<div class="v2tp"><div class="v2nw" id="v2nw"></div><div class="v2nw" id="v2bw"><button type="button" class="v2bel" id="v2bel" aria-label="การแจ้งเตือน">${SV(I.bell,20)}<i></i></button><div class="v2mn bl" id="v2belm" role="menu"></div></div></div>`;
  document.body.appendChild(t);return t}
 function drawNew(){const w=g('v2nw');if(!w)return;const r=rl(),L=newFor(r);
  if(r==='zimp'){w.innerHTML=`<button type="button" class="v2nb" data-v2n="zs">${SV(I.send)}ส่งงาน</button>`;return}
@@ -9450,10 +9450,8 @@ function openR(k,id){g('v2q').classList.remove('open');g('v2qi').value='';
  if(k==='c'){try{window.cuGo(id)}catch(_){}return}
  if(k==='j'){try{cuJobOpen(id)}catch(_){}}}
 function init(){const t=build();drawNew();dot();
- g('v2qi').addEventListener('input',drawQ);g('v2qi').addEventListener('focus',()=>{if(g('v2qi').value.trim().length>1)drawQ()});
- g('v2qi').addEventListener('keydown',e=>{const B=[...g('v2qr').querySelectorAll('button')];if(e.key==='Escape'){g('v2q').classList.remove('open');g('v2qi').blur();return}if(!B.length)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();QI=(QI+(e.key==='ArrowDown'?1:-1)+B.length)%B.length;B.forEach((b,i)=>b.classList.toggle('on',i===QI));B[QI].scrollIntoView({block:'nearest'})}else if(e.key==='Enter'){e.preventDefault();(B[QI]||B[0]).click()}});
  document.addEventListener('click',e=>{const x=e.target.closest('#v2top [data-v2r],#v2top [data-v2n],#v2top [data-v2b],#v2bel');
-  if(!e.target.closest('#v2q'))g('v2q').classList.remove('open');
+  
   if(!e.target.closest('#v2nw'))g('v2nw').classList.remove('open');
   if(!e.target.closest('#v2bw'))g('v2bw').classList.remove('open');
   if(!x)return;
