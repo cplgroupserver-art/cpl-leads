@@ -5630,7 +5630,7 @@ const chip=k=>{const s=ST[k]||ST.new;return `<span class="so2-chip" style="--c:$
 const dt=iso=>{if(!iso)return'';const d=new Date(iso),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()};
 const locked=c=>c.calling_by&&c.calling_by!==me()&&c.calling_at&&Date.now()-new Date(c.calling_at).getTime()<LOCK;
 async function intSync(){if(SO._is||!SO.callsOk)return;if(!SO.loaded&&typeof soLoad==='function'){try{await soLoad()}catch(_){return}}SO._is=1;const key=v=>String(v||'').trim().toLowerCase(),have=new Set((SO.deals||[]).map(d=>key(d.company))),n0=0;let n=0;
- for(const c of SO.calls.filter(c=>c.status==='int'&&key(c.company))){const k=key(c.company);if(have.has(k))continue;have.add(k);const row={team:TM,company:c.company,stage:'lead',sales:c.last_call_by||c.assignee||null};if(SO.hasData)row.data={ct:c.contact||'',ph:c.phone||'',note:c.note||'',src:'call',temp:(c.data||{}).temp||'',ch:'Call out',call_id:c.id,online:isOn(c)?1:0};
+ for(const c of SO.calls.filter(c=>c.status==='int'&&key(c.company))){const k=key(c.company);if(have.has(k))continue;have.add(k);const row={team:TM,company:c.company,stage:'visit',sales:c.last_call_by||c.assignee||null};if(SO.hasData)row.data={ct:c.contact||'',ph:c.phone||'',note:c.note||'',src:'call',temp:(c.data||{}).temp||'',ch:'Call out',call_id:c.id,online:isOn(c)?1:0};
   try{const r=await sb.from('so_deals').insert(row).select().single();if(!r.error&&r.data){SO.deals.unshift(soN(r.data));n++}}catch(_){}}
  if(n&&typeof soRender==='function'&&!$('vSO').classList.contains('hid'))soRender()}
 async function callsLoad(){let o=[],i=0;for(;;){const{data,error}=await sb.from('so_calls').select('*').eq('team',TM).order('id').range(i,i+999);if(error){SO.callsOk=false;SO.calls=[];return}o=o.concat(data||[]);if(!data||data.length<1000)break;i+=1000}SO.calls=o.map(soN);SO.callsOk=true;intSync();if(Date.now()-(SO.synced||0)>3e5&&(boss()||(profile&&profile.team==='C'))){SO.synced=Date.now();syncOnline().then(n=>{if(n&&onC())callsLoad().then(soRender)}).catch(()=>{})}}
@@ -5722,7 +5722,7 @@ cf.addEventListener('submit',async e=>{e.preventDefault();const c=CUR;if(!c)retu
  const{error}=await sb.from('so_calls').update(patch).eq('id',c.id);if(error)return alert(TT('บันทึกไม่สำเร็จ','Failed to save'));Object.assign(c,patch);
  if(call)try{await sb.from('so_call_logs').insert({call_id:c.id,actor:me(),result:res,status:st,note:note||null})}catch(x){}
  if(st==='int'&&!SO.deals.some(z=>(z.company||'').trim().toLowerCase()===String(c.company||'').trim().toLowerCase())){
-  const row={team:TM,company:c.company,stage:'lead',sales:(profile&&profile.role==='sales'?me():(c.assignee||me()))};if(SO.hasData)row.data={ct:c.contact||'',ph:c.phone||'',note,src:'call',temp:tp,ch:'Call out',call_id:c.id,online:isOn(c)?1:0};
+  const row={team:TM,company:c.company,stage:'visit',sales:(profile&&profile.role==='sales'?me():(c.assignee||me()))};if(SO.hasData)row.data={ct:c.contact||'',ph:c.phone||'',note,src:'call',temp:tp,ch:'Call out',call_id:c.id,online:isOn(c)?1:0};
   const r=await sb.from('so_deals').insert(row).select().single();if(!r.error&&r.data){SO.deals.unshift(r.data);await soLog(`เพิ่ม Clientจากการโทร: ${c.company}`)}}
  CUR=null;cd.close();soRender();if(window.cbRefresh)window.cbRefresh()});
 /* auto hand-off: Online leads not interested for 30 days, with a phone */
