@@ -8176,7 +8176,7 @@ const dLbl=([k,l],sz)=>{const b=DBR[k]||'cplinter',h=sz==='s'?(DBR[k]&&!(k==='de
  const sub=DBR[k]?(k==='deu'||k==='usa'?`<span class="dcty"><img src="https://flagcdn.com/w40/${k==='deu'?'de':'us'}.png" alt="" width="16" height="12" onerror="this.remove()">${k==='deu'?'DEU':'USA'}</span>`:''):`<span class="dch">${l}</span>`;
  return `${DBR[k]?'':dIco(k)}<span class="dlt">${blogo(b,h,w)}${sub}</span>`};
 const lvOf=d=>LV.filter(x=>x.d===d);const lvP=d=>[...new Set(lvOf(d).map(x=>x.person))];
-const lvHelp=(d,p)=>DT_P.filter(x=>x!==p&&!lvP(d).includes(x));
+const lvHelp=(d,p)=>DT_P.filter(x=>x!==p&&!lvP(d).includes(x));const lvHelpK=(d,p,k)=>k==='deu'||k==='usa'?[]:k==='imthai'||k==='clmv'?['EARTH','MIND'].filter(x=>x!==p&&!lvP(d).includes(x)):lvHelp(d,p);
 const canLv=p=>isBoss()||(me()||{}).id===p;
 let DTH=null;
 /* ---------- CPLEx roster (Bell / Nune) ---------- */
@@ -8233,15 +8233,15 @@ document.addEventListener('change',e=>{if(e.target.id==='cx_m'){CXM=e.target.val
 
 function dutyToday(){const m=me();if(!m||!DT_P.includes(m.id))return '';if(dtOff(TODAY))return '';const o=dutyOf(TODAY),off=lvP(TODAY),L=DCOLS.filter(([k])=>o[k]===m.id);
  const ico='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
- let it;if(off.includes(m.id))it=`<span class="dti dlv"><b>วันนี้ลา</b><small>${lvHelp(TODAY,m.id).join(', ')||'—'} ดูแทน</small></span>`;
- else{const H=DCOLS.filter(([k])=>off.includes(o[k])&&lvHelp(TODAY,o[k]).includes(m.id));if(!L.length&&!H.length)return '';
+ let it;if(off.includes(m.id))it=`<span class="dti dlv"><b>วันนี้ลา</b><small>${(()=>{const o2=dutyOf(TODAY),A=DCOLS.filter(([k])=>o2[k]===m.id).map(c=>{const h=lvHelpK(TODAY,m.id,c[0]);return c[1]+': '+(h.length?h.join(', ')+' ดูแทน':'ไม่มีคนดูแทน')});return A.join(' · ')||'—'})()}</small></span>`;
+ else{const H=DCOLS.filter(([k])=>off.includes(o[k])&&lvHelpK(TODAY,o[k],k).includes(m.id));if(!L.length&&!H.length)return '';
   it=L.map(c=>`<span class="dti">${dLbl(c,'s')}</span>`).join('')+H.map(c=>`<span class="dti dhp">${dLbl(c,'s')}<em>ช่วยดู · ${esc(o[c[0]])} ลา</em></span>`).join('')}
  return `<div class="info duty"><b>${ico}เวรวันนี้<span class="dtd">${((x)=>x.toLocaleDateString(LOC(),{weekday:'short'})+' '+x.toLocaleDateString('en-GB'))(new Date(TODAY+'T00:00:00'))}</span></b>${it}<button class="r lk" data-sub="duty" style="margin-left:auto;font-weight:600">ตารางเวร</button></div>`}
 function pageDuty(){
  const today=TODAY,wk=new Date(today+'T00:00:00').getDay(),isWE=dtOff(today),me_=(me()||{}).id||'',t=dutyOf(today),offT=lvP(today);
  const cols=DCOLS,hl=DTH===null?(DT_P.includes(me_)?me_:''):DTH;
  const mine=cols.filter(([k])=>t[k]===me_);
- const card=c=>{const k=c[0],p=t[k],lv=offT.includes(p);return `<div class="dcard${p===me_&&!lv?' me':''}${lv?' lv':''}"><span class="dl">${dLbl(c,'l')}</span><span class="dcr">${pchip(p,p===me_&&!lv,lv)}${lv?`<small>${lvHelp(today,p).join(', ')} ช่วยดู</small>`:''}</span></div>`};
+ const card=c=>{const k=c[0],p=t[k],lv=offT.includes(p);return `<div class="dcard${p===me_&&!lv?' me':''}${lv?' lv':''}"><span class="dl">${dLbl(c,'l')}</span><span class="dcr">${pchip(p,p===me_&&!lv,lv)}${lv?`<small>${(()=>{const h=lvHelpK(today,p,k);return h.length?h.join(', ')+' ช่วยดู':'ไม่มีคนดูแทน'})()}</small>`:''}</span></div>`};
  const m=DTM||today.slice(0,7),[y,mo]=m.split('-').map(Number),days=[];if(!DTM){const t0=new Date(today+'T00:00:00');for(let i=-15;i<=15;i++){const d=new Date(t0);d.setDate(t0.getDate()+i);days.push(dKey(d))}}else for(let d=new Date(y,mo-1,1);d.getMonth()===mo-1;d.setDate(d.getDate()+1))days.push(dKey(d));
  const MO=[];{const d=new Date();for(let i=-(d.getMonth()+(d.getFullYear()-2026)*12);i<=6;i++){const x=new Date(d.getFullYear(),d.getMonth()+i,1);MO.push(dKey(x).slice(0,7))}}
  const dl=d=>{const x=new Date(d+'T00:00:00');return `<span class="dwd">${x.toLocaleDateString(LOC(),{weekday:'short'})}</span><span class="ddn">${x.getDate()}</span>`};
@@ -8745,7 +8745,7 @@ async function reload(){await loadAll();render()}
  ROLE=ROLES.some(x=>x[0]===r0)?r0:'HEAD';
  {const p=HB.profile()||{};if(p.role==='sales_lead'&&!r0)ROLE='HEAD';if(!['admin','sales_lead'].includes(p.role)){const nm=sCode(p.name);if(!SALES.some(x=>x.id===nm))SALES.push({id:nm,name:p.name||nm,tm:p.team||'',team:({A:'CPL-Inter',B:'CPLEx',C:'Offline Team'})[p.team]||'',br:'CPL-INTER',sal:0,trend:MK.map(()=>0)});ROLES=[[nm,nm]];ROLE=nm;document.body.classList.add('notb')}}
  $('role').innerHTML=ROLES.map(([k,t])=>`<option value="${esc(k)}">${esc(t)}</option>`).join('');$('role').value=ROLE;
- document.body.classList.add('notb');window.hbPage=p=>{PAGE=p;render()};window.hbDutyNow=()=>{try{const d=TODAY,m=(me()||{}).id||'',boss=isBoss()&&!isSales();if(dtOff(d))return{d,off:true,boss,L:[]};const o=dutyOf(d),lv=lvP(d),H=m&&!boss?DCOLS.filter(([k])=>lv.includes(o[k])&&lvHelp(d,o[k]).includes(m)):[];return{d,off:false,boss,me:m,mlv:lv.includes(m),L:DCOLS.filter(c=>boss||!m||o[c[0]]===m).map(c=>[c[0],dLbl(c,'s'),o[c[0]]||'',lv.includes(o[c[0]])]),H:H.map(c=>[c[0],dLbl(c,'s'),o[c[0]]])}}catch(e){return null}};window.hbFind=q=>J.filter(j=>String(j.job||'').toLowerCase().includes(q)||String(j.cus||'').toLowerCase().includes(q)).slice(0,5).map(j=>({id:j.id,job:j.job,cus:j.cus,s:sNm(j.s)}));window.hbNewJob=l=>{PAGE='job';FIL='all';render();openJob(null,l)};window.hbOpenJob=id=>{const j=J.find(x=>String(x.id)===String(id));if(!j)return false;PAGE='job';FIL='all';render();openJob(j);return true};window.hbSetRole=v=>{ROLE=v;PAGE='home';try{localStorage.setItem('hb-role',ROLE)}catch(er){}render()};try{(parent.HB_roles||(()=>{}))(ROLES,ROLE)}catch(e){}
+ document.body.classList.add('notb');window.hbPage=p=>{PAGE=p;render()};window.hbDutyNow=()=>{try{const d=TODAY,m=(me()||{}).id||'',boss=isBoss()&&!isSales();if(dtOff(d))return{d,off:true,boss,L:[]};const o=dutyOf(d),lv=lvP(d),H=m&&!boss?DCOLS.filter(([k])=>lv.includes(o[k])&&lvHelpK(d,o[k],k).includes(m)):[];return{d,off:false,boss,me:m,mlv:lv.includes(m),L:DCOLS.filter(c=>boss||!m||o[c[0]]===m).map(c=>[c[0],dLbl(c,'s'),o[c[0]]||'',lv.includes(o[c[0]])]),H:H.map(c=>[c[0],dLbl(c,'s'),o[c[0]]])}}catch(e){return null}};window.hbFind=q=>J.filter(j=>String(j.job||'').toLowerCase().includes(q)||String(j.cus||'').toLowerCase().includes(q)).slice(0,5).map(j=>({id:j.id,job:j.job,cus:j.cus,s:sNm(j.s)}));window.hbNewJob=l=>{PAGE='job';FIL='all';render();openJob(null,l)};window.hbOpenJob=id=>{const j=J.find(x=>String(x.id)===String(id));if(!j)return false;PAGE='job';FIL='all';render();openJob(j);return true};window.hbSetRole=v=>{ROLE=v;PAGE='home';try{localStorage.setItem('hb-role',ROLE)}catch(er){}render()};try{(parent.HB_roles||(()=>{}))(ROLES,ROLE)}catch(e){}
  render();if(DBERR)toast('โหลดข้อมูลงานไม่สำเร็จ: '+DBERR);
 })();
 }
