@@ -1204,7 +1204,7 @@ async function loadOpts(){let r=await sb.from('options').select('id,kind,value,t
 const ADS_FIX=['ทักมาเอง (ไม่ผ่าน Ads)'],ADS_ORG=['ลูกค้าเก่า','ทักมาเอง (ไม่ผ่าน Ads)','Spam'];
 /* Ads picker: real ads first, non-ads sources (old customer, spam) in their own group */
 function adsGroup(sel){const v=sel.value,fx=[...sel.options].filter(o=>ADS_FIX.includes(o.value));if(!fx.length)return;const g1=document.createElement('optgroup'),g2=document.createElement('optgroup');g1.label='Ads';g2.label=TT('ไม่ได้มาจาก Ads','Not from ads');[...sel.options].filter(o=>o.value&&!ADS_FIX.includes(o.value)).forEach(o=>g1.append(o));fx.forEach(o=>g2.append(o));sel.append(g1,g2);sel.value=v}
-const adsFor=t=>{const L=OPTS.ads.filter(o=>(!o.team||!t||o.team===t)&&!ADS_ORG.includes(o.value)&&o.value!=='ไม่ระบุ Ads').map(o=>o.value);if(!OPTS.ads.some(o=>/inbox/i.test(o.value)))L.push('Inbox');return [...L,...ADS_FIX]};
+const adsFor=t=>{const L=OPTS.ads.filter(o=>(!o.team||!t||o.team===t)&&!ADS_ORG.includes(o.value)&&o.value!=='ไม่ระบุ Ads').map(o=>o.value);if(!OPTS.ads.some(o=>/inbox/i.test(o.value)))L.push('Inbox');return L};
 const brandFor=t=>OPTS.brand.filter(o=>!o.team||!t||o.team===t).map(o=>o.value),promoFor=t=>OPTS.promo.filter(o=>!o.team||!t||o.team===t).map(o=>o.value);
 const salesFor=t=>OPTS.sales.filter(o=>!t||o.team===t).map(o=>o.value);
 function applyOpts(){const f=$('fm_'),v=k=>['',...OPTS[k].map(o=>o.value)];fill(f.status,team==='C'?Object.values(SO_LAB):OPT.status);fill(f.ads,['',...adsFor(team)]);adsGroup(f.ads);fill(f.brand,['',...brandFor(team)]);fill(f.promo,['',...promoFor(team)]);fill(f.fu_status,['',...OPT.status]);fill(f.sales,['',...salesFor(team)])}
