@@ -6201,12 +6201,14 @@ async function save(){const d=CUR;if(!d||BUSY)return;const nm=(S.name||'').trim(
  const x={...D(d),...rest,ph:p.ph||'',ct:p.n||'',em:p.em||'',ref:S.ref||''};const res=x.res=x.res||{};if(S.stage==='closed'&&!String(res.amt||'').trim()){const lq=qtLast();if(lq&&S.qt[lq].amt)res.amt=S.qt[lq].amt}if(res.won_at&&!/^\d{4}-/.test(res.won_at))res.won_at=d2i(res.won_at)||res.won_at;if(res.first&&!/^\d{4}-/.test(res.first))res.first=d2i(res.first)||res.first;
  const st=S.stage||'lead',closed=['closed','lost'].includes(st);
  if(!d.id){const r=await sb.from('so_deals').insert({team:'C',company:nm,stage:st,sales,data:x,closed_at:closed?new Date().toISOString():null}).select().single();if(r.error){alert(TT('บันทึกไม่สำเร็จ','Failed to save'));return}Object.assign(d,r.data);SO.deals.unshift(d);try{await soLog(`เพิ่ม Client: ${nm}`)}catch(_){}}
- else{const old=d.company,patch={company:nm,sales,data:x};if(st!==d.stage){patch.stage=st;patch.closed_at=closed?new Date().toISOString():null}const{error}=await sb.from('so_deals').update(patch).eq('id',d.id);if(error){alert(TT('บันทึกไม่สำเร็จ','Failed to save'));return}if(old!==nm&&LEAD){try{await sb.from('leads').update({name:nm}).eq('id',LEAD.id);LEAD.name=nm}catch(_){}}Object.assign(d,patch)}
- try{const L=LEAD,det={...((L&&L.detail)||{}),p0:x.ph,ctn:x.ct,em:x.em,ind:x.ind,ref:x.ref,tax:x.tax,temp:x.temp};
+ else{const old=d.company,patch={company:nm,sales,data:x};if(st!==d.stage){patch.stage=st;patch.closed_at=closed?new Date().toISOString():null}const{error}=await sb.from('so_deals').update(patch).eq('id',d.id);if(error){alert(TT('บันทึกไม่สำเร็จ','Failed to save'));return}Object.assign(d,patch)}
+ soRender();dg.close();window.toast&&toast(TT('บันทึกแล้ว','Saved'));
+ /* sync the Offline lead in the background so the dialog closes right away */
+ const L0=LEAD;(async()=>{try{const L=L0,det={...((L&&L.detail)||{}),p0:x.ph,ctn:x.ct,em:x.em,ind:x.ind,ref:x.ref,tax:x.tax,temp:x.temp};
   const o={name:nm,sales,status:SO_LAB[st]||SO_LAB.lead,channel:x.ch||'',detail:det,team:'C'};if(st==='closed'){if(res.amt)o.deal_amt=+String(res.amt).replace(/[^\d.]/g,'')||null;if(res.won_at)o.deal_date=res.won_at}if(st==='lost'&&res.lost)o.reason=res.lost;if(!L){o.date=today();o.svc=[]}
-  await saveLead(L?L.id:null,o);LEAD=L?rows.find(y=>y.id===L.id)||L:rows.filter(y=>y.team==='C'&&nk(y.name)===nk(nm)).sort((a,b)=>b.id-a.id)[0]||null;
-  if(LEAD&&D(d).lead_id!==LEAD.id)await saveData({lead_id:LEAD.id})}catch(_){}
- soRender();dg.close();window.toast&&toast(TT('บันทึกแล้ว','Saved'))}finally{BUSY=false;$('sci_sv').disabled=false}}
+  await saveLead(L?L.id:null,o);
+  const LN=L?rows.find(y=>y.id===L.id)||L:rows.filter(y=>y.team==='C'&&nk(y.name)===nk(nm)).sort((a,b)=>b.id-a.id)[0]||null;
+  if(LN&&(d.data||{}).lead_id!==LN.id){const xx={...(d.data||{}),lead_id:LN.id};const r2=await sb.from('so_deals').update({data:xx}).eq('id',d.id);if(!r2.error)d.data=xx}}catch(_){}})()}finally{BUSY=false;$('sci_sv').disabled=false}}
 dg.addEventListener('close',()=>{CUR=null});
 Object.assign(EN,{'ภาพรวม':'Overview','บริษัท & ผู้ติดต่อ':'Company & contacts','ความต้องการขนส่ง':'Shipping needs','คู่แข่ง, ใบเสนอราคา & ผลดีล':'Competitors, quotes & result','ยังไม่ติดต่อ':'Not contacted','ติดต่อแล้ว':'Contacted','ตรงความต้องการ':'Qualified'});
 })();
