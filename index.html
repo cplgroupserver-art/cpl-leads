@@ -1155,7 +1155,7 @@ async function enter(){
 }
 
 function applyRoleUI(p){tFlabel();const r=p.role,H=(id,h)=>$(id).classList.toggle('hid',!!h),has=a=>a.includes(r);
- H('add',!has(['admin','sales','sales_lead','keyer']));H('n_add',!has(['admin','marketing']));H('tS',r!=='admin');H('tC',has(['ads','keyer','zimp','ceo']));H('tSO',!canSO()||soHome());
+ H('add',!has(['admin','sales','sales_lead','keyer']));H('n_add',!has(['admin','marketing']));H('tS',r!=='admin');H('tC',has(['ads','keyer','zimp','ceo']));H('tSO',!canSO()||soHome()||(!!profile&&profile.role==='admin'));
  const DR={admin:'AMKE',marketing:'AMK',ads:'A',sales:'',sales_lead:'K',keyer:'',zimp:'AM',ceo:'AMKE'}[r]||'';window.DRok=DR;H('tDB',!DR);
  H('tF',!has(['sales','admin','keyer']));H('tW',!has(['admin','marketing','zimp']));H('tL',0);H('tN',0);
  ['A','M','K','E'].forEach(k=>H('t'+k,1));H('rg',1);H('exp',r==='zimp')}
@@ -3804,7 +3804,7 @@ tab=function(k){
   ['L','A','M','K','E','C','S','N','F','W','RS','CU'].forEach(x=>{const b=$('t'+x);if(b)b.classList.remove('on')});
   $('tDB').classList.remove('on');$('fnb').classList.add('hid');
   $('tSO').classList.add('on');$('vSO').classList.remove('hid');soOpenView();return}
- $('vSO').classList.add('hid');$('tSO').classList.remove('on');$('tSO').classList.toggle('hid',!canSO()||soHome());
+ $('vSO').classList.add('hid');$('tSO').classList.remove('on');$('tSO').classList.toggle('hid',!canSO()||soHome()||(!!profile&&profile.role==='admin'));
  return _tSO(k)};
 $('tSO').onclick=()=>tab('SO');
 document.querySelectorAll('#vSO [data-so]').forEach(b=>b.addEventListener('click',()=>{SO.page=b.dataset.so;soRender()}));
@@ -3819,7 +3819,7 @@ $('soMain').addEventListener('dragleave',e=>{const col=e.target.closest('.soCol[
 $('soMain').addEventListener('drop',e=>{const col=e.target.closest('.soCol[data-stage]');if(!col)return;e.preventDefault();col.classList.remove('soOver');const id=e.dataTransfer.getData('text/plain');if(id)soMove(id,col.dataset.stage)});
 $('soMain').addEventListener('input',e=>{if(e.target.id==='so_lq'){soRender();const el=$('so_lq');if(el){el.focus();const v=el.value;el.setSelectionRange(v.length,v.length)}}});
 $('sof').addEventListener('submit',soSubmit);
-const _arSO=applyRoleUI;applyRoleUI=function(p){_arSO(p);$('tSO').classList.toggle('hid',!canSO()||soHome())};
+const _arSO=applyRoleUI;applyRoleUI=function(p){_arSO(p);$('tSO').classList.toggle('hid',!canSO()||soHome()||(!!profile&&profile.role==='admin'))};
 const _renderSO=render;render=function(){_renderSO();if(SO.page==='L'&&!$('vSO').classList.contains('hid'))soRender()};
 if(typeof EN==='object')Object.assign(EN,{"Pipeline":"Pipeline","แผนเยี่ยมลูกค้า":"Customer Visit Plan","เยี่ยมแล้ววันนี้":"Visited today","ดีลที่เปิดอยู่":"Open deals","ปิดดีลเดือนนี้":"Closed deals this month","กิจกรรมทีม":"Team activity","ยังไม่มีกิจกรรม":"No activity yet","สถานะ Shipment ของลูกค้า":"Customer shipment status","ตัวอย่าง":"Example","ระหว่างขนส่ง":"In transit","รอเอกสาร":"Pending documents","ส่งมอบแล้ว":"Delivered","+ บันทึกการเยี่ยมลูกค้า":"+ Log customer visit","Lead ใหม่":"New lead","นัดพบ / เยี่ยม":"Visit / meeting","ส่ง Quotation":"Quotation sent","เจรจา":"Negotiating","ปิดดีล":"Closed deals","ถัดไป →":"Next →","แผนเยี่ยมลูกค้าวันนี้":"Today's visit plan","ยังไม่มีแผนเยี่ยมวันนี้":"No visits planned today","เปิดเส้นทางใน Maps":"Open route in Maps","เช็กอิน":"Check in","บันทึกการเยี่ยมลูกค้า":"Log customer visit","ประเภทบริการ":"Service type","เช่น ทางเรือ FCL":"e.g. FCL by sea","เวลา":"Time","วัตถุประสงค์":"Purpose","กำลังโหลด…":"Loading…","ภาพรวมทีมขายภาคสนาม":"Field sales team overview","เยี่ยมลูกค้าโดยตรง":"Direct customer visit","แก้ไขลูกค้า":"Edit customer","ลบดีล":"Delete deal","ลบดีลนี้?":"Delete this deal?","เซลล์เจ้าของ":"Sales owner","ปิดไม่สำเร็จ":"Closed lost"});
 </script>
