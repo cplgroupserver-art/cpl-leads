@@ -5384,7 +5384,8 @@ window.soStat=status;window.SO_ST2=ST2;
 function nextOf(d){return null;const up=visOf(d.id).filter(v=>!v.checked_in&&v.visit_date>=today()).sort((a,b)=>(a.visit_date+a.visit_time).localeCompare(b.visit_date+b.visit_time))[0];
  const dn=D(d).next;if(up&&(!dn||up.visit_date<=dn))return{d:up.visit_date,t:(up.visit_time||'').slice(0,5)};if(dn)return{d:dn,t:D(d).next_note||''};return null}
 const chip=k=>{const s=ST2[k]||ST2.none;return `<span class="so2-chip" style="--c:${s[1]}">${E(s[0])}</span>`};
-function head(extra){return `<div class="so2-hd">${extra||''}<span class="so2-r"><button type="button" class="btn p" data-a="tadd">+ เพิ่ม Client</button></span></div>`}
+const SO_HDADD=false;/* ปุ่ม + เพิ่ม Client ซ้ำกับเมนู + สร้างใหม่ */
+function head(extra){if(!SO_HDADD)return extra?`<div class="so2-hd">${extra}</div>`:'';return `<div class="so2-hd">${extra||''}<span class="so2-r"><button type="button" class="btn p" data-a="tadd">+ เพิ่ม Client</button></span></div>`}
 /* overview */
 function dash(){const td=today(),wk=monday(td),we=dAdd(wk,6),mo=td.slice(0,7),G=SO.goal||{};
  const My=soMy(),cT=My.filter(d=>status(d)!=='none').length,qO=My.filter(d=>['quote','nego','q3'].includes(d.stage)).length,pM=My.filter(d=>(d.created_at||'').slice(0,7)===mo).length;
@@ -9506,9 +9507,11 @@ const NEW={
  lead:['เพิ่ม Lead',I.ld,()=>{if(rl()==='sales'){click('add');return}tab('L');setTimeout(()=>click('add'),60)}],
  job:['ลงงานปิดการขาย',I.job,()=>hbDo(w=>{if(typeof w.hbNewJob!=='function')return false;w.hbNewJob(null)})],
  cus:['เพิ่มลูกค้า',I.cu,()=>{tab('CU');setTimeout(()=>click('cu_new'),120)}],
+ cli:['เพิ่ม Client',I.cu,async()=>{try{if(typeof SO!=='undefined'&&!SO.loaded&&typeof soLoad==='function')await soLoad()}catch(_){}if(window.soInfo)window.soInfo()}],
  asg:['มอบหมายงาน',I.ap,()=>{MK.tab='ap';tab('W');setTimeout(()=>{const b=document.querySelector('#mkbody [data-add="approval"]');if(b)b.click()},300)}],
  req:['ขออนุมัติ',I.ap,()=>{MK.tab='ap';tab('W');setTimeout(()=>{const L=document.querySelectorAll('#mkbody [data-add="approval"]');const b=L[L.length-1];if(b)b.click()},300)}]};
-const newFor=r=>r==='marketing'||r==='ads'?['lead','asg','req']:r==='ceo'||r==='zimp'?[]:r==='keyer'?['lead']:['lead','job','cus'];
+const offS=()=>typeof profile!=='undefined'&&profile&&profile.role==='sales'&&profile.team==='C';
+const newFor=r=>r==='marketing'||r==='ads'?['lead','asg','req']:r==='ceo'||r==='zimp'?[]:r==='keyer'?['lead']:offS()?['job','cli']:['lead','job','cus'];
 function build(){let t=g('v2top');if(t)return t;t=document.createElement('div');t.id='v2top';
  t.innerHTML=`<div class="v2dty" id="v2dty"></div><div class="v2tp"><div class="v2nw" id="v2nw"></div><div class="v2nw" id="v2bw"><button type="button" class="v2bel" id="v2bel" aria-label="การแจ้งเตือน">${SV(I.bell,20)}<i></i></button><div class="v2mn bl" id="v2belm" role="menu"></div></div></div>`;
  document.body.appendChild(t);return t}
