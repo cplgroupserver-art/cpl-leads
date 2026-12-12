@@ -8401,7 +8401,7 @@ function gsRes(){if(!GS.rows)return null;const S=new Map();GS.rows.forEach(r=>{c
   seen.add(k);if(!inM(j.close,'')&&!inM(s.close_date,tabM(s)))return;
   const D=[];if((j.close||null)!==(s.close_date||null))D.push(['Close Date',j.close?fd(j.close):'—',s.close_date?fd(s.close_date):'—']);
   if(s.net!=null&&Math.abs(acNet(j)-(+s.net||0))>0.01)D.push(['ยอด Net',NM(acNet(j)),NM(+s.net||0)]);
-  {const ss=String(s.status||'').toUpperCase(),ws=String(j.st||'').toUpperCase(),RK={OPEN:0,'DROP OFF':1,PICKUP:1,'PICK UP':1,REGISTER:1,PACKING:2,PACKED:2,BOOKING:3,BOOKED:3,PAYMENT:4,RELEASED:5};if(ss&&ss!==ws&&(ss==='CANCELED'||ws==='CANCELED'||(RK[ss]??-1)>(RK[ws]??-1)))D.push(['สถานะ',j.st||'—',s.status])}
+  {const raw=String(s.status||'').trim().toUpperCase(),MP={'DROP OFF':'OPEN',PICKUP:'OPEN','PICK UP':'OPEN',REGISTER:'OPEN',PACKED:'PACKING',BOOKING:'BOOKED',CANCEL:'CANCELED',CANCELLED:'CANCELED','-':''},ss=raw in MP?MP[raw]:raw,ws=String(j.st||'').toUpperCase(),RK={OPEN:0,PACKING:2,BOOKED:3,PAYMENT:4,RELEASED:5};if(ss&&ss!==ws&&(ss==='CANCELED'||ws==='CANCELED'||(RK[ss]??-1)>(RK[ws]??-1)))D.push(['สถานะ',j.st||'—',ss+(ss!==raw?' ('+raw+')':'')])}
   if(s.pay&&j.pay&&s.pay!==j.pay)D.push(['ชำระเงิน',gsPay[j.pay]||j.pay,gsPay[s.pay]||s.pay]);
   const fs=String(s.sales||'').split('/')[0].trim();if(fs&&!acSOk(fs,j.s,j.sf)&&!acSOk(fs,j.as,j.af))D.push(['Sales',sNm(j.s),fs]);
   L.push({t:D.length?'diff':'ok',k,j,s,D})});
