@@ -8405,7 +8405,7 @@ function gsRes(){if(!GS.rows)return null;const S=new Map();GS.rows.forEach(r=>{c
   if(s.pay&&j.pay&&s.pay!==j.pay)D.push(['ชำระเงิน',gsPay[j.pay]||j.pay,gsPay[s.pay]||s.pay]);
   const fs=String(s.sales||'').split('/')[0].trim();if(fs&&!acSOk(fs,j.s,j.sf)&&!acSOk(fs,j.as,j.af))D.push(['Sales',sNm(j.s),fs]);
   L.push({t:D.length?'diff':'ok',k,j,s,D})});
- S.forEach((s,k)=>{if(seen.has(k))return;const fs=String(s.sales||s.file||'').split('/')[0].trim();if(isSales()&&!acSOk(fs,sCode(ROLE)))return;if(!s.customer_name||/ว่าง|เปิดไว้ก่อน/.test(s.customer_name))return;if(!inM(s.close_date,tabM(s)))return;L.push({t:'noweb',k,s})});
+ S.forEach((s,k)=>{if(seen.has(k))return;const fs=String(s.sales||s.file||'').split('/')[0].trim();if(isSales()&&!acSOk(fs,sCode(ROLE)))return;if(!s.customer_name||/ว่าง|เปิดไว้ก่อน/.test(s.customer_name))return;if((s.close_date||tabM(s)||'')<'2026')return;if(!inM(s.close_date,tabM(s)))return;L.push({t:'noweb',k,s})});
  return L}
 function gsDraw(){const L=gsRes(),c=t=>L?L.filter(x=>x.t===t).length:0;
  const K=(t,l,cl)=>`<button type="button" class="ac-k ${cl}${GS.f===t?' on':''}" data-gsf="${t}"><span>${l}</span><b>${N(c(t))}</b></button>`;
