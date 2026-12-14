@@ -3357,7 +3357,8 @@ async function cuLoad(force){
  if(CU.loaded&&!force)return CU.ok;
  try{return await cuLoad0()}catch(e){CU.ok=false;CU.loaded=true;return false}}
 async function cuLoad0(){
- const[ad,bd,l]=await Promise.all([pg(()=>sb.from('customers').select('*').order('name').order('id')),pg(()=>sb.from('customer_contacts').select('*').order('created_at').order('id')),pg(()=>sb.from('leads').select(cols()+',customer_id').not('customer_id','is',null).order('id'))]);
+ const[ad,bd,l,jb]=await Promise.all([pg(()=>sb.from('customers').select('*').order('name').order('id')),pg(()=>sb.from('customer_contacts').select('*').order('created_at').order('id')),pg(()=>sb.from('leads').select(cols()+',customer_id').not('customer_id','is',null).order('id')),pg(()=>sb.from('sales_jobs').select('customer_id,close_date,open_date,status').not('customer_id','is',null).order('id')).catch(()=>null)]);
+ CU.jl={};CU.jn={};(jb||[]).forEach(j=>{if(j.status==='CANCELED')return;const d=j.close_date||j.open_date||'';CU.jn[j.customer_id]=(CU.jn[j.customer_id]||0)+1;if(d>(CU.jl[j.customer_id]||''))CU.jl[j.customer_id]=d});
  if(!ad){CU.ok=false;CU.loaded=true;return false}const a={data:ad};
  const b={data:bd||[]};CU.at=Date.now();
  const off=!!profile&&profile.role==='sales'&&profile.team==='C',adm=!!profile&&profile.role==='admin',vis=r=>adm||(off?r.team==='C':r.team!=='C'),any=new Set((l||[]).map(r=>r.customer_id));const cs=new Set(salesFor('C')),ownOk=c=>adm||(off?cs.has(c.owner):!cs.has(c.owner));
@@ -3370,7 +3371,7 @@ function cuSync(){const q=[];CU.list.forEach(c=>{const ls=(CU.ls[c.id]||[]).slic
  if(Object.keys(u).length){Object.assign(c,u);q.push([c.id,u])}});
  CU.list.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'th'));
  (async()=>{for(const[id,u]of q.slice(0,300)){try{await sb.from('customers').update(u).eq('id',id)}catch(e){}}})()}
-function stats(id){const ls=CU.ls[id]||[],w=ls.filter(r=>effS(r)===ST_Y);return{n:ls.length,ds:[...new Set(ls.map(r=>r.date).filter(Boolean))].sort(),w:w.length,last:ls.map(r=>r.date||'').sort().pop()||'',lw:w.map(r=>r.deal_date||r.date||'').sort().pop()||'',amt:w.reduce((t,r)=>t+(+r.deal_amt||0),0),ads:[...new Set(ls.map(r=>r.ads).filter(Boolean))],fa:(ls.filter(r=>r.ads).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).ads||'',sl:(ls.filter(r=>r.sales).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).sales||''}}
+function stats(id){const ls=CU.ls[id]||[],w=ls.filter(r=>effS(r)===ST_Y),jd=(CU.jl&&CU.jl[id])||'',mx=(a,b)=>a>b?a:b;return{n:ls.length,ds:[...new Set(ls.map(r=>r.date).filter(Boolean))].sort(),w:Math.max(w.length,(CU.jn&&CU.jn[id])||0),last:mx(ls.map(r=>r.date||'').sort().pop()||'',jd),lw:mx(w.map(r=>r.deal_date||r.date||'').sort().pop()||'',jd),amt:w.reduce((t,r)=>t+(+r.deal_amt||0),0),ads:[...new Set(ls.map(r=>r.ads).filter(Boolean))],fa:(ls.filter(r=>r.ads).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).ads||'',sl:(ls.filter(r=>r.sales).sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0]||{}).sales||''}}
 function badge(s){const d=s.lw?Math.floor((Date.now()-new Date(s.lw))/DAY):0,old=d>(CFG.churn_days||90);
  if(s.w>=2)return old?['ลูกค้าประจำ · ไม่ส่งมานาน','a']:['ลูกค้าประจำ','g'];
  if(s.w===1)return old?['เคยปิดการขาย · ไม่ส่งมานาน','a']:['เคยปิดการขาย','g'];
