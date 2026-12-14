@@ -8401,7 +8401,7 @@ function gsRes(){if(!GS.rows)return null;const S=new Map();GS.rows.forEach(r=>{c
   seen.add(k);if(!inM(j.close,'')&&!inM(s.close_date,tabM(s)))return;
   const D=[];if((j.close||null)!==(s.close_date||null))D.push(['Close Date',j.close?fd(j.close):'',s.close_date?fd(s.close_date):'']);
   if(s.net!=null&&Math.abs(acNet(j)-(+s.net||0))>0.01)D.push(['ยอด Net',NM(acNet(j)),NM(+s.net||0)]);
-  {const raw=String(s.status||'').trim().toUpperCase(),MP={'DROP OFF':'OPEN',PICKUP:'OPEN','PICK UP':'OPEN',REGISTER:'OPEN',PACKED:'PACKING',BOOKING:'BOOKED',CANCEL:'CANCELED',CANCELLED:'CANCELED','-':''},ss=raw in MP?MP[raw]:raw,ws=String(j.st||'').toUpperCase(),RK={OPEN:0,PACKING:2,BOOKED:3,PAYMENT:4,RELEASED:5};if(ss&&ss!==ws&&(ss==='CANCELED'||ws==='CANCELED'||(RK[ss]??-1)>(RK[ws]??-1)))D.push(['สถานะ',j.st||'—',ss+(ss!==raw?' ('+raw+')':'')])}
+  {const raw=String(s.status||'').trim().toUpperCase(),MP={'PICK UP':'PICKUP',CANCEL:'CANCELED',CANCELLED:'CANCELED','-':''},ss=raw in MP?MP[raw]:raw,ws=String(j.st||'').toUpperCase(),RK={OPEN:0,'DROP OFF':1,PICKUP:1,REGISTER:1,PACKING:2,PACKED:2,BOOKING:3,BOOKED:3,PAYMENT:4,RELEASED:5};if(ss&&ss!==ws&&(ss==='CANCELED'||ws==='CANCELED'||(RK[ss]??-1)>=(RK[ws]??-1)))D.push(['สถานะ',j.st||'—',ss+(ss!==raw?' ('+raw+')':'')])}
   if(s.pay&&j.pay&&s.pay!==j.pay)D.push(['ชำระเงิน',gsPay[j.pay]||j.pay,gsPay[s.pay]||s.pay]);
   const fs=String(s.sales||'').split('/')[0].trim();if(fs&&!acSOk(fs,j.s,j.sf)&&!acSOk(fs,j.as,j.af))D.push(['Sales',sNm(j.s),fs]);
   L.push({t:D.length?'diff':'ok',k,j,s,D})});
@@ -8752,7 +8752,7 @@ let PROFIT_OK=true,F={},SUG=[],BRAND_OK=true,ERP_OK=true,PROMO_OK=true,FIN_OK=tr
 const vatNet=(inc,br)=>br&&br.startsWith('CPLEx')?Math.round(inc/1.07*100)/100:inc;
 const SVC=['EAX','EAE','EAD','EAG','ETL','ETF','ESL','ESF','IAX','IAE','IAD','IAG','ITL','ITF','ISL','ISF','DOM','WH'];
 const CC=['DEU','USA','JPN','SGP','MYS','THA','GBR','AUS','CHN','HKG','CHE','TWN','PHL','NZL','ITA','KOR','CAN','VNM','ESP','NLD','IDN','FRA','SWE','IND','ARE','DNK','BEL','NOR','MAC','KWT','PRT','IRL','LAO','KHM','MMR','AUT','FIN','ISR','TUR','GRC','ZAF','SAU','QAT','BRA','MEX','POL','CZE','LKA','BGD','NPL','BRN','SVK','CHL','KAZ'];
-const STA=['OPEN','PACKING','PAYMENT','BOOKED','RELEASED','ISSUE','CANCELED'];
+const STA=['OPEN','DROP OFF','PICKUP','REGISTER','PACKING','PACKED','BOOKING','BOOKED','PAYMENT','RELEASED','ISSUE','CANCELED'];
 const PTY=["ANTIQUE", "BAG", "BAKERY EQUIPMENT", "BEAUTY&PERSONAL CARE", "BRANDNAME", "CAR ITEMS", "CHEMICAL", "CLOTHES", "DECORATION", "DOCUMENT", "ELECTRONIC", "FASHION ACCESSORY", "FOOD SUPPLEMENT", "GAMING&HOBBIES", "HOME&LIVING", "INDUSTRY EQUIPMENT", "INSTANT FOOD", "KITCHENWARE", "MASSAGE AND SPA", "MEDICAL EQUIPMENT", "PACKAGING ITEMS", "PERSONAL EFFECT", "PETS", "SHOES", "SPARE PART", "SPORT EQUIPMENT", "STATIONERY, BOOK&MUSIC", "TOOLS", "TOYS"];
 const opt=(L,v,e)=>(e!=null?`<option value="">${e}</option>`:'')+L.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return `<option value="${esc(k)}"${String(v)===String(k)?' selected':''}>${esc(t)}</option>`}).join('');
 const withV=(L,v)=>v&&!L.some(x=>(Array.isArray(x)?x[0]:x)===v)?[v,...L]:L;
