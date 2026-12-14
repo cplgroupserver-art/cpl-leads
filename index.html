@@ -432,6 +432,7 @@ header .hd #who{display:none!important}
 <style id="lf2css">
 #dlg.lf2{width:min(1100px,96vw)}
 #dlg.lf2.dlgwide{width:min(1460px,98vw)!important}
+#fq .fqn{display:flex;flex-direction:column;gap:10px;padding:18px 16px 16px;border-bottom:1px solid var(--bd)}#fq .fqnh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--tx)}#fq .fqnh svg{color:var(--pr)}#fq .fqn textarea{display:block;width:100%;min-height:150px;resize:vertical;font:inherit;font-size:14px;font-weight:400;line-height:1.55;color:var(--tx);background:var(--fld);border:1px solid transparent;border-radius:var(--r-md,12px);padding:10px 12px;box-sizing:border-box}#fq .fqn textarea:focus{outline:none;border-color:var(--pr);background:var(--card)}#fq .fqq.hid{display:none}
 #dlg.lf2>#fm_{display:flex;flex-direction:column;height:min(880px,92vh);max-height:none;overflow:hidden;padding:0!important;margin:0}
 #dlg.lf2 .lf-hd{display:flex;align-items:center;gap:12px;padding:16px 24px;border-bottom:1px solid var(--bd);background:var(--card);flex:none}
 #dlg.lf2 #dt{margin:0;font-size:19px;font-weight:700;display:flex;align-items:center;gap:12px}
@@ -749,7 +750,7 @@ html.scl #fxbg,html.scl #fxban:after{animation-play-state:paused!important}
   </div><div class="f hid" id="tp_w" style="margin-top:12px">โอกาสปิดการขาย<b class="rq">*</b><div id="tp_pk"></div></div>
   <div style="margin-top:12px" id="ch_wrap"><div class="sub" style="margin-bottom:4px">ช่องทาง<b class="rq">*</b></div><div class="chips" id="ch"></div><label class="f hid" id="ref_w" style="margin-top:12px;max-width:420px">ผู้แนะนำ<b class="rq">*</b><input name="d_ref" maxlength="120" autocomplete="off"></label></div><div style="margin-top:10px" id="ch2_wrap"><div class="sub" style="margin-bottom:4px">ช่องทางอื่นที่ลูกค้าทักมาด้วย</div><div class="chips pico" id="ch2"></div></div></fieldset>
   <fieldset><legend>รายละเอียดงาน (แทนการพิมพ์ยาว)</legend><div id="ints"></div><button type="button" class="btn sm" id="intadd">+ เพิ่มบริการที่สนใจ</button>
-  <label class="f" style="margin-top:12px">หมายเหตุเพิ่มเติม (ถ้ามี)<input name="note"></label></fieldset>
+  <label class="f" style="margin-top:12px">หมายเหตุเพิ่มเติม (ถ้ามี)<textarea name="note" form="fm_" rows="3" maxlength="2000"></textarea></label></fieldset>
   <fieldset id="cgb"><legend>สินค้า</legend><div class="sub" style="margin:0 0 6px">ประเภทสินค้า · ขนาด/น้ำหนัก</div><div id="cgf"></div></fieldset>
   <details class="dt" id="dd"><summary>รายละเอียดลูกค้า / สินค้า (ไม่บังคับ — กรอกหลังคุยกับลูกค้า)</summary>
    <h4 class="dh">ข้อมูลลูกค้า</h4>
@@ -5069,6 +5070,7 @@ fq.innerHTML='';const cc=document.createElement('div');cc.className='fqc hid';cc
 const qq=document.createElement('div');qq.className='fqq';const hh=document.createElement('div');hh.className='fqh';
 h3.textContent='ใบเสนอราคาของ Lead นี้';hh.append(h3);hh.insertAdjacentHTML('beforeend','<em id="fq_n">0</em><button type="button" id="fq_calc">+ คำนวณราคา</button>');
 qq.append(hh,fl);fq.append(cc,qq);
+{const nl=$('fm_').note&&$('fm_').note.closest('label');if(nl){const nb=document.createElement('div');nb.className='fqn';nb.innerHTML='<div class="fqnh"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg><span>หมายเหตุ</span></div>';const ta=$('fm_').note;ta.setAttribute('aria-label','หมายเหตุ');nb.append(ta);nl.remove();fq.prepend(nb)}}
 const toCalc=(r,q)=>{$('dlg').close();tab('C');const k=r&&typeof CLM!=='undefined'&&Object.keys(CLM).find(x=>CLM[x]===String(r.id));if(k){$('cl_q').value=k;calcPick()}if(q)qlLoad(q)};
 $('fq_calc').onclick=()=>{if(!editId)return;window.open(location.href.split('#')[0]+'#calc='+encodeURIComponent(editId),'_blank','noopener')};
 (function(){const m=location.hash.match(/^#calc=(.+)$/);if(!m)return;const id=decodeURIComponent(m[1]),t0=Date.now();
@@ -5094,7 +5096,7 @@ cc.addEventListener('click',e=>{const b=e.target.closest('.fqgo');if(!b)return;$
 const qDet=q=>`<details><summary>รายละเอียด</summary><div class="qd">${(q.items||[]).map(x=>`<div><span>${H(x.it||'สินค้า')} ${N(x.q||1)} × ${N(x.l||0)}×${N(x.w||0)}×${N(x.h||0)} ซม. · ${N(x.kg||0)} กก.</span></div>`).join('')}${q.qty!=null?`<div><span>ค่าขนส่ง ${N(q.qty)} ${H(q.unit||'')} × ${N(q.rate)}</span><b>${N(q.ship)} ${B}</b></div>`:''}${(q.fees||[]).map(f=>`<div><span>${H(f[0])}</span><b>${N(f[1])} ${B}</b></div>`).join('')}<div><span>รวมทั้งสิ้น</span><b>${N(q.tot)} ${B}</b></div></div></details>`;
 let lastId=null;
 renderQL=function(){if(!fq||!$('dlg').open)return;const r=editId&&rows.find(x=>x.id===editId);
- $('dlg').classList.toggle('dlgwide',!!r);fq.classList.toggle('hid',!r);if(!r){CUQ++;lastId=null;return}
+ $('dlg').classList.add('dlgwide');fq.classList.remove('hid');qq.classList.toggle('hid',!r);if(!r){cc.classList.add('hid');CUQ++;lastId=null;return}
  const l=((r.detail&&r.detail.quotes)||[]).slice().reverse(),ed=typeof can!=='function'||can(r);$('fq_n').textContent=l.length;
  fl.innerHTML=l.length?l.map(q=>{const s=qst(q);return `<div class="qli" data-q="${H(q.id)}"><div class="qh"><b>${fmtD(q.t)}</b><span>${H(QMD[q.mode]||q.m||'')}${q.sv?' · '+H(q.sv):''}</span><b class="qt">฿${N(q.tot)}</b></div><div class="qm"><span class="sub">${H([q.country,q.postal].filter(Boolean).join(' · '))}${q.by?' · '+H(q.by):''}${q.vd?(q.vd<today()&&!['ได้งาน','ไม่ได้งาน'].includes(s)?' · <b style="color:var(--er)">'+TT('หมดอายุ ','Expired ')+fmtD(q.vd)+'</b>':' · '+TT('ใช้ได้ถึง ','Valid to ')+fmtD(q.vd)):''}</span><select class="qs" data-qs aria-label="สถานะ" style="--c:${QC[s]||'var(--inf)'}"${ed?'':' disabled'}>${QST.map(x=>`<option${x===s?' selected':''}>${x}</option>`).join('')}</select></div>${qDet(q)}<button type="button" class="qx" data-ql>เปิดในหน้าคำนวณ</button></div>`}).join(''):'<div class="fqe">ยังไม่มีใบเสนอราคา</div>';
  if(lastId!==r.id){lastId=r.id;cc.classList.add('hid');cuCard(r)}};
@@ -9027,7 +9029,7 @@ html:not(#_) body #acct[data-n]::after{content:attr(data-n);position:absolute;to
 /* lead form in narrow / half-screen windows */
 @media(max-width:1280px){#dlg.lf2.dlgwide .lf-rail{display:none}#dlg.lf2.dlgwide #fq{width:300px!important}}
 @media(max-width:1100px){#dlg.lf2 .lf-rail{display:none}#dlg.lf2 .lf-sc .g{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))!important}#dlg.lf2{width:min(96vw,900px)!important}}
-@media(max-width:1000px){#dlg.lf2.dlgwide #fq{display:none!important}}
+@media(max-width:1000px){#dlg.lf2.dlgwide #fq>:not(.fqn){display:none!important}#dlg.lf2.dlgwide #fq .fqn{margin:0;padding:0;border:0}#dlg.lf2.dlgwide #fq .fqn textarea{min-height:70px}}
 #nvpop{position:fixed;left:100px;bottom:14px;z-index:400;width:280px;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.22);padding:8px}
 #nvpop .np-h{display:flex;align-items:center;gap:12px;padding:10px 10px 12px;border-bottom:1px solid var(--bd);margin-bottom:6px}
 #nvpop .np-h .av{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--pr,#1a56db);color:#fff;font-weight:700}
