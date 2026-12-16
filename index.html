@@ -4050,7 +4050,7 @@ document.body.appendChild(pp);document.body.appendChild(b);set(cur);
 <script>
 (function(){const X='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';['spd','nd','ncd','naD','mkd','aed','aud','cud','xd','cfd','sod','sodd','fod','foa','cdd','soci'].forEach(id=>{const d=document.getElementById(id);if(!d||d.querySelector(':scope>.dlgx'))return;const b=document.createElement('button');b.type='button';b.className='dlgx';b.title=b.ariaLabel=TT('ปิด','Close');b.innerHTML=X;b.onclick=()=>d.close();d.append(b)})})();
 
-(function(){const b=document.getElementById('sbt');if(!b)return;const set=c=>{document.body.classList.toggle('sbc',c);const t=c?TT('ขยายแถบด้านข้าง','Expand sidebar'):TT('ย่อแถบด้านข้าง','Collapse sidebar');b.title=t;b.setAttribute('aria-label',t);try{localStorage.setItem('sbc',c?'1':'')}catch(e){}};let c=false;try{c=localStorage.getItem('sbc')==='1'}catch(e){}set(c);b.onclick=()=>set(!document.body.classList.contains('sbc'))})();
+(function(){const b=document.getElementById('sbt');if(!b)return;const set=c=>{document.body.classList.toggle('sbc',c);const t=c?TT('ขยายแถบด้านข้าง','Expand sidebar'):TT('ย่อแถบด้านข้าง','Collapse sidebar');b.title=t;b.setAttribute('aria-label',t);try{localStorage.setItem('sbc',c?'1':'')}catch(e){}};set(false);try{localStorage.removeItem('sbc')}catch(e){}b.remove()})();
 </script>
 <script>
 (function(){
