@@ -94,7 +94,7 @@ const T=(th,en)=>LANG==='en'?en:th;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* field: [key, th, en, type, required, prefillKey, extra] */
-const SERVICES=['Air Freight','Sea Freight','Truck','Express','Rail'];
+const SERVICES=['Air','Truck','Sea','Domestic'];
 const FORMS={
  book:{th:'ใบจองงานขนส่ง',en:'Shipment Booking',steps:[
   [['ข้อมูลผู้ส่ง','Shipper'],[
@@ -107,10 +107,11 @@ const FORMS={
    ['r_name','ชื่อผู้รับ','Consignee name','text',1,'receiver'],
    ['r_contact','ผู้ติดต่อปลายทาง','Consignee contact','text',1],
    ['r_phone','โทรศัพท์ปลายทาง','Consignee phone','tel',1],
-   ['r_country','ประเทศปลายทาง','Destination country','text',1,'country'],
+   ['r_email','อีเมลผู้รับ','Consignee email','email',1],
    ['r_address','ที่อยู่ปลายทาง','Delivery address','addr',1,'dest']]],
   [['สินค้าและบริการ','Cargo & service'],[
    ['service','บริการ','Service','select',1,'service',SERVICES],
+   ['purpose','วัตถุประสงค์การนำเข้า-ส่งออก','Purpose of shipment','select',1,null,[['ใช้ส่วนตัว','Personal use'],['เพื่อการค้า / จำหน่าย','Commercial / resale'],['ตัวอย่างสินค้า','Sample'],['ของขวัญ','Gift'],['ส่งคืน / ซ่อม','Return / repair'],['งานแสดงสินค้า / นิทรรศการ','Exhibition'],['อื่นๆ','Other']]],
    ['goods','รายละเอียดสินค้า','Description of goods','text',1,'goods'],
    ['qty','จำนวนกล่อง / ชิ้น','Number of boxes / pieces','num',1,null,{u:['ชิ้น','pcs']}],
    ['weight','น้ำหนักรวม','Total weight','num',1,null,{u:['กก.','kg'],d:1}],
@@ -207,7 +208,9 @@ const sb=window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{
 const fmtN=(x,d)=>{const s=String(x).replace(/[^\d.]/g,'');if(!s)return'';const[a,b]=s.split('.');return Number(a||0).toLocaleString('en-US')+(d&&b!=null?'.'+b.slice(0,2):'')};
 const steps=()=>FORMS[S.form.kind].steps.map(([h,fs])=>[h,fs.filter(f=>(f[3]!=='file'&&f[3]!=='sign')||GAS_URL)]);
 function opts(f){return (f[6]||[]).map(o=>Array.isArray(o)?o:[o,o])}
-const CC=[['TH','+66','ไทย','Thailand'],['CN','+86','จีน','China'],['HK','+852','ฮ่องกง','Hong Kong'],['TW','+886','ไต้หวัน','Taiwan'],['JP','+81','ญี่ปุ่น','Japan'],['KR','+82','เกาหลีใต้','South Korea'],['LA','+856','ลาว','Laos'],['KH','+855','กัมพูชา','Cambodia'],['MM','+95','เมียนมา','Myanmar'],['VN','+84','เวียดนาม','Vietnam'],['MY','+60','มาเลเซีย','Malaysia'],['SG','+65','สิงคโปร์','Singapore'],['ID','+62','อินโดนีเซีย','Indonesia'],['PH','+63','ฟิลิปปินส์','Philippines'],['IN','+91','อินเดีย','India'],['AE','+971','สหรัฐอาหรับเอมิเรตส์','UAE'],['SA','+966','ซาอุดีอาระเบีย','Saudi Arabia'],['AU','+61','ออสเตรเลีย','Australia'],['NZ','+64','นิวซีแลนด์','New Zealand'],['GB','+44','สหราชอาณาจักร','United Kingdom'],['DE','+49','เยอรมนี','Germany'],['FR','+33','ฝรั่งเศส','France'],['IT','+39','อิตาลี','Italy'],['NL','+31','เนเธอร์แลนด์','Netherlands'],['RU','+7','รัสเซีย','Russia'],['US','+1','สหรัฐอเมริกา / แคนาดา','USA / Canada']];
+const CC0=['TH', 'CN', 'HK', 'TW', 'JP', 'KR', 'LA', 'KH', 'MM', 'VN', 'MY', 'SG', 'ID', 'PH', 'IN', 'AE', 'AU', 'GB', 'DE', 'US'],CCD={AF:'+93',AL:'+355',DZ:'+213',AS:'+1684',AD:'+376',AO:'+244',AI:'+1264',AG:'+1268',AR:'+54',AM:'+374',AW:'+297',AU:'+61',AT:'+43',AZ:'+994',BS:'+1242',BH:'+973',BD:'+880',BB:'+1246',BY:'+375',BE:'+32',BZ:'+501',BJ:'+229',BM:'+1441',BT:'+975',BO:'+591',BA:'+387',BW:'+267',BR:'+55',VG:'+1284',BN:'+673',BG:'+359',BF:'+226',BI:'+257',KH:'+855',CM:'+237',CA:'+1',CV:'+238',KY:'+1345',CF:'+236',TD:'+235',CL:'+56',CN:'+86',CO:'+57',KM:'+269',CG:'+242',CD:'+243',CK:'+682',CR:'+506',CI:'+225',HR:'+385',CU:'+53',CW:'+599',CY:'+357',CZ:'+420',DK:'+45',DJ:'+253',DM:'+1767',DO:'+1809',EC:'+593',EG:'+20',SV:'+503',GQ:'+240',ER:'+291',EE:'+372',SZ:'+268',ET:'+251',FK:'+500',FO:'+298',FJ:'+679',FI:'+358',FR:'+33',GF:'+594',PF:'+689',GA:'+241',GM:'+220',GE:'+995',DE:'+49',GH:'+233',GI:'+350',GR:'+30',GL:'+299',GD:'+1473',GP:'+590',GU:'+1671',GT:'+502',GN:'+224',GW:'+245',GY:'+592',HT:'+509',HN:'+504',HK:'+852',HU:'+36',IS:'+354',IN:'+91',ID:'+62',IR:'+98',IQ:'+964',IE:'+353',IL:'+972',IT:'+39',JM:'+1876',JP:'+81',JO:'+962',KZ:'+7',KE:'+254',KI:'+686',XK:'+383',KW:'+965',KG:'+996',LA:'+856',LV:'+371',LB:'+961',LS:'+266',LR:'+231',LY:'+218',LI:'+423',LT:'+370',LU:'+352',MO:'+853',MG:'+261',MW:'+265',MY:'+60',MV:'+960',ML:'+223',MT:'+356',MH:'+692',MQ:'+596',MR:'+222',MU:'+230',YT:'+262',MX:'+52',FM:'+691',MD:'+373',MC:'+377',MN:'+976',ME:'+382',MS:'+1664',MA:'+212',MZ:'+258',MM:'+95',NA:'+264',NR:'+674',NP:'+977',NL:'+31',NC:'+687',NZ:'+64',NI:'+505',NE:'+227',NG:'+234',KP:'+850',MK:'+389',MP:'+1670',NO:'+47',OM:'+968',PK:'+92',PW:'+680',PS:'+970',PA:'+507',PG:'+675',PY:'+595',PE:'+51',PH:'+63',PL:'+48',PT:'+351',PR:'+1787',QA:'+974',RE:'+262',RO:'+40',RU:'+7',RW:'+250',KN:'+1869',LC:'+1758',VC:'+1784',WS:'+685',SM:'+378',ST:'+239',SA:'+966',SN:'+221',RS:'+381',SC:'+248',SL:'+232',SG:'+65',SX:'+1721',SK:'+421',SI:'+386',SB:'+677',SO:'+252',ZA:'+27',KR:'+82',SS:'+211',ES:'+34',LK:'+94',SD:'+249',SR:'+597',SE:'+46',CH:'+41',SY:'+963',TW:'+886',TJ:'+992',TZ:'+255',TH:'+66',TL:'+670',TG:'+228',TO:'+676',TT:'+1868',TN:'+216',TR:'+90',TM:'+993',TC:'+1649',TV:'+688',UG:'+256',UA:'+380',AE:'+971',GB:'+44',US:'+1',UY:'+598',UZ:'+998',VU:'+678',VA:'+379',VE:'+58',VN:'+84',WF:'+681',YE:'+967',ZM:'+260',ZW:'+263'};
+const CCN=(()=>{let th,en;try{th=new Intl.DisplayNames(['th'],{type:'region'});en=new Intl.DisplayNames(['en'],{type:'region'})}catch(_){}return c=>[th?th.of(c):c,en?en.of(c):c]})();
+const CC=(()=>{const all=Object.keys(CCD),rest=all.filter(c=>!CC0.includes(c)).sort((a,b)=>CCN(a)[1].localeCompare(CCN(b)[1]));return CC0.concat(rest).map(c=>{const n=CCN(c);return[c,CCD[c],n[0],n[1]]})})();
 const flag=c=>String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)));
 const AP=[['1','เลขที่ อาคาร ถนน','House no., building, street',1,1],['2','ตำบล / แขวง','Sub-district',0],['3','อำเภอ / เขต','District',0],['4','จังหวัด / เมือง / รัฐ','Province / City / State',1],['5','รหัสไปรษณีย์','Postcode',1],['6','ประเทศ','Country',1,1]];
 const sameSrc=f=>{if(f[3]!=='addr'||f[0]==='r_address'||!S.form||!FORMS[S.form.kind])return null;const all=FORMS[S.form.kind].steps.flatMap(x=>x[1]),i=all.indexOf(f);if(i<1)return null;return all.slice(0,i).find(x=>x[3]==='addr'&&x[0]!=='r_address')||null};
@@ -217,11 +220,11 @@ function cmb(f){const k=f[0],v=S.v;if(f[3]==='addr')sameCopy(f);
  else if(f[3]==='addr'){const g=i=>String(v[k+'__'+i]||'').trim(),pz=[g(4),g(5)].filter(Boolean).join(' ');v[k]=[g(1),g(2),g(3),pz,g(6)].filter(Boolean).join(', ')}}
 function cmbAll(){FORMS[S.form.kind].steps.forEach(([,fs])=>fs.forEach(cmb))}
 function telHtml(f){const k=f[0],cc=S.v[k+'__cc']||'+66';
- return `<div class="cc"><select data-k="${k}__cc" aria-label="${T('รหัสประเทศ','Country code')}">${CC.map(([c,d,th,en])=>`<option value="${d}"${cc===d?' selected':''}>${flag(c)} ${d}</option>`).join('')}</select><input data-k="${k}__n" type="tel" inputmode="tel" autocomplete="off" value="${esc(S.v[k+'__n']||'')}"></div>`}
+ return `<div class="cc"><select data-k="${k}__cc" aria-label="${T('รหัสประเทศ','Country code')}">${(()=>{let sel=0;return CC.map(([c,d,th,en])=>{const on=!sel&&cc===d&&(sel=1);return `<option value="${d}" data-n="${esc(LANG==='en'?en:th)}"${on?' selected':''}>${flag(c)} ${d}</option>`}).join('')})()}</select><input data-k="${k}__n" type="tel" inputmode="tel" autocomplete="off" value="${esc(S.v[k+'__n']||'')}"></div>`}
 function addrHtml(f){const k=f[0],rq=f[4],e=S.err[k+'__p']||{},src=sameSrc(f),on=!!(src&&S.v[k+'__same']);if(on)sameCopy(f);
  return `${src?`<label class="ck same"><input type="checkbox" data-same="${k}"${on?' checked':''}><span>${T('ใช้ที่อยู่เดียวกับ','Same as')} “${esc(T(src[1],src[2]))}”</span></label>`:''}<div class="ad${on?' dis':''}">${AP.map(([i,th,en,r,w])=>`<label class="${w?'w':''}${e[i]?' e':''}"><span>${esc(T(th,en))}${rq&&r?' <span class="rq">*</span>':''}</span><input data-k="${k}__${i}"${i==='5'?' inputmode="numeric"':''} autocomplete="off" value="${esc(S.v[k+'__'+i]||'')}"${on?' readonly tabindex="-1"':''}></label>`).join('')}</div>`}
 Object.values(FORMS).forEach(F=>F.steps.forEach(([,fs])=>fs.forEach(f=>{f[4]=0})));
-const RQK={book:['f_idc','s_phone','s_email','r_name','r_contact','r_phone','r_country','r_address','signer']};
+const RQK={book:['f_idc','s_phone','s_email','r_name','r_contact','r_phone','r_email','r_address','purpose','signer']};
 Object.entries(FORMS).forEach(([kd,F])=>F.steps.forEach(([,fs])=>fs.forEach(f=>{if(['tel','email','sign','check'].includes(f[3])||(RQK[kd]||[]).includes(f[0]))f[4]=1})));
 const OPTK=['f_invoice','note'];
 const reqAll=F=>F&&F.steps.forEach(([,fs])=>fs.forEach(f=>{if(!['terms','head'].includes(f[3])&&!OPTK.includes(f[0]))f[4]=1}));
@@ -278,7 +281,7 @@ function check(){const[,fs]=steps()[S.step];S.err={};fs.forEach(cmb);
  fs.forEach(f=>{const[k,,,ty,rq,,x]=f,v=ty==='file'||ty==='sign'?S.files[k]:S.v[k];
   if(ty==='items'){const R=itFilled(k);if(rq&&!R.length)S.err[k]=T('กรุณากรอกสินค้าอย่างน้อย 1 รายการ','Add at least one item');else if(R.some(r=>!String(r.d||'').trim()||!r.q))S.err[k]=T('กรอกรายละเอียดและจำนวนให้ครบทุกรายการ','Each item needs a description and quantity');return}
   if(rq&&(!v||(typeof v==='string'&&!v.trim())||(Array.isArray(v)&&!v.length)))S.err[k]=ty==='check'||ty==='terms'?T('กรุณายืนยัน','Please confirm'):ty==='file'?T('กรุณาแนบไฟล์','Please attach a file'):ty==='sign'?T('กรุณาลงลายมือชื่อ','Please sign'):T('กรุณากรอกช่องนี้','This field is required');
-  else if(v&&ty==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))S.err[k]=T('รูปแบบอีเมลไม่ถูกต้อง','Invalid email');
+  else if(v&&ty==='email'&&!/^[A-Za-z0-9._%+'-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(String(v).trim()))S.err[k]=/[^\x20-\x7E]/.test(v)?T('อีเมลมีตัวอักษรที่ไม่ใช่ภาษาอังกฤษ กรุณาพิมพ์ใหม่','Email contains non-English characters, please retype it'):T('รูปแบบอีเมลไม่ถูกต้อง','Invalid email');
   else if(v&&ty==='date'&&!validDate(v))S.err[k]=T('รูปแบบวันที่ต้องเป็น dd/mm/yyyy','Use dd/mm/yyyy');
   else if(v&&x&&x.tax&&!/^\d{13}$/.test(v))S.err[k]=T('ต้องเป็นตัวเลข 13 หลัก','Must be 13 digits');
   else if(v&&ty==='tel'&&!/^\d[\d\s-]{5,}$/.test(String(S.v[k+'__n']||'').trim()))S.err[k]=T('เบอร์โทรไม่ถูกต้อง','Invalid phone number');
@@ -298,7 +301,7 @@ const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(S
 async function submit(btn){cmbAll();btn.disabled=true;btn.textContent=T('กำลังส่ง…','Sending…');
  const all=FORMS[S.form.kind].steps.flatMap(s=>s[1]),SEC0=0;let SEC;SEC={};FORMS[S.form.kind].steps.forEach(([h,fs])=>fs.forEach(f=>{SEC[f[0]]=h}));const custom=!!FORMS[S.form.kind].custom;
  if(S.preview){btn.disabled=false;btn.textContent=T('ส่งข้อมูล','Submit');alert(T('นี่คือตัวอย่างฟอร์ม ข้อมูลจะไม่ถูกส่ง','This is a preview. Nothing was sent.'));return}
- const answers=all.filter(f=>f[3]!=='file'&&f[3]!=='sign'&&f[3]!=='head').map(f=>({k:f[0],l:f[1],e:f[2],...(custom?{s:SEC[f[0]][0],se:SEC[f[0]][1]}:{}),v:f[3]==='items'?itTxt(f[0]):f[3]==='check'||(f[3]==='terms'&&f[6])?(S.v[f[0]]?'ยินยอม':''):Array.isArray(S.v[f[0]])?S.v[f[0]].join(', '):(S.v[f[0]]==null?'':String(S.v[f[0]]))+(f[3]==='num'&&f[6]&&S.v[f[0]]?(f[6].cur?' '+(S.v[f[0]+'__cur']||'THB'):f[6].u?' '+f[6].u[0]:''):'')}));
+ const answers=all.filter(f=>f[3]!=='file'&&f[3]!=='sign'&&f[3]!=='head').map(f=>({k:f[0],l:f[1],e:f[2],...(custom?{s:SEC[f[0]][0],se:SEC[f[0]][1]}:{}),v:f[3]==='items'?itTxt(f[0]):f[3]==='check'||(f[3]==='terms'&&f[6])?(S.v[f[0]]?'ยินยอม':''):Array.isArray(S.v[f[0]])?S.v[f[0]].join(', '):(f[3]==='select'&&S.form.kind==='book'&&S.v[f[0]]?((opts(f).find(o=>o[0]===S.v[f[0]])||[0,S.v[f[0]]])[1]):(S.v[f[0]]==null?'':String(S.v[f[0]])))+(f[3]==='num'&&f[6]&&S.v[f[0]]?(f[6].cur?' '+(S.v[f[0]+'__cur']||'THB'):f[6].u?' '+f[6].u[1]:''):''),...(f[3]==='addr'&&S.v[f[0]]?{p:AP.map(([i,th,en])=>[th,en,String(S.v[f[0]+'__'+i]||'').trim()]).filter(x=>x[2])}:{})}));
  const mp=m=>{const f=all.find(x=>x[6]&&x[6].map===m);return f?String(S.v[f[0]]||''):''};
  const ct=S.v.s_contact||S.v.ct_name||S.v.c_contact||S.v.t_contact||S.v.j_pos||mp('contact')||'',gss=()=>{const f=all.find(x=>x[3]==='text'&&/บริษัท|company|ชื่อนิติ|ผู้ติดต่อ|ผู้ขอ|ลูกค้า|^ชื่อ|name|contact/i.test((x[1]||'')+' '+(x[2]||''))&&!/อีเมล|email|โทร|phone|ที่อยู่|address/i.test((x[1]||'')+' '+(x[2]||''))&&String(S.v[x[0]]||'').trim());return f?String(S.v[f[0]]).trim():''},co=S.v.s_company||S.v.co_name||S.v.c_name||S.v.t_name||S.v.j_name||mp('company')||ct||gss()||'';
  try{const{data,error}=await sb.rpc('form_submit',{p_token:S.k,p_answers:answers,p_files:[],p_sheet:null,p_company:co,p_contact:ct});if(error)throw error}
@@ -321,6 +324,7 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset&&t.dataset.k;
  if(t.matches('[data-num]')){const d=t.dataset.num==='1',c=t.value.length-t.selectionStart;t.value=fmtN(t.value,d);const p=Math.max(0,t.value.length-c);try{t.setSelectionRange(p,p)}catch(_){}}
  if(t.matches('[data-date]')){const v=t.value.replace(/\D/g,'').slice(0,8);t.value=v.length>4?v.slice(0,2)+'/'+v.slice(2,4)+'/'+v.slice(4):v.length>2?v.slice(0,2)+'/'+v.slice(2):v}
  if(t.dataset.k==='tax_id')t.value=t.value.replace(/\D/g,'').slice(0,13);
+ if(t.type==='email'){const c=t.selectionStart,v0=t.value,v1=v0.replace(/[\s\u200B-\u200D\uFEFF]/g,'');if(v1!==v0){t.value=v1;try{t.setSelectionRange(Math.max(0,c-(v0.length-v1.length)),Math.max(0,c-(v0.length-v1.length)))}catch(_){}}}
  if(/__n$/.test(k))t.value=t.value.replace(/[^\d\s-]/g,'').slice(0,18);
  if(/__5$/.test(k))t.value=t.value.replace(/[^\dA-Za-z\s-]/g,'').slice(0,10);
  S.v[k]=t.type==='checkbox'?t.checked:t.value;const mk=k.replace(/__\w+$/,'');if(mk!==k&&S.err[mk]){const pe=S.err[mk+'__p'];if(pe){delete pe[k.split('__')[1]];const L=t.closest('label');if(L)L.classList.remove('e');if(Object.keys(pe).length)return;delete S.err[mk+'__p']}delete S.err[mk];const w=t.closest('.err');if(w){w.classList.remove('err');const m=w.querySelector(':scope>.em');if(m)m.remove()}return}if(S.err[k]){delete S.err[k];const w=t.closest('.err');if(w){w.classList.remove('err');const m=w.querySelector('.em')||w.nextElementSibling;if(m&&m.classList&&m.classList.contains('em'))m.remove()}}});
@@ -339,7 +343,8 @@ document.addEventListener('click',e=>{const l=e.target.closest('[data-lang]');if
  if(!error&&data&&data.kind==='custom'&&data.schema)FORMS.custom=fromSchema(data.schema);
  if(!error&&data&&data.brand==='CPLEx'&&data.kind!=='custom'&&FORMS[data.kind])reqAll(FORMS[data.kind]);
  if(!error&&data&&(data.kind==='tc'||data.kind==='book'||data.kind==='custom')){const p=data.prefill=data.prefill||{};if(!p.terms){try{const r=await fetch('assets/terms/'+encodeURIComponent(data.brand||'CPL-Inter')+'.json',{cache:'no-cache'});if(r.ok){const j=await r.json();p.terms=j.th||'';p.terms_en=j.en||''}}catch(e){}}}
- if(!error&&data&&FORMS[data.kind]){S.form=data;['s_address','reg_address','c_address','j_address'].forEach(k=>{S.v[k+'__6']=data.brand==='CLMV'?'':'ไทย'});if(!sv&&data.brand==='CLMV')LANG='en';const p=data.prefill||{};FORMS[data.kind].steps.forEach(([,fs])=>fs.forEach(f=>{if(f[5]&&p[f[5]]!=null&&p[f[5]]!==''){let v=String(p[f[5]]);if(f[3]==='select'&&!opts(f).some(o=>o[0]===v))return;if(f[3]==='num')v=fmtN(v,f[6]&&f[6].d);if(f[3]==='tel'){const m=/^(\+\d{1,4})\s*(.*)$/.exec(v.trim());if(m&&CC.some(c=>c[1]===m[1])){S.v[f[0]+'__cc']=m[1];S.v[f[0]+'__n']=m[2]}else S.v[f[0]+'__n']=v;return}if(f[3]==='addr'){S.v[f[0]+'__1']=v;return}S.v[f[0]]=v}}))}
+ if(!error&&data&&FORMS[data.kind]){S.form=data;['reg_address','c_address','j_address'].forEach(k=>{S.v[k+'__6']=data.brand==='CLMV'?'':'ไทย'});if(!sv&&data.brand==='CLMV')LANG='en';const p=data.prefill||{};FORMS[data.kind].steps.forEach(([,fs])=>fs.forEach(f=>{if(f[5]&&p[f[5]]!=null&&p[f[5]]!==''){let v=String(p[f[5]]);if(f[0]==='service'){v=/air/i.test(v)?'Air':/sea|ocean/i.test(v)?'Sea':/truck|land|road/i.test(v)?'Truck':/dom|ในประเทศ/i.test(v)?'Domestic':v}if(f[3]==='select'&&!opts(f).some(o=>o[0]===v))return;if(f[3]==='num')v=fmtN(v,f[6]&&f[6].d);if(f[3]==='tel'){const m=/^(\+\d{1,4})\s*(.*)$/.exec(v.trim());if(m&&CC.some(c=>c[1]===m[1])){S.v[f[0]+'__cc']=m[1];S.v[f[0]+'__n']=m[2]}else S.v[f[0]+'__n']=v;return}if(f[3]==='addr'){S.v[f[0]+'__1']=v;return}S.v[f[0]]=v}}))}
+ if(S.form&&S.form.kind==='book'){const p=S.form.prefill||{};if(p.country&&!S.v.r_address__6)S.v.r_address__6=String(p.country)}
  render()})();
 
 (function(){const NV=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value');let pop=null,inp=null,vy,vm;
@@ -358,8 +363,13 @@ document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches
 document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input[data-date]'))open(t);else if(pop&&t.isConnected&&!pop.contains(t))close()});
 document.addEventListener('input',e=>{if(pop&&e.target===inp){const c=cur();if(c){vy=c.y;vm=c.m}draw()}});
 document.addEventListener('keydown',e=>{if(pop&&(e.key==='Escape'||e.key==='Tab')){if(e.key==='Escape'){e.preventDefault();e.stopPropagation()}close()}},true);
-addEventListener('resize',close);document.addEventListener('scroll',()=>{if(pop)place()},true);
+addEventListener('resize',close);
+document.addEventListener('scroll',()=>{if(pop)place()},true);
 })();
+
+(function(){const show=sl=>{if(sl.dataset.nm)return;sl.dataset.nm=1;[...sl.options].forEach(o=>{if(o.dataset.n)o.textContent=o.textContent+'  '+o.dataset.n})},hide=sl=>{if(!sl.dataset.nm)return;delete sl.dataset.nm;[...sl.options].forEach(o=>{if(o.dataset.n)o.textContent=o.textContent.replace('  '+o.dataset.n,'')})},isCC=t=>t&&t.tagName==='SELECT'&&/__cc$/.test(t.dataset.k||'');
+document.addEventListener('mousedown',e=>{if(isCC(e.target))show(e.target)},true);document.addEventListener('focusin',e=>{if(isCC(e.target))show(e.target)});document.addEventListener('keydown',e=>{if(isCC(e.target))show(e.target)},true);
+document.addEventListener('change',e=>{if(isCC(e.target))setTimeout(()=>hide(e.target),0)});document.addEventListener('focusout',e=>{if(isCC(e.target))hide(e.target)})})();
 </script>
 </body>
 </html>
