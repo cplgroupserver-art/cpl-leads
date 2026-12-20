@@ -4975,6 +4975,7 @@ init();})();
  $('tPT').classList.toggle('hid',!(window.ptdOk&&window.ptdOk()));
  if(typeof relang==='function'){const _rp=relang;relang=function(){_rp.apply(this,arguments);try{if(!$('vPT').classList.contains('hid'))window.ptDash()}catch(e){}try{if(!$('vCU').classList.contains('hid')&&window.cuRe)window.cuRe()}catch(e){}}}
  if(typeof EN==='object')Object.assign(EN,{'แต้ม LINE':'LINE points','เซลล์':'Sales'});})();
+window.foReload=async()=>{try{FO.loaded=false;await load()}catch(e){console.error(e)}};
 const _a=applyRoleUI;applyRoleUI=function(p){_a(p);$('tFO').classList.toggle('hid',!canFO());FO.loaded=false;FO.list=[];if(!canFO()&&!$('vFO').classList.contains('hid'))tab('N')};
 if(profile)$('tFO').classList.toggle('hid',!canFO());
 const _rl=typeof relang==='function'?relang:null;if(_rl)relang=function(){_rl.apply(this,arguments);try{render()}catch(e){}};
@@ -7670,7 +7671,29 @@ if(typeof bellOpen==='function'){const _bo=bellOpen;bellOpen=function(){const r=
  [...p.children].forEach(x=>{if(!x.classList.contains('bph')&&!x.classList.contains('bi')&&/ยังไม่มีแจ้งเตือน|No notifications/.test(x.textContent))x.remove()});const hd=p.querySelector('.bph');if(hd)hd.insertAdjacentHTML('afterend',h);else p.insertAdjacentHTML('afterbegin',h)}catch(e){console.error(e)}return r}}
 document.addEventListener('click',e=>{const x=e.target.closest('#bpn [data-eqb]');if(!x)return;e.stopPropagation();$('bpn').classList.add('hid');tab('EQ');openEn(x.dataset.eqb)},true);
 setInterval(()=>{if(!document.hidden&&profile&&EQR.includes(R()))load(true)},180000);
-window.EQ=E;})();
+window.EQ=E;window.eqReload=()=>load(true);})();
+
+/* ===== Realtime: refresh open pages when data changes (own or others' edits) ===== */
+(function(){if(window.__RT||typeof sb==='undefined'||!sb.channel)return;window.__RT=1;
+const TBL=['sales_jobs','cust_forms','customers','enquiries','enquiry_log','sheet_jobs','so_calls','so_deals'];
+const stale=new Set();let tm=null,ch=null;
+const vis=id=>{const e=$(id);return!!e&&!e.classList.contains('hid')};
+const typing=d=>{const a=d.activeElement;return!!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)&&a.type!=='search'};
+function busy(){if(document.querySelector('dialog[open]')||typing(document))return true;try{const f=$('hbf');if(f&&vis('vHB')){const d=f.contentDocument;if(d&&(d.querySelector('dialog[open]')||typing(d)))return true}}catch(_){}return false}
+const kick=(ms)=>{if(tm)clearTimeout(tm);tm=setTimeout(run,ms||1200)};
+async function run(){tm=null;if(!stale.size)return;if(document.hidden||busy()){tm=setTimeout(run,2500);return}const S=new Set(stale);stale.clear();const has=(...k)=>k.some(x=>S.has(x));
+ try{if(has('sales_jobs')){try{SJD.k=null}catch(_){}if(vis('vD')&&!(window.EQ&&EQ.dash))renderDash();if(vis('vL')&&typeof fetchClosed==='function'){await fetchClosed();render()}}}catch(e){console.error(e)}
+ try{if(has('customers','sales_jobs')&&vis('vCU')&&typeof cuLoad==='function'){await cuLoad(true);if(window.cuRe)window.cuRe()}}catch(e){console.error(e)}
+ try{if(has('cust_forms')){if(vis('vFO')&&window.foReload)await window.foReload();if(typeof foBadge==='function')foBadge()}}catch(e){console.error(e)}
+ try{if(has('enquiries','enquiry_log')&&window.eqReload)await window.eqReload()}catch(e){console.error(e)}
+ try{if(has('so_calls','so_deals')&&vis('vSO')){if(S.has('so_deals')&&typeof soLoad==='function')await soLoad();if(S.has('so_calls')&&window.soCallsLoad)await window.soCallsLoad();if(typeof soRender==='function')soRender()}}catch(e){console.error(e)}
+ try{if(has('sales_jobs','sheet_jobs','customers','cust_forms','so_calls')&&vis('vHB')){const w=$('hbf')&&$('hbf').contentWindow;if(w&&typeof w.hbReloadData==='function')await w.hbReloadData()}}catch(e){console.error(e)}}
+function sub(){if(ch||!profile)return;try{ch=sb.channel('cpl-rt-'+Math.random().toString(36).slice(2,8));TBL.forEach(t=>ch.on('postgres_changes',{event:'*',schema:'public',table:t},()=>{stale.add(t);kick()}));ch.subscribe()}catch(e){console.error(e);ch=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&stale.size)kick(300)});
+document.addEventListener('close',()=>{if(stale.size)kick(600)},true);
+document.addEventListener('focusout',()=>{if(stale.size)kick(1500)},true);
+{let n=0;const iv=setInterval(()=>{n++;if(profile){sub();clearInterval(iv)}else if(n>120)clearInterval(iv)},1000)}
+window.RT={stale,run,sub};})();
 
 /* ===== column banding (numeric columns) ===== */
 (function(){if(window.__CG)return;window.__CG=1;
@@ -9185,7 +9208,7 @@ $('fl').addEventListener('submit',async e=>{e.preventDefault();const p=$('lv_p')
  if(!rows.length){$('dl').close();toast('มีวันลานี้อยู่แล้ว');return}
  const{error}=await HB.sb().from('duty_leave').insert(rows);if(error){toast('บันทึกไม่สำเร็จ: '+error.message);return}$('dl').close();toast('ลงวันลาแล้ว');await reload()});
 $('ct').addEventListener('click',async e=>{if(e.target.closest('[data-lv]'))return openLv();const x=e.target.closest('[data-lvx]');if(!x)return;const{error}=await HB.sb().from('duty_leave').delete().eq('id',x.dataset.lvx);if(error){toast('ลบไม่สำเร็จ: '+error.message);return}toast('ลบวันลาแล้ว');await reload()});
-async function reload(){await loadAll();render()}
+async function reload(){await loadAll();render()}window.hbReloadData=reload;
 (async()=>{
  try{const pd=parent.document.documentElement,t=pd.dataset.theme;if(t)document.documentElement.dataset.theme=t;const cs=parent.getComputedStyle(pd),me=document.documentElement.style;['bg','card','fld','tx','mu','bd','br','pr','lt','nv','ac','ok','okb','wn','wnb','er','erb','inf','infb','gy','gyb','dgr','suc','sh','sh-1','sh-pop','sh-pr','sh-raise','r-xs','r-sm','r-md','r-lg','r-xl'].forEach(k=>{const v=cs.getPropertyValue('--'+k).trim();if(v)me.setProperty('--'+k,v)});if(cs.getPropertyValue('--sh').trim())me.setProperty('--sh-1',cs.getPropertyValue('--sh').trim());document.documentElement.style.colorScheme=t==='dark'?'dark':'light'}catch(e){}
  if(!HB||!HB.profile()){$('ct').innerHTML='<div class="empty">ไม่มีสิทธิ์เข้าถึง</div>';return}
