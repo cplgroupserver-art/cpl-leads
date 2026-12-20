@@ -7486,8 +7486,10 @@ function barOpts(p){const sl=$(p+'s'),bk=$(p+'b'),cs=sl.value,cb=bk.value,nm=[..
  sl.innerHTML=`<option value="">${TT('Sales ทุกคน','All sales')}</option>`+nm.map(n=>`<option>${H(n)}</option>`).join('');sl.value=nm.includes(cs)?cs:'';
  const bs=SV.filter(s=>E.bk[s]).map(s=>[E.bk[s],s]);bk.innerHTML=`<option value="">${TT('Booking ทุกคน','All booking')}</option>`+bs.map(([b,s])=>`<option value="${H(b)}">${H(b)} · ${H(s)}</option>`).join('');bk.value=bs.some(x=>x[0]===cb)?cb:'';
  {const g=sl.closest('.fg');if(g)g.style.display=R()==='sales'?'none':''}const ib=document.querySelector('#'+p+'bar [data-eqimp]');if(ib)ib.classList.toggle('hid',!canImp())}
+const pvOn=()=>{try{return typeof PVR!=='undefined'&&!!PVR&&PVR.role==='admin'&&profile&&profile!==PVR}catch(_){return false}};
+const pvRows=()=>{if(pvOn()&&R()==='sales'){const n=String(profile.name||'').trim().toLowerCase();return E.rows.filter(e=>String(e.sales_label||'').trim().toLowerCase()===n)}return E.rows};
 function filt(p,noSt){const a=$(p+'d1').value,b=$(p+'d2').value,s=$(p+'s').value,t=$(p+'t').value,bk=$(p+'b').value,sx=$(p+'st'),q=$(p+'q'),qv=q?q.value.trim().toLowerCase():'';
- return E.rows.filter(e=>{const d=isoD(e.created_at_erp);if(a&&(!d||d<a))return false;if(b&&(!d||d>b))return false;if(s&&sNm(e)!==s)return false;if(t&&String(e.job_type||'').toUpperCase()!==t)return false;if(bk&&!bkOf(e).includes(bk))return false;
+ return pvRows().filter(e=>{const d=isoD(e.created_at_erp);if(a&&(!d||d<a))return false;if(b&&(!d||d>b))return false;if(s&&sNm(e)!==s)return false;if(t&&String(e.job_type||'').toUpperCase()!==t)return false;if(bk&&!bkOf(e).includes(bk))return false;
   if(!noSt&&sx&&sx.value&&state(e)[0]!==sx.value)return false;if(qv&&![e.en_no,e.customer,e.sales_name,e.origin,e.dest].some(x=>String(x||'').toLowerCase().includes(qv)))return false;return true})}
 
 /* ---------- data ---------- */
@@ -7568,7 +7570,7 @@ const _t=tab;tab=function(k){
 function roleSync(){const ro=R();bt.classList.toggle('hid',!NAVR.includes(ro)||!!E.off);
  document.body.classList.toggle('rbk',BKR.includes(ro));document.body.classList.toggle('rbk2',ro==='booking');
  let d=window.DRok||'';if(DASHR.includes(ro)&&!d.includes('B'))d=ro==='booking_lead'?'B':d+'B';window.DRok=d;const db=$('tDB');if(db&&ro==='booking_lead')db.classList.remove('hid');
- if(EQR.includes(ro))setTimeout(()=>load(),400)}
+ if(EQR.includes(ro))setTimeout(()=>load(),400);try{paint()}catch(_){}}
 const _ar=applyRoleUI;applyRoleUI=function(){const r=_ar.apply(this,arguments);try{roleSync()}catch(e){console.error(e)}return r};
 {let n=0;const iv=setInterval(()=>{n++;if(profile){try{roleSync()}catch(_){}clearInterval(iv)}else if(n>60)clearInterval(iv)},1000)}
 try{const L=$('tDB');if(L){const o=L.onclick;L.onclick=function(){if(R()==='booking_lead')return tab('B');return o&&o.apply(this,arguments)}}}catch(_){}
