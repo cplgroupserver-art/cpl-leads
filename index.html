@@ -7435,7 +7435,7 @@ const days=e=>{if(!e.qt_at||!e.created_at_erp)return null;return Math.max(0,(new
 const waitD=e=>((e.wait_secs||0)+(e.wait_since?Math.max(0,(Date.now()-new Date(e.wait_since))/1000):0))/86400;
 const netD=e=>{const d=days(e);return d==null?null:Math.max(0,d-waitD(e))};
 const bkOf=e=>(e.services||[]).map(s=>E.bk[s]).filter(Boolean);
-const canBk=e=>(realAdm()&&(BKR.includes(R())||R()==='admin'))||R()==='admin'||R()==='booking_lead'||(R()==='booking'&&(e.services||[]).some(s=>E.bkp[s]?E.bkp[s]===me():String(E.bk[s]||'').split(' - ')[0].trim().toLowerCase()===nick()));
+const canBk=e=>(realAdm()&&R()==='booking'?(e.services||[]).some(x=>pvBkS().includes(x)):false)||(realAdm()&&(R()==='booking_lead'||R()==='admin'))||R()==='admin'||R()==='booking_lead'||(R()==='booking'&&(e.services||[]).some(s=>E.bkp[s]?E.bkp[s]===me():String(E.bk[s]||'').split(' - ')[0].trim().toLowerCase()===nick()));
 const realAdm=()=>{try{return typeof PVR!=='undefined'&&!!PVR&&PVR.role==='admin'}catch(_){return false}};
 const canSl=e=>{const r=R();if(BKR.includes(r)||r==='ceo')return false;if(realAdm())return r==='sales'||r==='sales_lead'||r==='admin';return['admin','sales_lead'].includes(r)||(!!e.sales_id&&e.sales_id===me())};
 const rawN=e=>String(e.sales_name||'').trim().split(/\s+/)[0].toUpperCase()||'—';let CAN={};
@@ -7488,7 +7488,8 @@ function barOpts(p){const sl=$(p+'s'),bk=$(p+'b'),cs=sl.value,cb=bk.value,nm=[..
  const bs=SV.filter(s=>E.bk[s]).map(s=>[E.bk[s],s]);bk.innerHTML=`<option value="">${TT('Booking ทุกคน','All booking')}</option>`+bs.map(([b,s])=>`<option value="${H(b)}">${H(b)} · ${H(s)}</option>`).join('');bk.value=bs.some(x=>x[0]===cb)?cb:'';
  {const g=sl.closest('.fg');if(g)g.style.display=R()==='sales'?'none':''}const ib=document.querySelector('#'+p+'bar [data-eqimp]');if(ib)ib.classList.toggle('hid',!canImp())}
 const pvOn=()=>{try{return typeof PVR!=='undefined'&&!!PVR&&PVR.role==='admin'&&profile&&profile!==PVR}catch(_){return false}};
-const pvRows=()=>{if(pvOn()&&R()==='sales'){const n=String(profile.name||'').trim().toLowerCase();return E.rows.filter(e=>String(e.sales_label||'').trim().toLowerCase()===n)}return E.rows};
+const pvBkS=()=>{const b=E.pvBk||'';return SV.filter(s=>E.bk[s]&&E.bk[s]===b)};
+const pvRows=()=>{if(pvOn()&&R()==='booking'){const S=pvBkS();return E.rows.filter(e=>(e.services||[]).some(x=>S.includes(x)))}if(pvOn()&&R()==='sales'){const n=String(profile.name||'').trim().toLowerCase();return E.rows.filter(e=>String(e.sales_label||'').trim().toLowerCase()===n)}return E.rows};
 function filt(p,noSt){const a=$(p+'d1').value,b=$(p+'d2').value,s=$(p+'s').value,t=$(p+'t').value,bk=$(p+'b').value,sx=$(p+'st'),q=$(p+'q'),qv=q?q.value.trim().toLowerCase():'';
  return pvRows().filter(e=>{const d=isoD(e.created_at_erp);if(a&&(!d||d<a))return false;if(b&&(!d||d>b))return false;if(s&&sNm(e)!==s)return false;if(t&&String(e.job_type||'').toUpperCase()!==t)return false;if(bk&&!bkOf(e).includes(bk))return false;
   if(!noSt&&sx&&sx.value&&state(e)[0]!==sx.value)return false;if(qv&&![e.en_no,e.customer,e.sales_name,e.origin,e.dest].some(x=>String(x||'').toLowerCase().includes(qv)))return false;return true})}
@@ -7497,7 +7498,7 @@ function filt(p,noSt){const a=$(p+'d1').value,b=$(p+'d2').value,s=$(p+'s').value
 async function load(force){if(E.busy||(E.ok&&!force))return;if(!profile||!EQR.includes(R()))return;E.busy=1;
  try{let all=[],f=0;for(let i=0;i<50;i++){const{data,error}=await sb.from('enquiries').select('*').order('created_at_erp',{ascending:false}).range(f,f+999);if(error)throw error;all=all.concat(data||[]);if(!data||data.length<1000)break;f+=1000}
   const seen=new Set();E.rows=all.filter(e=>!seen.has(e.en_no)&&seen.add(e.en_no));canon();
-  let b=await sb.from('enquiry_bookers').select('service,booker,profile_id');if(b.error)b=await sb.from('enquiry_bookers').select('service,booker');if(!b.error&&b.data&&b.data.length){const m={},pm={};b.data.forEach(x=>{m[x.service]=x.booker;if(x.profile_id)pm[x.service]=x.profile_id});E.bk=m;E.bkp=pm}E.ok=1;E.err=0}
+  let b=await sb.from('enquiry_bookers').select('service,booker,profile_id');if(b.error)b=await sb.from('enquiry_bookers').select('service,booker');if(!b.error&&b.data&&b.data.length){const m={},pm={};b.data.forEach(x=>{m[x.service]=x.booker;if(x.profile_id)pm[x.service]=x.profile_id});E.bk=m;E.bkp=pm;try{pvBkUI()}catch(_){}}E.ok=1;E.err=0}
  catch(e){console.error(e);E.err=1;if(!E.ok){E.off=1;bt.classList.add('hid');const b=document.querySelector('#dmodes [data-m="B"]');if(b)b.remove()}}E.busy=0;paint();try{renderBell()}catch(_){}}
 
 /* ---------- Enquiry page ---------- */
@@ -7576,7 +7577,9 @@ const _t=tab;tab=function(k){
  vw.classList.add('hid');bt.classList.remove('on');dashOff();return _t(k)};
 
 /* ---------- roles / menu ---------- */
-function roleSync(){const ro=R();bt.classList.toggle('hid',!NAVR.includes(ro)||!!E.off);
+function pvBkUI(){let w=$('eqpvw');if(!w){const h=$('hbrw');if(!h)return;w=document.createElement('label');w.id='eqpvw';w.className='sub hbrw';w.innerHTML='<span>Booking</span><select id="eqpv" aria-label="ดูในมุมของ Booking"></select>';h.after(w);$('eqpv').onchange=e=>{E.pvBk=e.target.value;paint()}}
+ const on=(()=>{try{return pvOn()&&R()==='booking'}catch(_){return false}})();w.classList.toggle('on',on);if(!on)return;const L=SV.filter(s=>E.bk[s]).map(s=>E.bk[s]),u=[...new Set(L)],sel=$('eqpv');sel.innerHTML=u.map(n=>`<option value="${H(n)}">${H(n)} · ${H(SV.filter(s=>E.bk[s]===n).join(', '))}</option>`).join('');if(!u.includes(E.pvBk))E.pvBk=u[0]||'';sel.value=E.pvBk}
+function roleSync(){const ro=R();try{pvBkUI()}catch(_){}bt.classList.toggle('hid',!NAVR.includes(ro)||!!E.off);
  document.body.classList.toggle('rbk',BKR.includes(ro));document.body.classList.toggle('rbk2',ro==='booking');
  let d=window.DRok||'';if(DASHR.includes(ro)&&!d.includes('B'))d=ro==='booking_lead'?'B':d+'B';window.DRok=d;const db=$('tDB');if(db&&ro==='booking_lead')db.classList.remove('hid');
  if(EQR.includes(ro))setTimeout(()=>load(),400);try{paint()}catch(_){}}
@@ -9346,7 +9349,7 @@ function open(){close();if(matchMedia('(max-width:760px)').matches)return;pop=do
  const row=(k,ico,lab,val,hide)=>hide?'':`<button type="button" data-np="${k}" role="menuitem">${ico}<span>${lab}</span>${val?`<small>${val}</small>`:''}</button>`;
  const adm=document.body.classList.contains('isadm'),pv=document.getElementById('pvs'),hw=document.getElementById('hbrw'),hr=document.getElementById('hbr');
  const sel=(id,lab,src)=>`<label class="np-v"><span>${lab}</span><select data-npv="${id}">${src.innerHTML}</select></label>`;
- const view=adm&&pv?`<div class="np-vw">${sel('pvs',T('ดูในมุมของ','View as'),pv)}${hw&&hr&&!hw.classList.contains('hid')&&getComputedStyle(hw).display!=='none'?sel('hbr',T('เซลล์','Sales'),hr):''}</div>`:'';
+ const view=adm&&pv?`<div class="np-vw">${sel('pvs',T('ดูในมุมของ','View as'),pv)}${hw&&hr&&!hw.classList.contains('hid')&&getComputedStyle(hw).display!=='none'?sel('hbr',T('เซลล์','Sales'),hr):''}${(()=>{const w2=document.getElementById('eqpvw'),s2=document.getElementById('eqpv');return w2&&s2&&w2.classList.contains('on')?sel('eqpv','Booking',s2):''})()}</div>`:'';
  pop.innerHTML=`<div class="np-h"><span class="av">${av?av.innerHTML:''}</span><span><b>${wn?wn.textContent:''}</b><em>${wr?wr.textContent:''}</em></span></div>`+view+
   row('bell',ic.b,T('แจ้งเตือน','Notifications'),nb?`<b class="np-n">${nb}</b>`:'',!vis('bell'))+row('tS',ic.s,T('ตั้งค่า','Settings'),'',!vis('tS'))+row('lang',ic.l,T('ภาษา','Language'),txt('lang'),!document.getElementById('lang'))+row('thm',ic.t,T('โหมดสว่าง / มืด','Light / dark'),txt('thm'),!document.getElementById('thm'))+row('fxm',ic.c,T('ธีมสี','Colour theme'),'',!document.getElementById('fxm'))+
   `<div class="np-x">${row('lo',ic.o,T('ออกจากระบบ','Sign out'),'',!document.getElementById('lo'))}</div>`;
