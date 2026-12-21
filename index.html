@@ -8713,7 +8713,8 @@ $('fac').addEventListener('click',async e=>{if(e.target.closest('[data-aced]')){
    toast('บันทึกผลตรวจแล้ว · ตรง '+N(ok.length)+' · ไม่ตรง '+N(df.length));$('dac').close();render()}catch(err){toast('บันทึกไม่สำเร็จ: '+(err.message||err))}AC.busy=0;if($('dac').open)acDraw()}});
 document.addEventListener('click',e=>{if(e.target.closest&&e.target.closest('[data-acopen]'))acOpen()});
 /* ---------- compare with Google Sheet (read-only snapshot in sheet_jobs) ---------- */
-const GS={rows:null,at:null,busy:0,m:'',f:'diff',err:''};
+const gsNowM=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const GS={rows:null,at:null,busy:0,m:gsNowM(),f:'diff',err:''};
 const gsPay={d:'ชำระแล้ว',p:'ค้างชำระ'};
 async function gsLoad(){GS.busy=1;GS.err='';gsDraw();try{const sb=HB.sb(),out=[];for(let i=0;;i+=1000){const{data,error}=await sb.from('sheet_jobs').select('job_no,file,sheet,sales,customer_name,close_date,net,status,pay,synced_at').order('job_no').range(i,i+999);if(error)throw error;out.push(...(data||[]));if(!data||data.length<1000)break}GS.rows=out;GS.at=out.reduce((a,r)=>r.synced_at>a?r.synced_at:a,'')}catch(e){GS.rows=[];GS.err='โหลดข้อมูล Google Sheet ไม่ได้'}GS.busy=0;gsDraw()}
 function gsRes(){if(!GS.rows)return null;const S=new Map();GS.rows.forEach(r=>{const k=acJk(r.job_no);if(/\d{8,}/.test(k))S.set(k,r)});
@@ -8739,9 +8740,9 @@ function gsDraw(){const L=gsRes(),c=t=>L?L.filter(x=>x.t===t).length:0;
  const K=(t,l,cl)=>`<button type="button" class="ac-k ${cl}${GS.f===t?' on':''}" data-gsf="${t}"><span>${l}</span><b>${N(c(t))}</b></button>`;
  const R=L?L.filter(x=>GS.f==='all'||x.t===GS.f).sort((a,b)=>String(a.k).localeCompare(String(b.k),undefined,{numeric:true})):[];
  const tag={ok:['ตรงกัน','ok'],diff:['ไม่ตรง','er'],noweb:['ไม่มีในเว็บ','wn'],nosheet:['ไม่มีใน Sheet','wn']};
- const ms=[];for(let i=0;i<12;i++)ms.push('2026-'+String(i+1).padStart(2,'0'));
+ const ms=[],cm=gsNowM()>'2026-01'?gsNowM():'2026-01';for(let y=2026,m=1;y+'-'+String(m).padStart(2,'0')<=cm;m++){if(m>12){m=0;y++;continue}ms.push(y+'-'+String(m).padStart(2,'0'))}ms.reverse();
  $('fgs').innerHTML=`<div class="ac-hd"><h2 id="dgst"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg>เทียบกับ Google Sheet</h2>
- <select class="in" id="gs_m"><option value="">ทั้งปี 2569</option>${ms.map(k=>`<option value="${k}"${k===GS.m?' selected':''}>${esc(thM(k))}</option>`).join('')}</select>
+ <select class="in" id="gs_m"><option value=""${GS.m?'':' selected'}>ทั้งหมด</option>${ms.map(k=>`<option value="${k}"${k===GS.m?' selected':''}>${esc(thM(k))}</option>`).join('')}</select>
  <button type="button" class="btn" id="gs_rf"${GS.busy?' disabled':''}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>โหลดใหม่</button></div>
  ${GS.at?`<div class="ac-tot"><span>ข้อมูล Sheet ล่าสุด <b>${fd(GS.at.slice(0,10))} ${esc(new Date(GS.at).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'}))}</b></span></div>`:''}
  ${GS.err?`<div class="empty">${esc(GS.err)}</div>`:GS.busy&&!L?`<div class="empty">…</div>`:L?`<div class="ac-ks">${K('ok','ตรงกัน','ok')}${K('diff','ไม่ตรง','er')}${K('noweb','มีใน Sheet ไม่มีในเว็บ','wn')}${K('nosheet','มีในเว็บ ไม่มีใน Sheet','wn')}</div>
