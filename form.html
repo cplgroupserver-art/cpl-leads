@@ -49,6 +49,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--c);background:#fff}
 .up span{flex:1;font-size:14px;color:var(--mu);word-break:break-all}
 .up.has span{color:var(--tx)}
 .up b{font-size:13px;color:var(--c);white-space:nowrap}
+.upx{display:inline-flex;align-items:center;gap:4px;border:1px solid color-mix(in srgb,var(--dgr) 40%,transparent);background:#fff;color:var(--dgr);border-radius:8px;padding:5px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.upx:hover{background:color-mix(in srgb,var(--dgr) 8%,#fff)}
 .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
 .ck input{width:22px;height:22px;min-height:0;flex:none;padding:0;border-radius:6px;border:1.5px solid var(--bd);background:#fff;margin-top:1px;cursor:pointer}
 .ck input:checked{background:var(--c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat;border-color:var(--c)}
@@ -267,11 +269,10 @@ const BOOKX=b=>[
  [['ข้อมูลผู้รับ','Consignee'],XA('r_',['ที่อยู่ผู้รับ','ผู้ติดต่อ'],['Consignee address','Contact'],1)],
  b[2],
  [['เอกสาร','Documents'],[
-  ['f_passport','สำเนาหนังสือเดินทาง (Passport)','Copy of passport','file',1],
   ['f_idc','สำเนาบัตรประชาชน หรือ หนังสือรับรองบริษัท','Copy of ID card or company certificate','file',0],
   ['f_invoice','Invoice / Packing list','Invoice / Packing list','file',0],
   ['note','หมายเหตุ','Notes','textarea',0]]],
- b[4]];
+ [b[4][0],(l=>{const i=l.findIndex(f=>f[3]==='terms')+1;return [...l.slice(0,i),['f_passport','สำเนาหนังสือเดินทาง (Passport)','Copy of passport','file',1],...l.slice(i)]})(b[4][1])]];
 const vis=f=>{const o=f[7];if(!o)return true;if(o.c)return S.v[o.c[0]]===o.c[1];if(o.same)return !S.v[o.same];return true};
 const DEPK=new Set();
 const CURS=['THB','USD','EUR','CNY','JPY','GBP','SGD','HKD','AUD','KRW','MYR','VND'];
@@ -301,7 +302,7 @@ function fieldHtml(f){const[k,th,en,ty,rq,,x]=f,lb=`<span class="lb">${esc(T(th,
  if(ty==='terms'){const p=S.form.prefill||{},tx=(LANG==='en'?(p.terms_en||p.terms):(p.terms||p.terms_en))||'';return tx?`<div class="tcx"><b>${esc(T(th,en))}</b><div class="tcb">${tx.split('\n').map(l=>{const t=l.trim();return !t?'':(t.length<=60?'<b class="tch">'+esc(t)+'</b>':'<p>'+esc(t)+'</p>')}).join('')}</div></div>`:''}
  if(ty==='check'||ty==='check2')return `<label class="ck${e?' err':''}"><input type="checkbox" data-k="${k}"${v?' checked':''}><span>${esc(T(th,en))}${rq?'&nbsp;<span class="rq" style="color:var(--dgr)">*</span>':''}</span></label>${em}`;
  if(ty==='sign')return `<div class="f${e?' err':''}" style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">${lb}<div class="sg"><canvas data-sig="${k}"></canvas><span class="sgh">${T('เซ็นชื่อในกรอบนี้','Sign inside this box')}</span><button type="button" class="sgc" data-sgc="${k}">${T('ล้าง','Clear')}</button></div>${em}</div>`;
- if(ty==='file'){const fl=S.files[k];return `<div class="f${e?' err':''}" style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">${lb}<label class="up${fl?' has':''}"><input type="file" data-k="${k}" accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,.xls,.xlsx"><span>${fl?esc(fl.name):T('แนบไฟล์ (PDF / รูปภาพ ไม่เกิน 10 MB)','Attach file (PDF / image, up to 10 MB)')}</span><b>${fl?T('เปลี่ยน','Change'):T('เลือกไฟล์','Choose')}</b></label>${em}</div>`}
+ if(ty==='file'){const fl=S.files[k];return `<div class="f${e?' err':''}" style="display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500">${lb}<label class="up${fl?' has':''}"><input type="file" data-k="${k}" accept=".pdf,.jpg,.jpeg,.png,.heic,.doc,.docx,.xls,.xlsx"><span>${fl?esc(fl.name):T('แนบไฟล์ (PDF / รูปภาพ ไม่เกิน 10 MB)','Attach file (PDF / image, up to 10 MB)')}</span><b>${fl?T('เปลี่ยน','Change'):T('เลือกไฟล์','Choose')}</b>${fl?`<button type="button" class="upx" data-upx="${k}" aria-label="${T('ลบไฟล์','Remove file')}" title="${T('ลบไฟล์','Remove file')}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>${T('ลบ','Remove')}</button>`:''}</label>${em}</div>`}
  let inp;
  if(ty==='tel')return `<div class="f${e?' err':''}">${lb}${telHtml(f)}${em}</div>`;
  if(ty==='addr')return `<div class="f${e?' err':''}">${lb}${addrHtml(f)}${em}</div>`;
@@ -344,7 +345,7 @@ function initSig(){document.querySelectorAll('canvas[data-sig]').forEach(c=>{con
  c.onpointerup=c.onpointercancel=()=>{if(!on)return;on=false;S.sig[k]=c.toDataURL('image/png');c.toBlob(b=>{S.files[k]=new File([b],'signature.png',{type:'image/png'})},'image/png');
   if(S.err[k]){delete S.err[k];const w=c.closest('.err');if(w){w.classList.remove('err');const m=w.querySelector('.em');if(m)m.remove()}}}})}
 const _render=render;render=function(){_render();initSig()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-sgc]');if(!b)return;const k=b.dataset.sgc;delete S.sig[k];delete S.files[k];const c=document.querySelector(`canvas[data-sig="${k}"]`);if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);c.parentNode.classList.remove('has')}});
+document.addEventListener('click',e=>{const ux=e.target.closest('[data-upx]');if(ux){e.preventDefault();e.stopPropagation();delete S.files[ux.dataset.upx];render();return}const b=e.target.closest('[data-sgc]');if(!b)return;const k=b.dataset.sgc;delete S.sig[k];delete S.files[k];const c=document.querySelector(`canvas[data-sig="${k}"]`);if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);c.parentNode.classList.remove('has')}});
 const b64=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f)});
 async function submit(btn){cmbAll();btn.disabled=true;btn.textContent=T('กำลังส่ง…','Sending…');
  const all=FORMS[S.form.kind].steps.flatMap(s=>s[1]),SEC0=0;let SEC;SEC={};FORMS[S.form.kind].steps.forEach(([h,fs])=>fs.forEach(f=>{SEC[f[0]]=h}));const custom=!!FORMS[S.form.kind].custom;
