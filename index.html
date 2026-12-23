@@ -7466,9 +7466,9 @@ const dmy=v=>{if(!v)return'—';const d=new Date(v);if(isNaN(d))return'—';retu
 const dmyt=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?'':dmy(v)+' '+p2(d.getHours())+':'+p2(d.getMinutes())};
 const isoD=v=>{if(!v)return'';const d=new Date(v);return isNaN(d)?'':d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
 const fx=n=>n==null||isNaN(n)?'—':(Math.round(n*10)/10).toFixed(1)+' '+TT('วัน','d');
-const wkMs=(a,b)=>{const O=252e5,s0=a+O,e0=b+O;if(!(e0>s0))return 0;let t=0,d=Math.floor(s0/864e5)*864e5;while(d<e0){const n=d+864e5,w=new Date(d).getUTCDay();if(w!==0&&w!==6)t+=Math.min(n,e0)-Math.max(d,s0);d=n}return t};
-const days=e=>{if(!e.qt_at||!e.created_at_erp)return null;const a=new Date(e.created_at_erp).getTime(),b=new Date(e.qt_at).getTime();if(isNaN(a)||isNaN(b))return null;return wkMs(a,b)/864e5};
-const waitD=e=>((e.wait_secs||0)+(e.wait_since?Math.max(0,(Date.now()-new Date(e.wait_since))/1000):0))/86400;
+const WH=324e5,wkMs=(a,b)=>{const O=252e5,s0=a+O,e0=b+O;if(!(e0>s0))return 0;let t=0,d=Math.floor(s0/864e5)*864e5;while(d<e0){const w=new Date(d).getUTCDay();if(w!==0&&w!==6){const h1=d+324e5,h2=d+648e5;t+=Math.max(0,Math.min(h2,e0)-Math.max(h1,s0))}d+=864e5}return t};
+const days=e=>{if(!e.qt_at||!e.created_at_erp)return null;const a=new Date(e.created_at_erp).getTime(),b=new Date(e.qt_at).getTime();if(isNaN(a)||isNaN(b))return null;return wkMs(a,b)/WH};
+const waitD=e=>((e.wait_secs||0)*1e3+(e.wait_since?wkMs(new Date(e.wait_since).getTime(),Date.now()):0))/WH;
 const netD=e=>{const d=days(e);return d==null?null:Math.max(0,d-waitD(e))};
 const bkOf=e=>(e.services||[]).map(s=>E.bk[s]).filter(Boolean);
 const canBk=e=>(realAdm()&&R()==='booking'?(e.services||[]).some(x=>pvBkS().includes(x)):false)||(realAdm()&&(R()==='booking_lead'||R()==='admin'))||R()==='admin'||R()==='booking_lead'||(R()==='booking'&&(e.services||[]).some(s=>E.bkp[s]?E.bkp[s]===me():String(E.bk[s]||'').split(' - ')[0].trim().toLowerCase()===nick()));
@@ -7592,7 +7592,7 @@ function paintDash(){const box=$('dg');if(!box)return;dmodesB();$('dtitle').text
  const th=a=>a.map((x,i)=>`<th${i>1?' class="n"':''}>${x}</th>`).join('');
  box.innerHTML=`<div class="w12 v2w">
 <div class="ad-sec" style="--c:#0082c0"><b>${TT('Booking · ความเร็วในการให้ราคา','Booking · Quote speed')}</b></div>
-<div class="ad-k">${kc('#0082c0',n.toLocaleString(),TT('Enquiry ทั้งหมด','Enquiries'),`Export ${ex} · Import ${n-ex}`)}${kc('#0096d6',fx(med(Q.map(days))),TT('เวลาให้ราคา (มัธยฐาน)','Median time to quote'),TT('จากวันที่ขอ ถึง QT Date · ไม่นับ ส.-อา.','Request to QT date · excl. weekends'))}${kc('#2fb170',pct(d1,Q.length),TT('ได้ราคาภายใน 1 วัน','Quoted within 1 day'),`${d1} / ${Q.length}`)}${kc('#c2410c',String(d3),TT('ใช้เวลาเกิน 3 วัน','Over 3 days'),pct(d3,Q.length))}</div>
+<div class="ad-k">${kc('#0082c0',n.toLocaleString(),TT('Enquiry ทั้งหมด','Enquiries'),`Export ${ex} · Import ${n-ex}`)}${kc('#0096d6',fx(med(Q.map(days))),TT('เวลาให้ราคา (มัธยฐาน)','Median time to quote'),TT('วันทำงาน จ.-ศ. 09:00–18:00','Working days, Mon–Fri 09:00–18:00'))}${kc('#2fb170',pct(d1,Q.length),TT('ได้ราคาภายใน 1 วัน','Quoted within 1 day'),`${d1} / ${Q.length}`)}${kc('#c2410c',String(d3),TT('ใช้เวลาเกิน 3 วัน','Over 3 days'),pct(d3,Q.length))}</div>
 <div class="pn v2p"><h3>${TT('ผลงานราย Booking','By booking')}</h3><div class="ad-tw"><table class="ad-t eqt"><thead><tr>${th(['Booking',TT('บริการ','Service'),'Enquiry',TT('เวลาให้ราคา','Time to quote'),TT('รอข้อมูล Sales','Waiting for sales'),TT('เวลาสุทธิ Booking','Booking net time'),TT('ภายใน 1 วัน','Within 1 day'),TT('เกิน 3 วัน','Over 3 days'),'Win','Lost','Win rate'])}</tr></thead><tbody>${bkRows}</tbody></table></div></div>
 <div class="ad-sec" style="--c:#2fb170"><b>${TT('ผลลัพธ์การเสนอราคา','Quote outcomes')}</b></div>
 <div class="ad-k">${kc('#2fb170',String(W),'Win','Win rate '+pct(W,W+Lo))}${kc('#e03131',String(Lo),'Lost')}${kc('#f07d22',String(Pe),'Pending',Ca?`Cancelled ${Ca}`:'')}${kc('#64748b',String(No),TT('ยังไม่ใส่ผล','No outcome'))}</div>
