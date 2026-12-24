@@ -621,15 +621,47 @@ html.scl #fxbg,html.scl #fxban:after{animation-play-state:paused!important}
 <body>
 <canvas id="fxsnow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9990;display:none"></canvas>
 <script>
-(function(){const R=document.documentElement,c=document.getElementById('fxsnow'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion: reduce)');let W=0,H=0,F=[],raf=0,on=false;
-const mk=y=>({x:Math.random()*W,y:y==null?Math.random()*H:y,r:1.2+Math.random()*2.4,v:.25+Math.random()*.7,a:Math.random()*6.28,s:.004+Math.random()*.01,o:.35+Math.random()*.5});
-const size=()=>{const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);const n=Math.round(W*H/9000);while(F.length<n)F.push(mk());F.length=n};
-const draw=()=>{x.clearRect(0,0,W,H);const dk=R.getAttribute('data-theme')==='dark',col=dk?'255,255,255':'130,165,210';for(const f of F){f.a+=f.s;f.y+=f.v;f.x+=Math.sin(f.a)*.35;if(f.y>H+4)Object.assign(f,mk(-4));if(f.x<-4)f.x=W+4;if(f.x>W+4)f.x=-4;x.beginPath();x.arc(f.x,f.y,f.r,0,6.283);x.fillStyle='rgba('+col+','+f.o+')';x.fill()}};
-const loop=()=>{draw();raf=requestAnimationFrame(loop)};
+(function(){const R=document.documentElement,c=document.getElementById('fxsnow'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion: reduce)'),TAU=6.283;let W=0,H=0,D=1,F=[],raf=0,on=false;
 /* Christmas season (1 Dec - 5 Jan): snow for everyone, whatever theme they picked */
 const season=()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11||(m===0&&n<=5)};
-const go=()=>{cancelAnimationFrame(raf);on=season()||R.getAttribute('data-fest')==='xmas';c.style.display=on?'block':'none';if(!on)return;if(!W)size();if(rm.matches||document.hidden){draw();return}loop()};
-addEventListener('resize',()=>{if(on){size();draw()}else W=0});document.addEventListener('visibilitychange',go);if(rm.addEventListener)rm.addEventListener('change',go);
+const dark=()=>R.getAttribute('data-theme')==='dark';
+const cv=(w,h)=>{const k=document.createElement('canvas');k.width=Math.ceil(w*D);k.height=Math.ceil(h*D);const g=k.getContext('2d');g.scale(D,D);return[k,g]};
+/* six-armed flakes, three shapes, drawn once then reused */
+let SP={};const flake=(v,dk)=>{const key=v+(dk?'d':'l');if(SP[key])return SP[key];const[k,g]=cv(40,40);g.translate(20,20);g.strokeStyle=dk?'#fff':'#6f9fd6';g.lineCap='round';g.lineWidth=2;
+ const B=[[[8,5],[13,4]],[[6,4],[11,6]],[[10,6]]][v];
+ for(let i=0;i<6;i++){g.beginPath();g.moveTo(0,0);g.lineTo(0,-18);B.forEach(([p,l])=>{g.moveTo(-l*.8,-p-l*.7);g.lineTo(0,-p);g.lineTo(l*.8,-p-l*.7)});g.stroke();g.rotate(TAU/6)}
+ return SP[key]=k};
+const mk=y=>{const r=4+Math.random()*5.5;return{x:Math.random()*W,y:y==null?Math.random()*H:y,r,v:.25+r*.07,a:Math.random()*TAU,s:.004+Math.random()*.01,q:Math.random()*TAU,w:(Math.random()-.5)*.016,k:Math.random()*3|0,o:.45+Math.random()*.45}};
+const size=()=>{const d=Math.min(devicePixelRatio||1,2);if(d!==D){D=d;SP={};CP.clear()}W=innerWidth;H=innerHeight;c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);const n=Math.round(W*H/15000);while(F.length<n)F.push(mk());F.length=n};
+/* snow lying on top of the boxes */
+const BOX='.v2ab,.v2sc,.pn,.st,.ad-kc,.mo-hero,.mo-wd,.wrap,.fo-card,.ofblk,.clhero,.clcont,.clcc',CP=new Map();
+const cap=(w,i,dk)=>{const key=w+'|'+i%5+(dk?'d':'l');let k=CP.get(key);if(k)return k;if(CP.size>160)CP.clear();
+ let sd=w*7+(i%5)*131+17;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;rnd();
+ let g;[k,g]=cv(w,30);const y0=15,B=[];let p=0;
+ while(p<w){const l=Math.min(18+rnd()*34,w-p);B.push([p,l]);p+=l;if(w-p<14){B[B.length-1][1]+=w-p;p=w}}
+ const env=q=>Math.min(1,.25+Math.min(q,w-q)/46);
+ g.beginPath();g.moveTo(0,y0+2);
+ /* soft mounds on top */
+ let h=2;B.forEach(([a,l],n)=>{const e=n===B.length-1?0:(3+rnd()*3)*env(a+l),m=(6+rnd()*6)*env(a+l/2)+1;g.bezierCurveTo(a+l*.12,y0-Math.max(h,m),a+l*.72,y0-m-1.5,a+l,y0-e);h=e});
+ g.quadraticCurveTo(w+1,y0+3,w-3,y0+3);
+ /* uneven lower edge with a few drips */
+ p=w-3;while(p>6){const l=Math.min(12+rnd()*22,p),d=rnd()<.28?5+rnd()*4:1.5+rnd()*2.5;g.bezierCurveTo(p-l*.25,y0+3+d,p-l*.75,y0+3+d,p-l,y0+2.5);p-=l}
+ g.closePath();const G=g.createLinearGradient(0,3,0,y0+10);G.addColorStop(0,'#fff');G.addColorStop(.6,dk?'#f1f6fc':'#fbfdff');G.addColorStop(1,dk?'#c3d4e8':'#cfe0f3');
+ g.shadowColor=dk?'rgba(0,0,0,.4)':'rgba(60,100,155,.5)';g.shadowBlur=3*D;g.shadowOffsetY=1*D;g.fillStyle=G;g.fill();CP.set(key,k);return k};
+let L=[],lt=0,SB=0;
+const scan=t=>{lt=t;const tb=document.querySelector('.tabs'),tr=tb&&tb.getBoundingClientRect();SB=tr&&tr.left<=0&&tr.width<320&&tr.height>H*.6?tr.right:0;const o=L,add=(d,f)=>{let n=0;d.querySelectorAll(BOX).forEach(e=>{if(n>59||(e.parentElement&&e.parentElement.closest(BOX)))return;const b=e.getBoundingClientRect();if(b.width<120||b.height<40)return;n++;const z=o.find(q=>q.e===e);N.push(z||{e,f,y:-1e4,t:0,ok:false})})},N=[];
+ try{add(document,null)}catch(_){}const f=document.getElementById('hbf');if(f&&f.offsetParent)try{add(f.contentDocument,f)}catch(_){}L=N};
+/* a box gets snow only while its top edge is really visible (not under the sticky bar, a menu or a dialog) */
+const seen=(q,b,ox,oy)=>{const d=q.e.ownerDocument;for(const k of[.08,.5,.92]){const X=b.left+b.width*k,Y=b.top+4;const h=d.elementFromPoint(X,Y);if(!h||!q.e.contains(h))return false;if(q.f&&document.elementFromPoint(X+ox,Y+oy)!==q.f)return false}
+ let u=d.elementFromPoint(b.left+b.width/2,b.top-8);if(!u)return false;const w=d.defaultView;for(;u&&!u.contains(q.e);u=u.parentElement){const s=w.getComputedStyle(u).position;if(s==='sticky'||s==='fixed')return false}return true};
+const caps=(t,dk)=>{if(t-lt>500)scan(t);L.forEach((q,i)=>{if(!q.e.isConnected)return;const b=q.e.getBoundingClientRect();let ox=0,oy=0;if(q.f){const r=q.f.getBoundingClientRect();ox=r.left;oy=r.top}
+ const y=b.top+oy;if(b.width<120||y<8||y>H)return;if(y!==q.y||t-q.t>250){q.y=y;q.t=t;q.ok=seen(q,b,ox,oy)}if(!q.ok)return;const w=Math.round(b.width-12);x.drawImage(cap(w,i,dk),b.left+ox+6,y-15,w,30)})};
+const draw=t=>{x.clearRect(0,0,W,H);const dk=dark();try{caps(t||performance.now(),dk)}catch(_){}
+ for(const f of F){if(!rm.matches){f.a+=f.s;f.q+=f.w;f.y+=f.v;f.x+=Math.sin(f.a)*.35;if(f.y>H+10)Object.assign(f,mk(-10));if(f.x<-10)f.x=W+10;if(f.x>W+10)f.x=-10}
+  const k=Math.cos(f.q),s=Math.sin(f.q);x.setTransform(D*k,D*s,-D*s,D*k,D*f.x,D*f.y);x.globalAlpha=f.o;x.drawImage(flake(f.k,dk||f.x<SB),-f.r,-f.r,f.r*2,f.r*2)}x.globalAlpha=1;x.setTransform(D,0,0,D,0,0)};
+const loop=t=>{draw(t);raf=requestAnimationFrame(loop)};
+const go=()=>{cancelAnimationFrame(raf);on=season()||R.getAttribute('data-fest')==='xmas';c.style.display=on?'block':'none';if(!on)return;if(!W)size();if(document.hidden)return;raf=requestAnimationFrame(loop)};
+addEventListener('resize',()=>{if(on)size();else W=0});document.addEventListener('visibilitychange',go);
 new MutationObserver(go).observe(R,{attributes:true,attributeFilter:['data-fest']});go()})();
 </script>
 <button id="hdt" type="button" aria-label="เมนูด่วน" title="เมนูด่วน"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><b id="hdb" class="bn hid">0</b></button>
@@ -2992,7 +3024,7 @@ html:not([data-theme=dark]) .tabs .sbr .btn:hover{background:rgba(255,255,255,.2
 @keyframes fxFall{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:60px 150px,-40px 190px,50px 230px,-30px 110px,0 0}}
 @keyframes fxRise{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:30px -150px,-20px -190px,20px -230px,-30px -110px,0 0}}
 @media(min-width:761px){
-html[data-fest=xmas]:not([data-theme=dark]) .tabs{background-image:radial-gradient(circle at 20px 30px,#fff 0 2px,rgba(150,190,235,.9) 3.5px,transparent 4.5px),radial-gradient(circle at 90px 70px,#fff 0 1.5px,rgba(150,190,235,.9) 3px,transparent 4px),radial-gradient(circle at 50px 140px,#fff 0 3px,rgba(150,190,235,.9) 4.5px,transparent 5.5px),radial-gradient(circle at 130px 15px,#fff 0 1.5px,rgba(150,190,235,.9) 3px,transparent 4px),linear-gradient(180deg,#c2262f 0%,#a41d2b 48%,#0f5c3b 100%);background-size:150px 150px,190px 190px,230px 230px,110px 110px,100% 100%;background-repeat:repeat,repeat,repeat,repeat,no-repeat;animation:fxFall 14s linear infinite}
+html[data-fest=xmas]:not([data-theme=dark]) .tabs{background-image:linear-gradient(180deg,#c2262f 0%,#a41d2b 48%,#0f5c3b 100%)}
 html[data-fest=xmas]:not([data-theme=dark]) .tabs button.on{color:#b01e28}
 html[data-fest=xmas]:not([data-theme=dark]) .tabs .logo{border-bottom:3px solid #e8b84a}
 html[data-fest=sakura]:not([data-theme=dark]) .tabs{background-image:radial-gradient(ellipse 5px 3px at 30px 30px,#ffd1e1 0 90%,transparent 100%),radial-gradient(ellipse 4px 6px at 100px 80px,#ffe3ec 0 90%,transparent 100%),radial-gradient(ellipse 6px 3px at 60px 150px,#ffc2d6 0 90%,transparent 100%),radial-gradient(ellipse 3px 5px at 140px 20px,#fff 0 90%,transparent 100%),linear-gradient(180deg,#f6a5c0 0%,#e5628f 50%,#a83a6e 100%);background-size:150px 150px,190px 190px,230px 230px,110px 110px,100% 100%;background-repeat:repeat,repeat,repeat,repeat,no-repeat;animation:fxFall 14s linear infinite}
