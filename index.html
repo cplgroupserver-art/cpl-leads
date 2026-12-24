@@ -2218,9 +2218,9 @@ function mkGo(id){const it=MK.items.find(x=>x.id==id);if(!it)return;const seen=m
  if(it.kind==='todo')MK.tab=mkClosed(it)?'dn':'todo';else if(it.kind==='approval'){MK.tab='ap';MK.apf='all';MK.apt='all'}else if(it.kind==='post'||it.kind==='closing'){MK.tab='po';if(it.date){MK.ym=[+it.date.slice(0,4),+it.date.slice(5,7)-1];MK.sel=it.date}}
  MK.flash=it.id;clearTimeout(MK.ft);MK.ft=setTimeout(()=>{MK.flash=null},2600);$('vW').classList.contains('hid')?tab('W'):renderMk();renderBell()}
 function mkFlashApply(){if(!MK.flash)return;const e=document.querySelector('#vW [data-ed="'+MK.flash+'"]');if(!e)return;const r=e.closest('tr,.mkcard,.mkpost')||e;r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('mkflash');void r.offsetWidth;r.classList.add('mkflash')}
-async function mkPoll(){if(!profile||!MKWR.includes(profile.role)||document.hidden)return;const{data,error}=await sb.from('mk_items').select('id,kind,data').order('id');if(error)return;const items=mkMap(data);if(JSON.stringify(items)===JSON.stringify(MK.items))return;MK.items=items;renderBell();if(!$('vW').classList.contains('hid')&&!$('mkd').open&&!MK.drag)renderMk()}
+let mkLast=0;async function mkPoll(f){if(!profile||!MKWR.includes(profile.role)||document.hidden)return;if(!f&&!document.hasFocus()&&Date.now()-mkLast<3e5)return;mkLast=Date.now();const{data,error}=await sb.from('mk_items').select('id,kind,data').order('id');if(error)return;const items=mkMap(data);if(JSON.stringify(items)===JSON.stringify(MK.items))return;MK.items=items;renderBell();if(!$('vW').classList.contains('hid')&&!$('mkd').open&&!MK.drag)renderMk()}
 
-(function(){document.addEventListener('click',e=>{const bi=e.target.closest('#bpn [data-bi]');if(bi){mkGo(bi.dataset.bi);return}if(e.target.closest('#bra')){const seen=mkSeen();mkNots().forEach(o=>{seen[o.x.id]=o.x._at});mkSeenSet(seen);renderBell();bellOpen(true);return}if(e.target.closest('#bell')){const p=$('bpn');if(p.classList.contains('hid'))bellOpen();else p.classList.add('hid');return}if(!e.target.closest('#bpn'))$('bpn').classList.add('hid')});setInterval(mkPoll,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mkPoll()})})();
+(function(){document.addEventListener('click',e=>{const bi=e.target.closest('#bpn [data-bi]');if(bi){mkGo(bi.dataset.bi);return}if(e.target.closest('#bra')){const seen=mkSeen();mkNots().forEach(o=>{seen[o.x.id]=o.x._at});mkSeenSet(seen);renderBell();bellOpen(true);return}if(e.target.closest('#bell')){const p=$('bpn');if(p.classList.contains('hid'))bellOpen();else p.classList.add('hid');return}if(!e.target.closest('#bpn'))$('bpn').classList.add('hid')});setInterval(mkPoll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mkPoll()})})();
 (function(){const v=$('vW');
  v.addEventListener('click',async e=>{const gb=e.target.closest('[data-gr]');if(gb){const h=gb.closest('.gh'),old=gb.dataset.gr,inp=document.createElement('input');inp.value=old;h.innerHTML='';h.appendChild(inp);inp.focus();inp.select();let dn=0;const fin=async ok=>{if(dn)return;dn=1;const nv=inp.value.trim();if(!ok||!nv||nv===old){renderMk();return}const its=MK.items.filter(x=>x.kind==='link'&&(x.group||'อื่นๆ')===old);its.forEach(x=>x.group=nv);renderMk();for(const it of its){const{id:_i,kind:_k,...d}=it;const{error}=await sb.from('mk_items').update({data:d}).eq('id',it.id);if(error){alert(error.message);loadMk();return}}};inp.addEventListener('keydown',k=>{if(k.key==='Enter')fin(1);else if(k.key==='Escape')fin(0)});inp.addEventListener('blur',()=>fin(1));return}
  if(e.target.closest('.lkt .ed'))e.preventDefault();else if(e.target.closest('select,a,input'))return;const t=e.target.closest('[data-t],[data-add],[data-ed],[data-day],[data-mo],[data-apf],[data-apt],[data-cpf],[data-cf],[data-submit]');if(!t||t.matches('input'))return;
@@ -3368,7 +3368,10 @@ const H=s=>esc(s==null?'':String(s)),DAY=864e5,N=v=>Math.round(+v||0).toLocaleSt
 async function pg(q){const P=1000;let o=[],i=0,n=1;for(;;){const rs=await Promise.all(Array.from({length:n},(_,k)=>q().range(i+k*P,i+k*P+P-1)));for(const r of rs){if(r.error)return null;o=o.concat(r.data||[])}i+=n*P;if(rs.some(r=>!r.data||r.data.length<P))break;n=4}return o}
 async function cuLoad(force){
  if(CU.loaded&&!force)return CU.ok;
- try{return await cuLoad0()}catch(e){CU.ok=false;CU.loaded=true;return false}}
+ if(CU.inflight)return CU.inflight;
+ CU.inflight=(async()=>{try{const ok=await cuLoad0();if(ok){CU.at=Date.now();CU.stale=0}return ok}catch(e){CU.ok=false;CU.loaded=true;return false}finally{CU.inflight=null}})();return CU.inflight}
+/* reload only when data changed or the copy is old */
+const cuOld=ms=>!CU.loaded||!!CU.stale||Date.now()-(CU.at||0)>ms;window.cuOld=cuOld;
 async function cuLoad0(){
  const[ad,bd,l,jb]=await Promise.all([pg(()=>sb.from('customers').select('*').order('name').order('id')),pg(()=>sb.from('customer_contacts').select('*').order('created_at').order('id')),pg(()=>sb.from('leads').select(cols()+',customer_id').not('customer_id','is',null).order('id')),pg(()=>sb.from('sales_jobs').select('customer_id,close_date,open_date,status').not('customer_id','is',null).order('id')).catch(()=>null)]);
  CU.jl={};CU.jn={};(jb||[]).forEach(j=>{if(j.status==='CANCELED')return;const d=j.close_date||j.open_date||'';CU.jn[j.customer_id]=(CU.jn[j.customer_id]||0)+1;if(d>(CU.jl[j.customer_id]||''))CU.jl[j.customer_id]=d});
@@ -3454,7 +3457,7 @@ async function cuClean(){if(CU.cleaning||!CU.ok||!profile||!['admin','sales_lead
  try{const empty=c=>!stats(c.id).n&&!(CU.cts[c.id]||[]).length&&!c.tax_id&&!c.note;
   for(const a of cuDupGroups()){const keep=a.find(c=>!empty(c))||a[0],drop=a.filter(c=>c!==keep&&empty(c)).map(c=>String(c.id));if(!drop.length)continue;if(!(await cuMerge(String(keep.id),drop)))n++;if(n>=300)break}}catch(e){}
  CU.cleaning=0;if(n){await cuLoad(true);if($('vCU')&&!$('vCU').classList.contains('hid')&&!CU.det)cuRender()}}
-async function cuInit(){const fresh=CU.loaded&&CU.ok&&CU.at&&Date.now()-CU.at<60000;
+async function cuInit(){const fresh=CU.ok&&!cuOld(6e5);
  if(CU.loaded&&CU.ok){cuRender();if(CU.det)cuDet(CU.det)}else{$('cu_b').innerHTML=window.skelRows(8,11);$('cu_pg').innerHTML='';$('cu_stats').innerHTML=window.skelCards(5)}
  if(!fresh){await cuLoad(true);if(!CU.det)cuRender();else cuDet(CU.det)}
  try{if(typeof ptLoad==='function'&&await ptLoad())cuRender()}catch(e){}
@@ -3654,7 +3657,7 @@ function ptNots(){if(!profile||profile.role!=='sales'||!CU.ok||!PT.ok)return[];c
 window.ptNots=ptNots;
 window.ptBell=function(){const b=$('bell');if(!b||!profile||profile.role!=='sales')return;const L=ptNots(),n=L.filter(o=>o.un).length;b.classList.remove('hid');$('bn').textContent=n>99?'99+':n;$('bn').classList.toggle('hid',!n)};
 window.ptMark=k=>{const sn=ptSeen();if(k)sn[k]=1;else ptNots().forEach(o=>{sn[o.k]=1});try{localStorage.setItem(ptSeenK(),JSON.stringify(sn))}catch(e){}};
-async function ptBg(){if(!profile||profile.role!=='sales'||document.hidden)return;try{await cuLoad(true);await ptLoad(true);window.ptBell()}catch(e){}}
+async function ptBg(){if(!profile||profile.role!=='sales'||document.hidden)return;try{if(!CU.loaded||Date.now()-(CU.at||0)>36e5)await cuLoad(true);await ptLoad(true);window.ptBell()}catch(e){}}
 setTimeout(ptBg,4000);setInterval(ptBg,600000);
 setTimeout(async()=>{try{if(!profile||CU.loaded)return;await cuLoad(true);await cuAuto()}catch(e){}},8000);
 /* ---- lead form link ---- */
@@ -7754,7 +7757,7 @@ window.EQ=E;window.eqReload=()=>load(true);})();
 
 /* ===== Realtime: refresh open pages when data changes (own or others' edits) ===== */
 (function(){if(window.__RT||typeof sb==='undefined'||!sb.channel)return;window.__RT=1;
-const TBL=['sales_jobs','cust_forms','customers','enquiries','enquiry_log','sheet_jobs','so_calls','so_deals'];
+const TBL=['sales_jobs','cust_forms','customers','leads','enquiries','enquiry_log','sheet_jobs','so_calls','so_deals'];
 const stale=new Set();let tm=null,ch=null;
 const vis=id=>{const e=$(id);return!!e&&!e.classList.contains('hid')};
 const typing=d=>{const a=d.activeElement;return!!a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable)&&a.type!=='search'};
@@ -7762,6 +7765,7 @@ function busy(){if(document.querySelector('dialog[open]')||typing(document))retu
 const kick=(ms)=>{if(tm)clearTimeout(tm);tm=setTimeout(run,ms||1200)};
 async function run(){tm=null;if(!stale.size)return;if(document.hidden||busy()){tm=setTimeout(run,2500);return}const S=new Set(stale);stale.clear();const has=(...k)=>k.some(x=>S.has(x));
  try{if(has('sales_jobs')){try{SJD.k=null}catch(_){}if(vis('vD')&&!(window.EQ&&EQ.dash))renderDash();if(vis('vL')&&typeof fetchClosed==='function'){await fetchClosed();render()}}}catch(e){console.error(e)}
+ try{if(has('customers','sales_jobs','leads')&&window.CU)CU.stale=1}catch(_){}
  try{if(has('customers','sales_jobs')&&vis('vCU')&&typeof cuLoad==='function'){await cuLoad(true);if(window.cuRe)window.cuRe()}}catch(e){console.error(e)}
  try{if(has('cust_forms')){if(vis('vFO')&&window.foReload)await window.foReload();if(typeof foBadge==='function')foBadge()}}catch(e){console.error(e)}
  try{if(has('enquiries','enquiry_log')&&window.eqReload)await window.eqReload()}catch(e){console.error(e)}
