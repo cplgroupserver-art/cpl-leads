@@ -755,7 +755,7 @@ new MutationObserver(go).observe(R,{attributes:true,attributeFilter:['data-fest'
  <div id="rsTrk" class="rsv hid"><div class="pn"><h3>ไฟล์ที่ใช้งานอยู่</h3><div id="rs_fl2"></div></div><div class="pn"><h3>อัปโหลดไฟล์เรท</h3><div class="rs-up"><input type="file" id="rs_f2" accept=".xlsx,.xls" multiple></div><div id="rs_sh2" class="rs-sh"></div></div></div>
  <div class="rs-bar"><label class="f">เวอร์ชัน<b class="rq">*</b><input id="rs_v" autocomplete="off"></label><label class="f">วันที่มีผล<b class="rq">*</b><input id="rs_e" type="text" data-dmy placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off"></label><span class="sub" id="rs_st"></span><button class="btn p" id="rs_pub" type="button">เผยแพร่</button></div>
 </div></div>
-<div id="vS" class="hid"><div class="mktabs" id="sst"><button type="button" data-s="o" class="on">ตัวเลือกในฟอร์ม</button><button type="button" data-s="u">จัดการผู้ใช้</button></div><div class="pn" id="vSu"></div><div id="vSo"></div>
+<div id="vS" class="hid"><div class="mktabs" id="sst"><button type="button" data-s="o" class="on">ตัวเลือกในฟอร์ม</button><button type="button" data-s="u">จัดการผู้ใช้</button></div><button type="button" class="btn hid" id="webup"></button><div class="pn" id="vSu"></div><div id="vSo"></div>
  </div>
 <div id="vFO" class="hid">
  <div id="fo_home">
@@ -9570,7 +9570,7 @@ function open(){close();if(matchMedia('(max-width:760px)').matches)return;pop=do
  const sel=(id,lab,src)=>`<label class="np-v"><span>${lab}</span><select data-npv="${id}">${src.innerHTML}</select></label>`;
  const view=adm&&pv?`<div class="np-vw">${sel('pvs',T('ดูในมุมของ','View as'),pv)}${hw&&hr&&!hw.classList.contains('hid')&&getComputedStyle(hw).display!=='none'?sel('hbr',T('เซลล์','Sales'),hr):''}${(()=>{const w2=document.getElementById('eqpvw'),s2=document.getElementById('eqpv');return w2&&s2&&w2.classList.contains('on')?sel('eqpv','Booking',s2):''})()}</div>`:'';
  pop.innerHTML=`<div class="np-h"><span class="av">${av?av.innerHTML:''}</span><span><b>${wn?wn.textContent:''}</b><em>${wr?wr.textContent:''}</em></span></div>`+view+
-  row('bell',ic.b,T('แจ้งเตือน','Notifications'),nb?`<b class="np-n">${nb}</b>`:'',!vis('bell'))+row('tS',ic.s,T('ตั้งค่า','Settings'),'',!vis('tS'))+row('lang',ic.l,T('ภาษา','Language'),txt('lang'),!document.getElementById('lang'))+row('thm',ic.t,T('โหมดสว่าง / มืด','Light / dark'),txt('thm'),!document.getElementById('thm'))+row('fxm',ic.c,T('ธีมสี','Colour theme'),'',!document.getElementById('fxm'))+
+  row('bell',ic.b,T('แจ้งเตือน','Notifications'),nb?`<b class="np-n">${nb}</b>`:'',!vis('bell'))+row('tS',ic.s,T('ตั้งค่า','Settings'),'',!vis('tS'))+row('webup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></svg>',T('แจ้งอัปเดตเว็บ','Announce web update'),'',!(window.wuAdm&&wuAdm()))+row('lang',ic.l,T('ภาษา','Language'),txt('lang'),!document.getElementById('lang'))+row('thm',ic.t,T('โหมดสว่าง / มืด','Light / dark'),txt('thm'),!document.getElementById('thm'))+row('fxm',ic.c,T('ธีมสี','Colour theme'),'',!document.getElementById('fxm'))+
   `<div class="np-x">${row('lo',ic.o,T('ออกจากระบบ','Sign out'),'',!document.getElementById('lo'))}</div>`;
  document.body.append(pop);pop.querySelectorAll('select[data-npv]').forEach(x=>{const o=document.getElementById(x.dataset.npv);x.value=o.value;x.onchange=()=>{o.value=x.value;o.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{if(pop)open()},400)}})}
 acct.addEventListener('click',e=>{e.stopPropagation();pop?close():open()});
@@ -10446,6 +10446,47 @@ document.addEventListener('change',async e=>{const i=e.target,d=i.dataset&&i.dat
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.hnm){e.preventDefault();e.target.blur()}});
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='bk_pf')PF=e.target.value;else if(i==='bk_ps')PS=e.target.value;else if(i==='bk_pt')PT=e.target.value;else if(i==='bk_pv')PV=e.target.value;else if(i==='bk_km')KM=e.target.value;else return;eqTabs()});
 if(profile){bc.classList.toggle('hid',!canCO());if(isBK()){loadC();if(!vis(vb))tab('HB')}}
+})();
+</script>
+<style>
+#webup{vertical-align:middle;margin-left:10px}
+#dwu{width:min(460px,94vw)}#dwu .wb{padding:20px 22px}#dwu h3{margin:0 0 14px;font-size:18px;padding-right:40px}#dwu dl{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:0 0 18px;font-size:14px}#dwu dt{color:var(--mu)}#dwu dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}
+#dwu fieldset{border:0;padding:0;margin:0}#dwu legend{color:var(--tx)!important;font-weight:600;font-size:14px;margin-bottom:8px;padding:0}#dwu .ws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#dwu .ws label{position:relative;display:flex;align-items:center;justify-content:center;height:42px;border-radius:12px;background:var(--fld);font-weight:600;font-size:14px;cursor:pointer;border:1.5px solid transparent;white-space:nowrap}#dwu .ws input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}#dwu .ws label:has(:checked){border-color:var(--br,#0096d6);background:color-mix(in srgb,var(--br,#0096d6) 12%,transparent);color:var(--pr)}#dwu .ws label:has(:focus-visible){outline:3px solid color-mix(in srgb,var(--br,#0096d6) 40%,transparent)}
+#dwu .wer{color:var(--er,#c0262d);font-weight:600;font-size:14px;margin-top:12px}#dwu .wer:empty{display:none}#dwu .wf{display:flex;justify-content:flex-end;gap:8px;margin-top:20px}
+#wub{position:fixed;inset:14px auto auto 50%;transform:translateX(-50%);margin:0;border:0;border-radius:16px;padding:11px 12px 11px 20px;background:#0b3a6b;color:#fff;box-shadow:0 14px 40px rgba(4,30,60,.38);display:flex;align-items:center;gap:16px;font-size:15px;max-width:min(94vw,620px);overflow:visible}#wub:not(:popover-open){display:none}#wub b{font-weight:700}#wub time{font-weight:700;font-size:18px;font-variant-numeric:tabular-nums;min-width:46px;text-align:right}#wub button{height:38px;min-height:0;border:0;border-radius:11px;padding:0 16px;background:#fff;color:#0b3a6b;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}#wub button:focus-visible{outline:3px solid #7cc8f2;outline-offset:2px}#wub.end{background:#b3261e}#wub.end button{color:#b3261e}
+@media(max-width:640px){#webup{margin:10px 0 0;display:block}#webup.hid{display:none}#wub{left:12px;right:12px;transform:none;max-width:none;justify-content:space-between;gap:10px;padding:10px 10px 10px 14px;font-size:14px}}
+</style>
+<script>
+/* ===== Web update: Admin announces, every open page counts down and reloads =====
+   app_config 'web_refresh' = {id, v, sec, at, by}. v = Last-Modified of the page that was live when Admin pressed.
+   A page only reloads when it is older than v, so a page that is already new is left alone */
+(function(){if(window.__WU)return;window.__WU=1;const K='web_refresh',T=(a,b)=>typeof TT==='function'?TT(a,b):a,$i=id=>document.getElementById(id);
+const own=()=>{const t=new Date(document.lastModified).getTime();return isNaN(t)?0:t},OWN=own();
+const live=async()=>{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),t=Date.parse(r.headers.get('last-modified')||'');return r.ok&&t?t:0};
+const real=()=>(typeof PVR!=='undefined'&&PVR)||(typeof profile!=='undefined'?profile:null),isA=()=>{const p=real();return!!p&&p.role==='admin'};
+window.wuAdm=isA;
+const p2=n=>String(n).padStart(2,'0'),dt=t=>{const d=new Date(t);return`${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+const read=async()=>{const{data,error}=await sb.from('app_config').select('val').eq('key',K).maybeSingle();if(error)throw error;try{const o=data&&data.val?JSON.parse(data.val):null;return o&&o.id?o:null}catch(_){return null}};
+let base,end=0,tk=0,bar=null,last=0,ch=null,sig=null;const old=o=>!o.v||OWN<o.v-1000;
+const go=()=>{clearInterval(tk);try{const b=document.querySelector('nav.tabs>button.on[id]');if(b)sessionStorage.setItem('wuTab',b.id)}catch(_){}location.reload()};
+/* an open dialog makes the rest of the page inert, so the bar moves into it to stay clickable */
+function draw(){const L=document.querySelectorAll('dialog[open]'),h=[...L].reverse().find(d=>d.matches(':modal'))||document.body;if(!bar){bar=document.createElement('div');bar.id='wub';bar.setAttribute('popover','manual');bar.setAttribute('role','alert');bar.innerHTML='<b></b><time></time><button type="button"></button>';bar.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('button'))go()})}
+ const n=Math.max(0,Math.ceil((end-Date.now())/1000));bar.querySelector('b').textContent=T('เว็บมีเวอร์ชันใหม่','A new version is ready');bar.querySelector('time').textContent=Math.floor(n/60)+':'+p2(n%60);bar.querySelector('button').textContent=T('รีเฟรชเลย','Refresh now');bar.classList.toggle('end',n<=10);
+ if(bar.parentNode!==h){h.append(bar)}if(!bar.matches(':popover-open'))try{bar.showPopover()}catch(_){}if(!n)go()}
+function start(o,sec){sig=o;base=o.id;if(!old(o))return;const e=Date.now()+sec*1000;if(end&&e>=end)return;end=e;clearInterval(tk);tk=setInterval(draw,500);draw()}
+async function check(){if(!real()||typeof sb==='undefined'||!sb)return;last=Date.now();let o;try{o=await read()}catch(e){return}
+ if(base===undefined){base=o?o.id:null;/* opened from the browser's cache after the announcement: this copy is old, load the new one once */if(o&&o.v&&old(o)){let d='';try{d=sessionStorage.getItem('wuDone');sessionStorage.setItem('wuDone',o.id)}catch(_){d=o.id}if(d!==o.id)return go()}return}
+ if(o&&o.id!==base){const late=Date.now()-o.at>o.sec*1000;start(o,late?30:Math.max(10,Math.min(o.sec,Math.ceil(o.sec-(Date.now()-o.at)/1000))))}}
+const sub=()=>{if(ch||!sb.channel)return;try{ch=sb.channel('cpl-web-'+Math.random().toString(36).slice(2,8));ch.on('postgres_changes',{event:'*',schema:'public',table:'app_config',filter:'key=eq.'+K},()=>check());ch.subscribe()}catch(e){console.error(e)}};
+{let n=0;const iv=setInterval(()=>{if(real()){clearInterval(iv);btn();check().then(sub);try{const t=sessionStorage.getItem('wuTab');sessionStorage.removeItem('wuTab');if(t)setTimeout(()=>{const b=$i(t);if(b&&!b.classList.contains('hid')&&!b.classList.contains('on'))b.click()},700)}catch(_){}}else if(++n>7200)clearInterval(iv)},500)}
+setInterval(()=>{if(!document.hidden)check()},300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-last>60000)check()});
+/* ---------- Admin ---------- */
+function btn(){const b=$i('webup');if(!b)return;b.textContent=T('แจ้งอัปเดตเว็บ','Announce web update');b.classList.toggle('hid',!isA());b.onclick=open}
+if(typeof applyRoleUI==='function'){const _a=applyRoleUI;applyRoleUI=function(){const r=_a.apply(this,arguments);try{btn()}catch(_){}return r}}
+const d=document.createElement('dialog');d.id='dwu';document.body.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()});
+async function open(){if(!isA())return;d.innerHTML=`<form class="wb"><h3>${T('แจ้งอัปเดตเว็บ','Announce web update')}</h3><dl><dt>${T('เวอร์ชันล่าสุดบนเว็บ','Latest version online')}</dt><dd id="wu_v">…</dd><dt>${T('แจ้งครั้งล่าสุด','Last announced')}</dt><dd id="wu_l">…</dd></dl><fieldset><legend>${T('รีเฟรชทุกเครื่องภายใน','Refresh every screen in')}</legend><div class="ws">${[[30,T('30 วินาที','30 sec')],[60,T('1 นาที','1 min')],[180,T('3 นาที','3 min')],[300,T('5 นาที','5 min')]].map(([v,l])=>`<label><input type="radio" name="wu_s" value="${v}"${v===60?' checked':''}><span>${l}</span></label>`).join('')}</div></fieldset><div class="wer" role="alert"></div><div class="wf"><button type="button" class="btn" data-close>${T('ยกเลิก','Cancel')}</button><button type="submit" class="btn p">${T('แจ้งทุกคน','Announce to everyone')}</button></div></form>`;
+ const f=d.querySelector('form'),er=f.querySelector('.wer');f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;er.textContent='';try{const v=await live();if(!v)throw new Error('no version');const o={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),v,sec:+f.wu_s.value,at:Date.now(),by:(real()||{}).name||''},{error}=await sb.from('app_config').upsert({key:K,val:JSON.stringify(o)});if(error)throw error;d.close();if(window.toast)toast(T('แจ้งแล้ว','Announced'));start(o,o.sec)}catch(x){console.error(x);er.textContent=T('แจ้งไม่สำเร็จ ลองใหม่อีกครั้ง','Could not announce. Try again.');b.disabled=false}};
+ d.showModal();const[v,o]=await Promise.all([live().catch(()=>0),read().catch(()=>null)]);const a=$i('wu_v'),l=$i('wu_l');if(a)a.textContent=v?dt(v):'—';if(l)l.textContent=o?dt(o.at)+(o.by?' · '+String(o.by).split(' - ')[0]:''):'—'}
 })();
 </script>
 </body>
