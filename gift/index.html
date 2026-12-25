@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สุ่มตัวอักษร หาของขวัญ</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="ได้ตัวอะไร ซื้อของขวัญขึ้นต้นด้วยตัวนั้น">
+<meta property="og:title" content="สุ่มตัวอักษร หาของขวัญ">
+<meta property="og:description" content="ได้ตัวอะไร ซื้อของขวัญขึ้นต้นด้วยตัวนั้น">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://cplgroupserver-art.github.io/cpl-leads/gift/">
+<meta property="og:image" content="https://cplgroupserver-art.github.io/cpl-leads/gift/og.png">
+<meta name="theme-color" content="#b5132f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='3' y='12' width='26' height='18' rx='3' fill='%23ffc93f'/><rect x='1' y='8' width='30' height='8' rx='2' fill='%23b5132f'/><rect x='13' y='8' width='6' height='22' fill='%23fff4e0'/></svg>">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai+Looped:wght@400;600&family=Mali:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#b5132f;--deep:#7d0a20;--cream:#fff4e0;--ink:#3a0915;--sun:#ffc93f;--teal:#0f6b62;--pink:#ffb0c0}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--red);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai Looped","Noto Sans Thai Looped",Thonburi,Tahoma,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,.big,.tile,.chip{font-family:Mali,"IBM Plex Sans Thai Looped",Thonburi,Tahoma,sans-serif;font-weight:700}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.wrap{max-width:1120px;margin:auto;padding-inline:16px}
+
+.top{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:24px 36px}
+h1{margin:0;color:var(--cream);font-size:clamp(32px,8vw,52px);line-height:1.25}
+h1 span{display:inline-block}
+.lead{margin:4px 0 0;color:var(--cream);font-size:17px}
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px 7px;padding-top:8px}
+.tile{position:relative;aspect-ratio:1/1;border-radius:7px;display:grid;place-items:center;padding-top:20%;font-size:clamp(20px,6vw,32px);line-height:1;color:var(--ink);background:var(--c)}
+.tile::before{content:"";position:absolute;inset:0 -3px auto;height:25%;border-radius:5px;background:var(--c);filter:brightness(.84)}
+.tile::after{content:"";position:absolute;top:-8px;left:50%;width:20px;height:9px;transform:translateX(-50%);background:radial-gradient(circle at 6px 5px,var(--cream) 0 4px,#0000 4.6px),radial-gradient(circle at 14px 5px,var(--cream) 0 4px,#0000 4.6px)}
+.tile.gone{background:none;color:#f6a9b4;box-shadow:inset 0 0 0 2px #d4505f}
+.tile.gone::before,.tile.gone::after{display:none}
+.tile.gone{padding-top:0}
+.tile.on{background:#fff;color:var(--red);transform:scale(1.18);z-index:2;box-shadow:0 0 0 4px var(--sun)}
+.tile.on::before,.tile.on::after{display:none}
+.tile.on{padding-top:0}
+
+.card{background:var(--cream);border-radius:16px;padding:18px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-weight:600}
+label b{color:var(--red)}
+input{display:block;width:100%;height:48px;margin-top:4px;padding:0 12px;border:2px solid #d9b98e;border-radius:10px;background:#fff;color:var(--ink);font-size:16px;font-weight:400}
+.go{grid-column:1/-1;height:54px;border:0;border-radius:12px;background:var(--teal);color:#fff;font-size:19px;font-weight:600}
+.go:disabled{opacity:.6;cursor:default}
+.msg{grid-column:1/-1;margin:0;color:var(--red);font-weight:600}
+.msg:empty{display:none}
+
+.mine{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.big{display:grid;place-items:center;width:112px;height:128px;border-radius:14px;background:var(--sun);font-size:76px;line-height:1.2}
+.mine h2{margin:0;font-size:22px;line-height:1.35;overflow-wrap:anywhere}
+.mine p{margin:4px 0 0}
+.pop .big{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.2) rotate(-25deg)}}
+
+.names{background:var(--cream);padding-block:28px 56px;min-height:40vh}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:12px}
+.bar h2{margin:0;margin-right:auto;font-size:26px;line-height:1.4}
+.bar button,.del{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:10px;background:none;color:var(--ink);font-weight:600}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,310px),1fr));column-gap:28px}
+li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e5cda6}
+li.me{background:#ffe5a3;margin-inline:-8px;padding-inline:8px;border-radius:10px}
+.chip{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:9px;background:var(--red);color:#fff;font-size:25px;line-height:1}
+.who{flex:1;overflow-wrap:anywhere;line-height:1.4}
+.who strong{display:block;font-weight:600}
+@media(min-width:860px){
+ .top{grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto 1fr;gap:24px 56px;padding-block:52px 60px}
+ .board{grid-column:2;grid-row:1/3;gap:18px 12px}
+ .card{align-self:start}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<div class="wrap top">
+  <header>
+    <h1><span>สุ่มตัวอักษร</span> <span>หาของขวัญ</span></h1>
+    <p class="lead">ได้ตัวอะไร ซื้อของขวัญขึ้นต้นด้วยตัวนั้น</p>
+  </header>
+  <div class="board" id="board" aria-label="ตัวอักษรทั้งหมด"></div>
+  <div class="card">
+    <form id="form">
+      <label>ชื่อจริง <b>*</b><input id="real" name="real" autocomplete="off" maxlength="80" required></label>
+      <label>ชื่อเล่น <b>*</b><input id="nick" name="nick" autocomplete="off" maxlength="40" required></label>
+      <button class="go" id="go">สุ่มเลย</button>
+      <p class="msg" id="msg" role="alert"></p>
+    </form>
+    <div class="mine" id="mine" hidden aria-live="polite">
+      <div class="big" id="mL"></div>
+      <div><h2 id="mN"></h2><p id="mI"></p></div>
+    </div>
+  </div>
+</div>
+<section class="names"><div class="wrap">
+  <div class="bar"><h2 id="count">รายชื่อ</h2>
+    <button id="copy" hidden>คัดลอกรายชื่อ</button><button id="wipe" hidden>ล้างทั้งหมด</button></div>
+  <ul id="list"></ul>
+</div></section>
+</main>
+<script>
+{
+const API='https://mdhtrioxacscstaqmlvy.supabase.co/rest/v1/rpc/',KEY='sb_publishable_00Ly9BUyenzeyyn9cWiCxQ_0HzrxeSF';
+// ตัวอักษรต้องตรงกับฟังก์ชัน gift_letters() ในฐานข้อมูล
+const IDEAS={
+'ก':'กระเป๋า แก้วน้ำ กล่องข้าว','ข':'ขนม ขวดน้ำ ของเล่น','ค':'คุกกี้ ครีมทามือ เค้ก','จ':'จาน จิ๊กซอว์ เจลอาบน้ำ','ช':'ช็อกโกแลต ชา ช้อนส้อม','ซ':'ซองใส่บัตร ซีเรียล ซอส','ด':'ดินสอ ดอกไม้ โดนัท','ต':'ตุ๊กตา ต้นไม้ ตะกร้า','ถ':'ถุงเท้า ถ้วย ถั่ว','ท':'เทียนหอม ทิชชู่ ที่คั่นหนังสือ','น':'น้ำหอม นาฬิกา น้ำผึ้ง','บ':'บอร์ดเกม เบาะรองนั่ง บัตรของขวัญ','ป':'ปากกา ปฏิทิน แปรงสีฟัน','ผ':'ผ้าห่ม ผ้าขนหนู ผลไม้','พ':'พวงกุญแจ พัดลมพกพา พาวเวอร์แบงก์','ฟ':'ไฟฉาย แฟ้ม ฟองน้ำ','ม':'แม่เหล็กติดตู้เย็น มาม่า ไม้แขวนเสื้อ','ย':'ยาดม ยางมัดผม แยม','ร':'ร่ม รองเท้าแตะ รูบิค','ล':'ลิปบาล์ม ลำโพง ลูกอม','ว':'แว่นกันแดด วุ้นเส้น วาฟเฟิล','ส':'สมุด สบู่ สายชาร์จ','ห':'หมวก หมอน หูฟัง','อ':'อมยิ้ม อัลบั้มรูป อาหารแห้ง',
+A:'Album, Apron, Almonds',B:'Bag, Book, Bottle',C:'Candle, Cup, Cookies',D:'Doll, Diary, Donut',E:'Earphones, Eraser, Envelope set',F:'Fan, Flashlight, Frame',G:'Glasses, Gloves, Game',H:'Hat, Headphones, Honey',J:'Jigsaw, Jar, Jelly',K:'Keychain, Keyboard, KitKat',L:'Lamp, Lip balm, Lunch box',M:'Mug, Mouse, Mirror',N:'Notebook, Nuts, Neck pillow',P:'Pen, Pillow, Perfume',R:'Ruler, Raincoat, Ring',S:'Socks, Soap, Snack',T:'Towel, Tumbler, Tea',W:'Wallet, Water bottle, Watch'};
+const L=Object.keys(IDEAS),COL=['#ffc93f','#fff4e0','#ffb0c0','#8fd3c4','#ff9d5c'];
+const $=i=>document.getElementById(i),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let rows=[],busy=false,adminKey='',me=+store.get('gift_id')||0,sig=null;
+
+let device=store.get('gift_device');
+if(!device){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=b[6]&15|64;b[8]=b[8]&63|128;
+  const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+  device=[h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');store.set('gift_device',device)}
+
+async function rpc(fn,args={}){
+  const r=await fetch(API+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const j=await r.json().catch(()=>null);
+  if(!r.ok)throw Error(j?.message||'net');
+  return j;
+}
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+L.forEach((l,i)=>{const t=el('div','tile',l);t.style.setProperty('--c',COL[(i*2+Math.floor(i/7))%5]);t.dataset.l=l;$('board').append(t)});
+const tiles=[...$('board').children];
+
+// ตัวที่ยังไม่ถูกจับในรอบนี้
+function free(){const n={};L.forEach(l=>n[l]=0);rows.forEach(r=>n[r.letter]++);const m=Math.min(...Object.values(n));return L.filter(l=>n[l]===m)}
+function draw(){
+  const f=new Set(free());tiles.forEach(t=>t.classList.toggle('gone',!f.has(t.dataset.l)));
+  $('count').textContent=rows.length?`สุ่มแล้ว ${rows.length} คน`:'ยังไม่มีคนสุ่ม';
+  const mine=!adminKey&&rows.find(r=>r.id===me);
+  $('form').hidden=!!mine;$('mine').hidden=!mine;
+  if(mine)show(mine);
+  $('list').replaceChildren(...[...rows].reverse().map(r=>{
+    const li=el('li',r.id===me&&!adminKey?'me':''),w=el('div','who');
+    w.append(el('strong','',r.nickname),r.real_name);li.append(el('div','chip',r.letter),w);
+    if(adminKey){const b=el('button','del','ลบ');b.setAttribute('aria-label','ลบ '+r.nickname);arm(b,()=>remove(r.id));li.append(b)}
+    return li}));
+  $('copy').hidden=$('wipe').hidden=!adminKey||!rows.length;
+}
+function show(r){$('mL').textContent=r.letter;$('mN').textContent=`${r.nickname} ได้ตัว ${r.letter}`;$('mI').textContent='เช่น '+(IDEAS[r.letter]||'')}
+async function load(){
+  if(busy)return;
+  try{const d=await rpc('gift_list');if(busy)return;const s=JSON.stringify(d);if(s!==sig){sig=s;rows=d;draw()}}
+  catch{if(sig===null)$('count').textContent='โหลดรายชื่อไม่ได้'}
+}
+// กดครั้งแรกถาม กดซ้ำภายใน 4 วินาทีจึงทำ
+function arm(b,fn){const t=b.textContent;let on=0;b.onclick=()=>{if(on){clearTimeout(on);on=0;b.textContent=t;fn()}else{b.textContent='ยืนยัน'+t;on=setTimeout(()=>{on=0;b.textContent=t},4000)}}}
+async function remove(id){try{await rpc('gift_remove',{p_key:adminKey,p_id:id});sig='';await load()}catch{$('msg').textContent='ลบไม่สำเร็จ ลองใหม่อีกครั้ง'}}
+arm($('wipe'),()=>remove(null));
+$('copy').onclick=async()=>{
+  const text=['ชื่อจริง\tชื่อเล่น\tตัวอักษร',...rows.map(r=>[r.real_name,r.nickname,r.letter].map(v=>/^[=+\-@]/.test(v)?"'"+v:v).join('\t'))].join('\n');
+  try{await navigator.clipboard.writeText(text);$('copy').textContent='คัดลอกแล้ว'}catch{$('copy').textContent='คัดลอกไม่ได้'}
+  setTimeout(()=>$('copy').textContent='คัดลอกรายชื่อ',2000)};
+
+async function spin(letter){
+  if(calm)return;
+  const goal=tiles.find(t=>t.dataset.l===letter),pool=tiles.filter(t=>!t.classList.contains('gone')&&t!==goal);
+  $('board').scrollIntoView({block:'center',behavior:'smooth'});
+  let last=null;
+  if(pool.length)for(let i=0;i<24;i++){
+    let t;do t=pool[Math.floor(Math.random()*pool.length)];while(t===last&&pool.length>1);
+    last?.classList.remove('on');t.classList.add('on');last=t;await wait(55+i*i*.55)}
+  last?.classList.remove('on');goal.classList.add('on');await wait(1100);goal.classList.remove('on');
+}
+$('form').onsubmit=async e=>{
+  e.preventDefault();if(busy)return;
+  const real=$('real').value.trim(),nick=$('nick').value.trim();
+  $('msg').textContent='';
+  if(!real||!nick){$('msg').textContent='กรอกชื่อจริงและชื่อเล่น';return}
+  busy=true;$('go').disabled=true;$('go').textContent='กำลังสุ่ม';
+  try{
+    const r=await rpc('gift_draw',{p_real:real,p_nick:nick,p_device:adminKey?null:device});
+    document.activeElement?.blur();
+    if(!r.existing)await spin(r.letter);
+    if(!rows.some(x=>x.id===r.id))rows=[...rows,r];
+    if(adminKey)$('msg').textContent=r.existing?`${r.nickname} สุ่มไปแล้ว ได้ตัว ${r.letter}`:`${r.nickname} ได้ตัว ${r.letter}`;
+    else{me=r.id;store.set('gift_id',r.id)}
+    $('form').reset();draw();
+    if(!adminKey){$('mine').classList.add('pop');$('mine').scrollIntoView({block:'center',behavior:calm?'auto':'smooth'})}
+  }catch{$('msg').textContent='สุ่มไม่สำเร็จ ลองใหม่อีกครั้ง'}
+  busy=false;$('go').disabled=false;$('go').textContent='สุ่มเลย';sig='';load();
+};
+(async()=>{
+  const k=/^#admin=(\w+)$/.exec(location.hash)?.[1];
+  if(k)try{if(await rpc('gift_is_admin',{p_key:k}))adminKey=k}catch{}
+  await load();setInterval(()=>{if(!document.hidden&&!document.querySelector('.del:focus'))load()},10000);
+})();
+}
+</script>
+</body>
+</html>
