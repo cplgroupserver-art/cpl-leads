@@ -622,8 +622,8 @@ html.scl #fxbg,html.scl #fxban:after{animation-play-state:paused!important}
 <canvas id="fxsnow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9990;display:none"></canvas>
 <script>
 (function(){const R=document.documentElement,c=document.getElementById('fxsnow'),x=c.getContext('2d'),rm=matchMedia('(prefers-reduced-motion: reduce)'),TAU=6.283;let W=0,H=0,D=1,F=[],raf=0,on=false;
-/* Christmas season (1 Dec - 5 Jan): snow for everyone, whatever theme they picked */
-const season=()=>{const d=new Date(),m=d.getMonth(),n=d.getDate();return m===11||(m===0&&n<=5)};
+/* Christmas season (1 - 25 Dec): snow for everyone, whatever theme they picked; none outside it */
+const season=()=>{const d=new Date();return d.getMonth()===11&&d.getDate()<=25};
 const dark=()=>R.getAttribute('data-theme')==='dark';
 const cv=(w,h)=>{const k=document.createElement('canvas');k.width=Math.ceil(w*D);k.height=Math.ceil(h*D);const g=k.getContext('2d');g.scale(D,D);return[k,g]};
 /* six-armed flakes, three shapes, drawn once then reused */
@@ -659,8 +659,9 @@ const caps=(t,dk)=>{if(t-lt>500)scan(t);L.forEach((q,i)=>{if(!q.e.isConnected)re
 const draw=t=>{x.clearRect(0,0,W,H);if(DL){if((t||performance.now())-lt>500)scan(t);return}const dk=dark();try{caps(t||performance.now(),dk)}catch(_){}
  for(const f of F){if(!rm.matches){f.a+=f.s;f.q+=f.w;f.y+=f.v;f.x+=Math.sin(f.a)*.35;if(f.y>H+10)Object.assign(f,mk(-10));if(f.x<-10)f.x=W+10;if(f.x>W+10)f.x=-10}
   const k=Math.cos(f.q),s=Math.sin(f.q);x.setTransform(D*k,D*s,-D*s,D*k,D*f.x,D*f.y);x.globalAlpha=f.o;x.drawImage(flake(f.k,dk||f.x<SB),-f.r,-f.r,f.r*2,f.r*2)}x.globalAlpha=1;x.setTransform(D,0,0,D,0,0)};
-const loop=t=>{draw(t);raf=requestAnimationFrame(loop)};
-const go=()=>{cancelAnimationFrame(raf);on=season()||R.getAttribute('data-fest')==='xmas';c.style.display=on?'block':'none';if(!on)return;if(!W)size();if(document.hidden)return;raf=requestAnimationFrame(loop)};
+/* a page left open past midnight stops by itself */
+const loop=t=>{if(t-lt>500&&!season())return go();draw(t);raf=requestAnimationFrame(loop)};
+const go=()=>{cancelAnimationFrame(raf);on=season();c.style.display=on?'block':'none';if(!on)return;if(!W)size();if(document.hidden)return;raf=requestAnimationFrame(loop)};
 addEventListener('resize',()=>{if(on)size();else W=0});document.addEventListener('visibilitychange',go);
 new MutationObserver(go).observe(R,{attributes:true,attributeFilter:['data-fest']});go()})();
 </script>
