@@ -1204,13 +1204,13 @@ async function enter(){
 
 function applyRoleUI(p){tFlabel();const r=p.role,H=(id,h)=>$(id).classList.toggle('hid',!!h),has=a=>a.includes(r);
  H('add',!has(['admin','sales','sales_lead','keyer']));H('n_add',!has(['admin','marketing']));H('tS',r!=='admin');H('tC',has(['ads','keyer','zimp','ceo']));H('tSO',!canSO()||soHome()||(!!profile&&profile.role==='admin'));
- const DR={admin:'AMKE',marketing:'AMK',ads:'A',sales:'',sales_lead:'K',keyer:'',zimp:'AM',ceo:'AMKE'}[r]||'';window.DRok=DR;H('tDB',!DR);
- H('tF',!has(['sales','admin','keyer']));H('tW',!has(['admin','marketing','zimp']));H('tL',0);H('tN',0);
+ const DR={admin:'AMKE',marketing:'AMK',ads:'A',sales:'',sales_lead:'K',keyer:'',zimp:'AM',ceo:'AMKE'}[r]||'';window.DRok=DR;H('tDB',!DR||r==='ceo');
+ H('tF',!has(['sales','admin','keyer']));H('tW',!has(['admin','zimp']));H('tL',0);H('tN',0);
  ['A','M','K','E'].forEach(k=>H('t'+k,1));H('rg',1);H('exp',r==='zimp')}
 let PVR=null,PVW=null;
 function pvApply(v){const cur=(document.querySelector('nav.tabs>button.on[id]')||{}).id||'';if(!PVR){PVR=profile;PVW=WHO}if(!PVR||PVR.role!=='admin')return;const[role,tm]=v.split(':'),p=role==='admin'?PVR:{...PVR,role,team:tm||PVR.team};
  profile=p;WHO={...PVW,r:p.role,t:p.team};setWho();applyRoleUI(p);if(role==='sales')team=p.team;
- $('pvs').classList.toggle('pv',role!=='admin');if(window.pvSales)pvSales();if(role==='sales')reload();buildSeg();setSales();refresh();{const f=$('hbf');if(f&&f.dataset.at)hbReload(f)}
+ $('pvs').classList.toggle('pv',role!=='admin');if(window.pvSales)pvSales();if(role==='sales'||pvApply.own)reload();pvApply.own=role==='sales';buildSeg();setSales();refresh();{const f=$('hbf');if(f&&f.dataset.at)hbReload(f)}
  {const b=cur&&$(cur);if(b&&!b.classList.contains('hid')&&b.offsetParent!==null)tab(cur==='tDB'?dashMode:cur.slice(1));else tab(profile&&profile.role==='sales'&&profile.team==='C'?'F':profile&&['admin','sales','sales_lead','marketing','ads','zimp','ceo','booking','booking_lead'].includes(profile.role)?'HB':'N')}}
 function fill(sel,arr,all){sel.innerHTML=(all?`<option value="">${all}</option>`:'')+arr.map(v=>`<option value="${esc(v)}">${esc(v)||'—'}</option>`).join('')}
 function chips(id,name,arr,type){$(id).innerHTML=arr.map((v,i)=>`<label><input type="${type}" name="${name}" value="${v}" ${type=='radio'&&i==0&&name!='channel'?'':''}><span>${name=='channel'||name=='ch2'?chIcon(v):v}</span></label>`).join('')}
@@ -2087,7 +2087,7 @@ function mkKtiles(K){const P=mkWork(mkPrev(K.m)),T=['done','ontime','over','apd'
   return `<div class="mkk-c"><span>${TT(d[1],d[2])}</span><b${k==='over'&&v?' style="color:var(--er)"':''}>${mkF(v,k)}</b><small>${tr}${tr&&sub?' · ':''}${esc(sub)}</small>${pc!=null?`<div class="bar8"><i style="width:${pc}%;background:${mkCol(pc)}"></i></div>`:''}</div>`}).join('')}</div>`}
 const mkOwnN=o=>(MKBOX.find(x=>x[1]===o)||[o==='Both'?'Team':(o||'-')])[0],mkOwnC=o=>(MKBOX.find(x=>x[1]===o)||(o==='Both'?MKTEAM:[0,0,'#8a96a8']))[2];
 const mkAv=o=>`<span class="mo-av" style="background:${mkOwnC(o)}">${esc(String(mkOwnN(o)).slice(0,1))}</span>`;
-function mkOv2(){const t=today(),todo=mkOf('todo'),op=todo.filter(r=>!mkClosed(r)),prog=op.filter(r=>r.status==='In Progress'),stuck=op.filter(r=>r.status==='Waiting'),fu=op.filter(r=>r.status==='Follow-up'),ap=mkOf('approval'),rv=ap.filter(r=>r.status==='Submitted'||r.status==='Waiting for Approve'),pm=t.slice(0,7),pmn=mkOf('post').filter(r=>(r.date||'').slice(0,7)===pm).length;
+function mkOv2(part){const t=today(),todo=mkOf('todo'),op=todo.filter(r=>!mkClosed(r)),prog=op.filter(r=>r.status==='In Progress'),stuck=op.filter(r=>r.status==='Waiting'),fu=op.filter(r=>r.status==='Follow-up'),ap=mkOf('approval'),rv=ap.filter(r=>r.status==='Submitted'||r.status==='Waiting for Approve'),pm=t.slice(0,7),pmn=mkOf('post').filter(r=>(r.date||'').slice(0,7)===pm).length;
  const urg=op.filter(r=>r.priority==='Urgent'&&r.status==='To Do').sort((a,b)=>String(a.deadline||'9').localeCompare(String(b.deadline||'9'))),og=mkOf('ongoing').filter(r=>(r.status||'กำลังทำ')==='กำลังทำ'&&!mkOgToday(r)&&mkWd(t)),wt=[...fu,...stuck];
  const lastOg=r=>{const l=(r.log||[]).map(x=>x.d).sort().pop();return l?TT('อัปเดตล่าสุด ','Last update ')+dd(l):TT('ยังไม่เคยอัปเดต','No updates yet')};
  const row=(o,tt,meta,pill,ed)=>`<div class="mo-it${ed?' clk':''}"${ed?` data-ed="${ed}"`:''}>${mkAv(o)}<span class="mo-t">${esc(tt||'')}</span>${meta?`<span class="sub mo-m">${esc(meta)}</span>`:''}${pill||''}</div>`;
@@ -2102,6 +2102,7 @@ function mkOv2(){const t=today(),todo=mkOf('todo'),op=todo.filter(r=>!mkClosed(r
  const bk=o=>{const L=op.filter(r=>r.owner===o);return[L.filter(r=>r.priority==='Urgent').length,L.filter(r=>r.priority!=='Urgent'&&r.status==='In Progress').length,L.filter(r=>r.priority!=='Urgent'&&(r.status==='Waiting'||r.status==='Follow-up')).length,L.filter(r=>r.priority!=='Urgent'&&r.status==='To Do').length]},W=MKBOX.map(([nm,o])=>[nm,o,bk(o)]),mx=Math.max(1,...W.map(x=>x[2].reduce((a,b)=>a+b,0))),BC=['#e5534b','#0096d6','#f5b400','#cfd8e3'];
  const ld=`<div class="mo-lg">${[[TT('ด่วน','Urgent'),BC[0]],[TT('กำลังทำ','In progress'),BC[1]],[TT('รอผู้อื่น','Waiting'),BC[2]],[TT('ยังไม่เริ่ม','Not started'),BC[3]]].map(([a,c])=>`<span><i style="background:${c}"></i>${a}</span>`).join('')}</div>`;
  const wl=W.map(([nm,o,v])=>{const s=v.reduce((a,b)=>a+b,0);return `<div class="mo-pp">${mkAv(o)}<b>${esc(nm)}</b><div class="mo-sb">${v.map((x,i)=>x?`<i style="width:${x/mx*100}%;background:${BC[i]}" title="${x}"></i>`:'').join('')}</div><span class="sub" style="text-align:right">${s} ${TT('งาน','tasks')}</span></div>`}).join('');
+ if(part)return{box:`<div class="mo-g3">${box('🔥','#fde4e1',TT('งานด่วน ยังไม่เริ่ม','Urgent, not started'),urg,r=>row(r.owner,r.list,r.deadline?'Deadline '+dd(r.deadline):'',chp('Urgent',MKP.Urgent),r.id))}${box('🔁','#fff0d6',TT('งานต่อเนื่อง ยังไม่อัปเดตวันนี้','Ongoing, not updated today'),og,r=>row(r.owner,r.title,lastOg(r),'',r.id))}${box('📞','#efe6fb',TT('รอติดตาม / รอผู้อื่น','Follow-up / waiting'),wt,r=>row(r.owner,r.list,r.remark||'',chp(r.status,MKS[r.status]),r.id))}</div>`,wk,wl:ld+wl};
  return `<div class="mo-hero"><div><div class="mo-hd">${esc(dt)}</div><h2>${n?TT('วันนี้ทีม Marketing มี ','Today the Marketing team has ')+n+TT(' อย่างที่ต้องจัดการ',' things to handle'):TT('วันนี้ไม่มีงานค้างที่ต้องจับตา','Nothing needs attention today')}</h2></div><div class="mo-hs">${hs.map(([v,l,k])=>`<div class="clk" data-t="${k}" role="button" tabindex="0"><b>${N(v)}</b><span>${l}</span></div>`).join('')}</div></div>
  <div class="mo-g3">${box('🔥','#fde4e1',TT('งานด่วน ยังไม่เริ่ม','Urgent, not started'),urg,r=>row(r.owner,r.list,r.deadline?TT('Deadline ','Deadline ')+dd(r.deadline):'',chp('Urgent',MKP.Urgent),r.id))}${box('🔁','#fff0d6',TT('งานต่อเนื่อง ยังไม่อัปเดตวันนี้','Ongoing, not updated today'),og,r=>row(r.owner,r.title,lastOg(r),'',r.id))}${box('📞','#efe6fb',TT('รอติดตาม / รอผู้อื่น','Follow-up / waiting'),wt,r=>row(r.owner,r.list,r.remark||'',chp(r.status,MKS[r.status]),r.id))}</div>
  <div class="mo-g1"><div class="pn"><h3>${TT('กำหนดส่งสัปดาห์นี้','Due this week')} <span class="sub" style="font-weight:400">${dd(days[0])} – ${dd(days[6])}</span></h3>${wk}</div><div class="pn"><h3>${TT('งานของแต่ละคน','Workload by person')}</h3>${ld}${wl}</div></div>`}
@@ -2151,7 +2152,7 @@ document.addEventListener('change',async e=>{const c=e.target.closest('#mkbody [
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const i=e.target.closest&&e.target.closest('#mkbody [data-ogi]');if(i){e.preventDefault();const b=document.querySelector(`#mkbody [data-ogs="${i.dataset.ogi}"]`);if(b)b.click()}},true);
 function renderMk(){renderMk0();mkFlashApply()}
 function renderMk0(){
- if(!profile)return;const T0=[['ov','ภาพรวม'],['todo','งานที่ต้องทำ'],['ap','CPL & ZIMP'],['cp','Campaign'],['po','ปฏิทิน Content'],['lk','ข้อมูล'],['kpi','ผลการดำเนินงาน'],['dn','งานเสร็จแล้ว']],OS=profile.role==='zimp',T=OS?T0.filter(x=>x[0]==='ap'):T0.filter(x=>x[0]!=='kpi'||['admin','ceo'].includes(profile.role));if(!T.some(x=>x[0]===MK.tab))MK.tab=T[0][0];if(OS&&!T.some(x=>x[0]===MK.tab))MK.tab='ap';
+ if(!profile)return;const T0=[['ov','ภาพรวม'],['todo','งานที่ต้องทำ'],['ap','CPL & ZIMP'],['cp','Campaign'],['po','ปฏิทิน Content'],['lk','ข้อมูล'],['kpi','ผลการดำเนินงาน'],['dn','งานเสร็จแล้ว']],OS=profile.role==='zimp',T=OS?T0.filter(x=>x[0]==='ap'):T0.filter(x=>(x[0]!=='kpi'||['admin','ceo'].includes(profile.role))&&(x[0]!=='ov'||profile.role!=='marketing'));if(!T.some(x=>x[0]===MK.tab))MK.tab=T[0][0];if(OS&&!T.some(x=>x[0]===MK.tab))MK.tab='ap';
  const act=mkOf('todo').filter(r=>!mkClosed(r)).length,cnt={todo:act,ap:mkOf('approval').length,po:mkOf('post').length,dn:mkOf('todo').filter(mkClosed).length};
  const mkB=T.map(([k,l])=>`<button class="${MK.tab===k?'on':''}" data-t="${k}"${k==='dn'?` title="${TT('งานเสร็จแล้ว','Done')}" aria-label="${TT('งานเสร็จแล้ว','Done')}"`:k==='rt'?` title="${TT('งานประจำ','Routine')}" aria-label="${TT('งานประจำ','Routine')}"`:''}>${k==='rt'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>':k==='dn'?'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-3px"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>':TT(l,{ov:'Overview',todo:'To do',ap:'CPL & ZIMP',po:'Content calendar',cp:'Campaign',lk:'Info',rt:'Routine',kpi:'Performance'}[k])}${cnt[k]!=null?`<em>${cnt[k]}</em>`:''}</button>`);$('mktabs').innerHTML=mkB.filter((_,i)=>T[i][0]!=='rt').join('');$('mktabs').parentElement.style.display=OS?'none':'';$('mkgear').innerHTML=mkB.filter((_,i)=>T[i][0]==='rt').join('');$('mkgear').classList.toggle('hid',!T.some(x=>x[0]==='rt'));
  const b=$('mkbody');if(MK.err){b.innerHTML='<div class="pn"><b>ยังใช้งานไม่ได้:</b> '+esc(MK.err)+'<div class="sub">ยังโหลดข้อมูลไม่ได้ กรุณาแจ้งผู้ดูแลระบบ</div></div>';return}
@@ -2257,7 +2258,7 @@ function mkGo(id){const it=MK.items.find(x=>x.id==id);if(!it)return;const seen=m
 function mkFlashApply(){if(!MK.flash)return;const e=document.querySelector('#vW [data-ed="'+MK.flash+'"]');if(!e)return;const r=e.closest('tr,.mkcard,.mkpost')||e;r.scrollIntoView({block:'center',behavior:'smooth'});r.classList.remove('mkflash');void r.offsetWidth;r.classList.add('mkflash')}
 let mkLast=0;async function mkPoll(f){if(!profile||!MKWR.includes(profile.role)||document.hidden)return;if(!f&&!document.hasFocus()&&Date.now()-mkLast<3e5)return;mkLast=Date.now();const{data,error}=await sb.from('mk_items').select('id,kind,data').order('id');if(error)return;const items=mkMap(data);if(JSON.stringify(items)===JSON.stringify(MK.items))return;MK.items=items;renderBell();if(!$('vW').classList.contains('hid')&&!$('mkd').open&&!MK.drag)renderMk()}
 
-(function(){document.addEventListener('click',e=>{const bi=e.target.closest('#bpn [data-bi]');if(bi){mkGo(bi.dataset.bi);return}if(e.target.closest('#bra')){const seen=mkSeen();mkNots().forEach(o=>{seen[o.x.id]=o.x._at});mkSeenSet(seen);renderBell();bellOpen(true);return}if(e.target.closest('#bell')){const p=$('bpn');if(p.classList.contains('hid'))bellOpen();else p.classList.add('hid');return}if(!e.target.closest('#bpn'))$('bpn').classList.add('hid')});setInterval(mkPoll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mkPoll()})})();
+(function(){document.addEventListener('click',e=>{const bi=e.target.closest('#bpn [data-bi]');if(bi){mkGo(bi.dataset.bi);return}if(e.target.closest('#bra')){const seen=mkSeen();mkNots().forEach(o=>{seen[o.x.id]=o.x._at});mkSeenSet(seen);renderBell();bellOpen(true);return}if(e.target.closest('#bell')){const p=$('bpn');if(p.classList.contains('hid'))bellOpen();else p.classList.add('hid');return}if(!e.target.closest('#bpn,#v2bel'))$('bpn').classList.add('hid')});setInterval(mkPoll,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)mkPoll()})})();
 (function(){const v=$('vW');
  v.addEventListener('click',async e=>{const gb=e.target.closest('[data-gr]');if(gb){const h=gb.closest('.gh'),old=gb.dataset.gr,inp=document.createElement('input');inp.value=old;h.innerHTML='';h.appendChild(inp);inp.focus();inp.select();let dn=0;const fin=async ok=>{if(dn)return;dn=1;const nv=inp.value.trim();if(!ok||!nv||nv===old){renderMk();return}const its=MK.items.filter(x=>x.kind==='link'&&(x.group||'อื่นๆ')===old);its.forEach(x=>x.group=nv);renderMk();for(const it of its){const{id:_i,kind:_k,...d}=it;const{error}=await sb.from('mk_items').update({data:d}).eq('id',it.id);if(error){alert(error.message);loadMk();return}}};inp.addEventListener('keydown',k=>{if(k.key==='Enter')fin(1);else if(k.key==='Escape')fin(0)});inp.addEventListener('blur',()=>fin(1));return}
  if(e.target.closest('.lkt .ed'))e.preventDefault();else if(e.target.closest('select,a,input'))return;const t=e.target.closest('[data-t],[data-add],[data-ed],[data-day],[data-mo],[data-apf],[data-apt],[data-cpf],[data-cf],[data-submit]');if(!t||t.matches('input'))return;
@@ -7741,6 +7742,8 @@ function dmodesB(){const dm=$('dmodes');if(!dm)return;const ok=(window.DRok||'')
  if(E.dash&&!b&&ok){const L=[['A','Ads'],['M','Marketing'],['K','Sales'],['B','Booking'],['E','CEO']].filter(x=>(window.DRok||'').includes(x[0]));dm.innerHTML=L.map(([k,l])=>`<button data-m="${k}">${l}</button>`).join('');b=dm.querySelector('[data-m="B"]')}
  if(!b&&ok){b=document.createElement('button');b.dataset.m='B';b.textContent='Booking';const e=dm.querySelector('[data-m="E"]');e?dm.insertBefore(b,e):dm.appendChild(b)}
  dm.querySelectorAll('button').forEach(x=>x.classList.toggle('on',E.dash?x.dataset.m==='B':x.classList.contains('on')&&x.dataset.m!=='B'));dm.classList.toggle('hid',dm.querySelectorAll('button').length<2)}
+/* the Booking dashboard as loose panels, for a page that shows every dashboard together */
+window.eqDash=(a,b)=>{if(!E.ok){load();return[]}E.dash=1;barInit('eqd_',paintDash);barOpts('eqd_');$('eqd_p').value='c';$('eqd_d1').value=a;$('eqd_d2').value=b;try{paintDash();return[...$('dg').children]}finally{dashOff()}};
 function dashOff(){if(!E.dash)return;E.dash=0;dbarEl.style.setProperty('display','none','important');const fb=document.querySelector('#vD > .bar:not(#eqd_bar)');if(fb)fb.style.removeProperty('display');const dk=$('dk');if(dk)dk.classList.remove('hid')}
 if(typeof renderDash==='function'){const _rd=renderDash;renderDash=function(){if(E.dash)return paintDash();const r=_rd.apply(this,arguments);try{dmodesB()}catch(_){}return r}}
 
@@ -7806,7 +7809,7 @@ async function save(e,cb,cs){const er=$('eq_err');er.textContent='';const bs=$('
  dq.close();paint();load(true)}catch(x){console.error(x);er.textContent=TT('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง','Could not save. Try again.');btn.disabled=false}}
 async function sent(e){const er=$('eq_err');er.textContent='';const{error}=await sb.rpc('enq_sales_sent',{p_en:e.en_no});if(error){console.error(error);er.textContent=TT('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง','Could not save. Try again.');return}
  e.wait_secs=(e.wait_secs||0)+(e.wait_since?Math.round((Date.now()-new Date(e.wait_since))/1000):0);e.wait_since=null;e.bk_status='quoting';openEn(e.en_no);paint();try{renderBell()}catch(_){}}
-function paint(){paintList();try{window.bkPaint&&window.bkPaint()}catch(_){}if(E.dash&&!$('vD').classList.contains('hid'))paintDash();const n=todo().length,b=$('eqn');if(b){b.textContent=n>99?'99+':n;b.classList.toggle('hid',!n)}}
+function paint(){paintList();try{window.bkPaint&&window.bkPaint()}catch(_){}if(E.dash&&!$('vD').classList.contains('hid'))paintDash();if(window.ceoOn&&window.ceoOn())renderDash();const n=todo().length,b=$('eqn');if(b){b.textContent=n>99?'99+':n;b.classList.toggle('hid',!n)}}
 
 /* ---------- Import from ERP ---------- */
 const di=document.createElement('dialog');di.id='deqi';di.innerHTML='<div class="dlg" id="feqi" style="padding:18px 22px"></div>';document.body.appendChild(di);
@@ -8740,13 +8743,12 @@ const fgSel=(l,id,O,v,ic)=>`<div class="fg"><span class="fg-l"><svg viewBox="0 0
 const DT_P=['EARTH','MIND','OAT'],DT_B=['MIND','EARTH','OAT'],DT_ANCHOR='2026-11-27',DT_TASK=[['fb','Facebook'],['line','LINE'],['call','Call-in · Mail · Booking ERP']];
 const dutyOk=()=>{const m=me();return m?(m.tm==='A'||DT_P.includes(m.id)):true};
 let DTM='';
-const DT_HOL=new Set(['2026-12-07','2026-12-10','2026-12-31']),dtOff=d=>{const w=new Date(d+'T00:00:00').getDay();return w===0||w===6||DT_HOL.has(d)};
-const wdIndex=d=>{const a=new Date(DT_ANCHOR+'T00:00:00'),b=new Date(d+'T00:00:00');let n=0;const s=a<=b?1:-1;const x=new Date(a);while(x.toISOString().slice(0,10)!==b.toISOString().slice(0,10)&&Math.abs(n)<4000){x.setDate(x.getDate()+s);if(!dtOff(dKey(x)))n+=s}return n};
+/* the rotation itself is in window.DUTY of the main page */
+const dtOff=d=>parent.DUTY.off(d);
 const mod=(a,n)=>((a%n)+n)%n;
 /* CPL-Inter rotation (Mon–Fri): each person moves LINE → Facebook → Call-in → LINE every workday.
    On 30/11/2026: LINE = OAT, Facebook = EARTH, Call-in = MIND  (1/12: LINE MIND, FB OAT, Call-in EARTH) */
-const DT_A2='2026-11-30',DT_ORD={line:0,fb:1,call:2},DT_T=['OAT','EARTH','MIND'];let DT_N2=null;
-const dutyOf=d=>{const n=wdIndex(d),o={};if(DT_N2===null)DT_N2=wdIndex(DT_A2);DT_TASK.forEach(([k])=>o[k]=DT_T[mod(DT_ORD[k]-(n-DT_N2),3)]);o.imthai=mod(n,2)?'MIND':'EARTH';o.clmv=mod(n,2)?'EARTH':'MIND';o.deu='EARTH';o.usa='MIND';return o};
+const dutyOf=d=>parent.DUTY.of(d);
 const dKey=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
 const DCOL={EARTH:'#0096d6',MIND:'#8e5bd6',OAT:'#e07a1f'};
 const pchip=(n,mine,lv,dim)=>`<span class="pchip${mine?' me':''}${lv?' lv':''}${dim?' dim':''}" style="--c:${DCOL[n]||'var(--mu)'}">${esc(n)}${lv?'<i>ลา</i>':''}</span>`;
@@ -8763,7 +8765,7 @@ const dLbl=([k,l],sz)=>{const b=DBR[k]||'cplinter',h=sz==='s'?(DBR[k]&&!(k==='de
  const sub=DBR[k]?(k==='deu'||k==='usa'?`<span class="dcty"><img src="https://flagcdn.com/w40/${k==='deu'?'de':'us'}.png" alt="" width="16" height="12" onerror="this.remove()">${k==='deu'?'DEU':'USA'}</span>`:''):`<span class="dch">${l}</span>`;
  return `${DBR[k]?'':dIco(k)}<span class="dlt">${blogo(b,h,w)}${sub}</span>`};
 const lvOf=d=>LV.filter(x=>x.d===d);const lvP=d=>[...new Set(lvOf(d).map(x=>x.person))];
-const lvHelp=(d,p)=>DT_P.filter(x=>x!==p&&!lvP(d).includes(x));const lvHelpK=(d,p,k)=>k==='deu'||k==='usa'?[]:k==='imthai'||k==='clmv'?['EARTH','MIND'].filter(x=>x!==p&&!lvP(d).includes(x)):lvHelp(d,p);
+const lvHelp=(d,p)=>DT_P.filter(x=>x!==p&&!lvP(d).includes(x));const lvHelpK=(d,p,k)=>parent.DUTY.help(p,k,lvP(d));
 const canLv=p=>isBoss()||(me()||{}).id===p;
 let DTH=null;
 /* ---------- CPLEx roster (Bell / Nune) ---------- */
@@ -9541,8 +9543,8 @@ html:not(#_) body #acct{position:fixed;left:0;bottom:0;width:92px;box-sizing:bor
 #lang,#thm,#fxm{display:none!important}
 header #bell,header #tS,header #lo{display:none!important}
 #hdt,header{display:none!important}#vF #fnb{margin-left:auto}
-.bpn{top:auto!important;right:auto!important;left:100px;bottom:14px}
-html:not(#_) body #acct[data-n]::after{content:attr(data-n);position:absolute;top:6px;right:18px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--dgr,#e5484d);color:#fff;font:700 11px/18px sans-serif;text-align:center;box-sizing:border-box}#fxp{left:100px!important;bottom:14px!important;z-index:401}
+.bpn{top:70px;right:28px;max-height:calc(100vh - 90px)}
+#fxp{left:100px!important;bottom:14px!important;z-index:401}
 }
 @media(min-width:761px) and (max-width:800px){html:not(#_) body nav.tabs>.logo{height:86px!important;background-position:center 20px!important}
 }
@@ -9568,20 +9570,18 @@ const T=(a,b)=>typeof TT==='function'?TT(a,b):a,txt=id=>{const e=document.getEle
 function close(){if(pop){pop.remove();pop=null}}
 function open(){close();if(matchMedia('(max-width:760px)').matches)return;pop=document.createElement('div');pop.id='nvpop';pop.setAttribute('role','menu');
  const av=document.getElementById('av'),wn=document.getElementById('wn'),wr=document.getElementById('wr');
- const vis=id=>{const e=document.getElementById(id);return !!e&&!e.classList.contains('hid')},bn=document.getElementById('bn'),nb=bn&&!bn.classList.contains('hid')?bn.textContent:'';
+ const vis=id=>{const e=document.getElementById(id);return !!e&&!e.classList.contains('hid')};
  const row=(k,ico,lab,val,hide)=>hide?'':`<button type="button" data-np="${k}" role="menuitem">${ico}<span>${lab}</span>${val?`<small>${val}</small>`:''}</button>`;
  const adm=document.body.classList.contains('isadm'),pv=document.getElementById('pvs'),hw=document.getElementById('hbrw'),hr=document.getElementById('hbr');
  const sel=(id,lab,src)=>`<label class="np-v"><span>${lab}</span><select data-npv="${id}">${src.innerHTML}</select></label>`;
  const view=adm&&pv?`<div class="np-vw">${sel('pvs',T('ดูในมุมของ','View as'),pv)}${hw&&hr&&!hw.classList.contains('hid')&&getComputedStyle(hw).display!=='none'?sel('hbr',T('เซลล์','Sales'),hr):''}${(()=>{const w2=document.getElementById('eqpvw'),s2=document.getElementById('eqpv');return w2&&s2&&w2.classList.contains('on')?sel('eqpv','Booking',s2):''})()}</div>`:'';
  pop.innerHTML=`<div class="np-h"><span class="av">${av?av.innerHTML:''}</span><span><b>${wn?wn.textContent:''}</b><em>${wr?wr.textContent:''}</em></span></div>`+view+
-  row('bell',ic.b,T('แจ้งเตือน','Notifications'),nb?`<b class="np-n">${nb}</b>`:'',!vis('bell'))+row('tS',ic.s,T('ตั้งค่า','Settings'),'',!vis('tS'))+row('webup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></svg>',T('แจ้งอัปเดตเว็บ','Announce web update'),'',!(window.wuAdm&&wuAdm()))+row('lang',ic.l,T('ภาษา','Language'),txt('lang'),!document.getElementById('lang'))+row('thm',ic.t,T('โหมดสว่าง / มืด','Light / dark'),txt('thm'),!document.getElementById('thm'))+row('fxm',ic.c,T('ธีมสี','Colour theme'),'',!document.getElementById('fxm'))+
+  row('tS',ic.s,T('ตั้งค่า','Settings'),'',!vis('tS'))+row('webup','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></svg>',T('แจ้งอัปเดตเว็บ','Announce web update'),'',!(window.wuAdm&&wuAdm()))+row('lang',ic.l,T('ภาษา','Language'),txt('lang'),!document.getElementById('lang'))+row('thm',ic.t,T('โหมดสว่าง / มืด','Light / dark'),txt('thm'),!document.getElementById('thm'))+row('fxm',ic.c,T('ธีมสี','Colour theme'),'',!document.getElementById('fxm'))+
   `<div class="np-x">${row('lo',ic.o,T('ออกจากระบบ','Sign out'),'',!document.getElementById('lo'))}</div>`;
  document.body.append(pop);pop.querySelectorAll('select[data-npv]').forEach(x=>{const o=document.getElementById(x.dataset.npv);x.value=o.value;x.onchange=()=>{o.value=x.value;o.dispatchEvent(new Event('change',{bubbles:true}));setTimeout(()=>{if(pop)open()},400)}})}
 acct.addEventListener('click',e=>{e.stopPropagation();pop?close():open()});
 document.addEventListener('click',e=>{if(!pop)return;if(e.target.closest('#nvpop select,#ddm'))return;const b=e.target.closest('#nvpop [data-np]');if(b){const k=b.dataset.np,t=document.getElementById(k);close();if(t)setTimeout(()=>t.click(),0);return}if(!e.target.closest('#nvpop'))close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-const bnS=()=>{const b=document.getElementById('bn'),bl=document.getElementById('bell'),on=b&&bl&&!b.classList.contains('hid')&&!bl.classList.contains('hid')&&b.textContent.trim()&&b.textContent.trim()!=='0';if(on)acct.dataset.n=b.textContent.trim();else delete acct.dataset.n};
-{const b=document.getElementById('bn'),bl=document.getElementById('bell');const mo=new MutationObserver(bnS);if(b)mo.observe(b,{attributes:true,childList:true,characterData:true,subtree:true});if(bl)mo.observe(bl,{attributes:true});bnS()}
 {const fb=document.getElementById('fnb'),sl=document.getElementById('fnbslot');if(fb&&sl&&matchMedia('(min-width:761px)').matches)sl.replaceWith(fb)}
 if(typeof tab==='function'){const _tb=tab;tab=function(k){const r=_tb.apply(this,arguments);try{const v=document.getElementById('vF');document.body.classList.toggle('vF',!!v&&!v.classList.contains('hid'))}catch(_){}return r}}
 if(typeof applyRoleUI==='function'){const _ar=applyRoleUI;applyRoleUI=function(p){const r=_ar.apply(this,arguments);try{const real=(typeof PVR!=='undefined'&&PVR)||p;document.body.classList.toggle('isadm',!!real&&real.role==='admin')}catch(_){}return r}}
@@ -9872,11 +9872,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.v2d
 .tg-lb{display:inline-flex;align-items:center;gap:6px;color:#0082c0;font-weight:600;font-size:14px;white-space:nowrap;padding:0 6px 0 0}.tg-lb.off{color:#7c5cd6}
 .hbrow .tg-sep,#soHb .tg-sep{width:1px;background:var(--bd);margin:16px 8px;flex:none}
 @media (max-width:1400px){.hbrow .seg button,#soHb .seg button{padding:0 6px!important;font-size:13.5px}.hbrow .tg-sep,#soHb .tg-sep{margin:16px 4px}}}
-@media (min-width:761px){#vHM .v2hb{margin:-20px 0 18px -28px;width:calc(100vw - var(--hbl,92px));box-sizing:border-box;padding:0 28px;background:var(--card,#fff);border-bottom:1px solid var(--bd);min-height:64px;align-items:stretch}
-#vHM .v2hs{background:none;border:0;padding:0;border-radius:0;gap:4px;align-items:stretch}
-#vHM .v2hs button{height:auto;min-height:63px;border-radius:0;padding:0 14px;border-bottom:3px solid transparent;color:var(--tx);font-size:14.5px}
-#vHM .v2hs button:hover{color:var(--pr)}#vHM .v2hs button.on{background:none;color:var(--pr);border-bottom-color:var(--pr);font-weight:700}
-#vHM .v2hb .dt{display:none}}
+@media (min-width:761px){#vHM .v2hb,#mkhb .v2hb{position:fixed;top:0;left:var(--hbl,96px);height:63px;max-width:calc(100vw - var(--hbl,96px) - 260px);margin:0;padding:0 0 0 28px;box-sizing:border-box;flex-wrap:nowrap;align-items:stretch;z-index:46}body:has(#vHM:not(.hid) .v2hb) #v2dty,body:has(#vW:not(.hid) #mkhb) #v2dty{visibility:hidden}
+#vHM .v2hs,#mkhb .v2hs{background:none;border:0;padding:0;border-radius:0;gap:4px;align-items:stretch}
+#vHM .v2hs button,#mkhb .v2hs button{height:auto;min-height:63px;border-radius:0;padding:0 14px;border-bottom:3px solid transparent;color:var(--tx);font-size:14.5px}
+#vHM .v2hs button:hover,#mkhb .v2hs button:hover{color:var(--pr)}#vHM .v2hs button.on,#mkhb .v2hs button.on{background:none;color:var(--pr);border-bottom-color:var(--pr);font-weight:700}
+#vHM .v2hb .dt,#mkhb .v2hb .dt{display:none}}
 #vHM .v2a4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .v2s4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
 #vHM .v2sc{display:flex;gap:14px;align-items:flex-start;background:var(--card,#fff);border:1px solid var(--bd);border-radius:16px;padding:18px 20px;min-width:0}.v2pyc{cursor:pointer;transition:box-shadow .15s,border-color .15s}.v2pyc:hover{box-shadow:0 4px 14px rgba(15,30,60,.08)}.v2pyc.on{border-color:#f3b4ab;box-shadow:0 0 0 3px rgba(180,35,24,.08)}.v2pyw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:-4px 0 16px}.v2pyg{background:var(--card,#fff);border:1px solid var(--bd);border-radius:16px;padding:14px 16px;min-width:0}.v2pyg h4{margin:0 0 6px;display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14.5px}.v2pyg h4 em{font-style:normal;font-size:12.5px;color:var(--mu);font-weight:500;white-space:nowrap}.v2py{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--bd)}.v2py b{display:block;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v2py small{display:block;font-size:12px;color:var(--mu)}.v2pa{font-weight:700;color:#b42318;white-space:nowrap}.v2py0{color:var(--mu);padding:8px 0}@media(max-width:760px){.v2pyw{grid-template-columns:1fr}}
@@ -9944,6 +9944,25 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.v2d
 .v2mc span{font-size:12px;color:var(--mu);margin-top:6px;white-space:nowrap}
 @media (max-width:1100px){.v2hg{grid-template-columns:1fr}}
 </style>
+<style>
+#vW.one>.nh{display:none!important}.v2hs{max-width:100%;overflow-x:auto;scrollbar-width:none}.v2hs button em{font-style:normal;font-size:12px;font-weight:700;margin-left:7px;padding:1px 7px;border-radius:99px;background:var(--infb,#e0f3fc);color:var(--inf,#0082c0)}
+#vHM .mo-g3{margin-bottom:16px}#vHM .mo-ac{border-radius:16px}.dtp>h3{flex-wrap:wrap}.dtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:14px}.dtn b{min-width:150px;text-align:center;font-weight:600}.dtn button{width:36px;height:36px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:18px;line-height:1;cursor:pointer}.dtn button:hover{color:var(--pr);border-color:var(--pr)}.dtn button:focus-visible{outline:3px solid var(--pr);outline-offset:1px}
+.dtg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}.dtg section{border:1px solid var(--bd);border-top:4px solid var(--c);border-radius:14px;padding:12px 14px;min-width:0}.dtg h4{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:15.5px}.dtg h4>span{width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}.dtg h4 em{margin-left:auto;font-style:normal;font-size:12.5px;font-weight:700;color:#b42318;background:#fde6e3;border-radius:99px;padding:2px 10px}
+.dtg section>div{display:flex;align-items:center;gap:10px;min-height:42px;padding:5px 0;border-top:1px solid var(--bd)}.dtg section>div i{width:34px;flex:none;display:flex;align-items:center;justify-content:center;font-style:normal}.dtg i.dtl img{max-width:34px;max-height:20px;object-fit:contain}.dtg i .chi{width:24px;height:24px}.dtg section>div span{min-width:0}.dtg section>div b{display:block;font-weight:600;font-size:14px}.dtg small{display:block;color:var(--er,#b42318);font-size:12.5px;font-weight:600}.dtg .lv>div>span>b{color:var(--mu)}
+@media(max-width:900px){.dtg{grid-template-columns:1fr}.dtn{margin-left:0}}
+</style>
+<script id="dutyjs">
+/* ===== Duty roster: who looks after which page, one source for the home frame and the Marketing overview ===== */
+window.DUTY=(()=>{const P=['EARTH','MIND','OAT'],TASK=['fb','line','call'],DT_ANCHOR='2026-11-27',DT_HOL=new Set(['2026-12-07','2026-12-10','2026-12-31']),mod=(a,n)=>((a%n)+n)%n;
+const dKey=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+const dtOff=d=>{const w=new Date(d+'T00:00:00').getDay();return w===0||w===6||DT_HOL.has(d)};
+const wdIndex=d=>{const a=new Date(DT_ANCHOR+'T00:00:00'),b=new Date(d+'T00:00:00');let n=0;const s=a<=b?1:-1;const x=new Date(a);while(x.toISOString().slice(0,10)!==b.toISOString().slice(0,10)&&Math.abs(n)<4000){x.setDate(x.getDate()+s);if(!dtOff(dKey(x)))n+=s}return n};
+const DT_A2='2026-11-30',DT_ORD={line:0,fb:1,call:2},DT_T=['OAT','EARTH','MIND'];let DT_N2=null;
+const dutyOf=d=>{const n=wdIndex(d),o={};if(DT_N2===null)DT_N2=wdIndex(DT_A2);TASK.forEach(k=>o[k]=DT_T[mod(DT_ORD[k]-(n-DT_N2),3)]);o.imthai=mod(n,2)?'MIND':'EARTH';o.clmv=mod(n,2)?'EARTH':'MIND';o.deu='EARTH';o.usa='MIND';return o};
+/* who can stand in for p on page k when `away` are on leave */
+const help=(p,k,away)=>k==='deu'||k==='usa'?[]:(k==='imthai'||k==='clmv'?['EARTH','MIND']:P).filter(x=>x!==p&&!away.includes(x));
+return{P,off:dtOff,of:dutyOf,help}})();
+</script>
 <script id="v2homejs">document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tgdd]');document.querySelectorAll('.tg-dd.open').forEach(d=>{if(!b||d!==b.parentElement){d.classList.remove('open');const x=d.querySelector('[data-tgdd]');if(x)x.setAttribute('aria-expanded','false')}});if(b){const d=b.parentElement,o=d.classList.toggle('open');b.setAttribute('aria-expanded',String(o))}});
 /* approval board: drag a card to the next column = the same action as its button */
 (function(){let dg=null;const v=()=>document.getElementById('vW');const tt=m=>{try{window.toast?toast(m):alert(m)}catch(e){}};
@@ -9961,7 +9980,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.querySelector('.v2d
 
 (function(){
 const g=id=>document.getElementById(id);
-const HR=['marketing','ads','zimp','ceo'];
+const HR=['marketing','ads','zimp'];
 const rl=()=>profile&&profile.role;
 const ico=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
 const CHV='<svg class="v2chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
@@ -9977,7 +9996,7 @@ const dueChip=d=>{if(!d)return '—';const t=today(),x=gap(d,t);return x>0?chip(
 const pn=(t,n,body)=>`<div class="v2p"><h3>${t}${n!=null?`<span class="n">${n0(n)}</span>`:''}</h3>${body}</div>`;
 const empty=t=>`<div class="v2e">${t}</div>`;
 let SUB='t';
-const tabs=L=>`<div class="v2hb"><div class="v2hs" role="tablist">${L.map(([k,t])=>`<button type="button" role="tab" class="${k==='t'?'on':''}" data-v2go="${k}">${t}</button>`).join('')}</div><span class="dt">${dlbl()}</span></div>`;
+const tabs=(L,on='t')=>`<div class="v2hb"><div class="v2hs" role="tablist">${L.map(([k,t,n])=>`<button type="button" role="tab" aria-selected="${k===on}" class="${k===on?'on':''}" data-v2go="${k}">${t}${n?`<em>${n}</em>`:''}</button>`).join('')}</div><span class="dt">${dlbl()}</span></div>`;
 const adsN=r=>{try{return adsAl(r.ads,r.team)||'—'}catch(e){return r.ads||'—'}};
 const items=k=>((typeof MK!=='undefined'&&MK.items)||[]).filter(x=>x.kind===k);
 const dueOf=r=>r.due||r.deadline||'';
@@ -9993,20 +10012,33 @@ const avS=t=>`<span class="v2av">${esc(String(t||'?').trim().charAt(0).toUpperCa
 const pnL=(t,link,body)=>`<div class="v2p"><h3>${t}${link?`<button type="button" class="v2lk" ${link[1]}>${link[0]}</button>`:''}</h3>${body}</div>`;
 const pct=(a,b)=>b?Math.round(a/b*100):0;
 const dl=(a,b)=>{if(!b)return '';const d=Math.round((a-b)/b*100);return (d>=0?'▲ ':'▼ ')+Math.abs(d)+'% จากเดือนก่อน'};
-const RW=()=>(typeof rows!=='undefined'&&rows)||[];
+/* leads of this month and last month, every team. `rows` holds only the team and period picked on the Lead page, so it cannot be used for these totals */
+const LM={at:0,L:null,busy:0};
+async function needLm(){if(LM.busy||Date.now()-LM.at<3e5)return;LM.busy=1;try{const out=[];for(let i=0;;i+=1000){const{data,error}=await sb.from('leads').select('id,date,team,ads,status,fu_status,deal_amt,lead_type,oldc:detail->oldc').gte('date',prevM(today().slice(0,7))+'-01').order('id').range(i,i+999);if(error)throw error;out.push(...data);if(data.length<1000)break}LM.L=out.map(x=>({...x,detail:{oldc:x.oldc}}));LM.at=Date.now()}catch(e){console.error(e);LM.at=Date.now()-24e4}LM.busy=0;draw()}
+const RW=()=>LM.L||[];
+/* Marketing works from one page: every Marketing tab sits next to the overview */
+const one=()=>rl()==='marketing',MKT=()=>{const o=items('todo').filter(r=>!mkClosed(r)).length;return[['t',TT('ภาพรวม','Overview')],['todo',TT('งานที่ต้องทำ','To do'),o],['ap','CPL & ZIMP',items('approval').filter(r=>apCol(r)!=='dn').length],['cp','Campaign'],['po',TT('ปฏิทิน Content','Content calendar')],['lk',TT('ข้อมูล','Links')],['dn',TT('งานเสร็จแล้ว','Done')]]};
+/* who looks after which page on one day */
+const DT={d:'',lv:[],at:0},DL={line:['LINE','LINE CPL-Inter'],fb:['Facebook Post','Facebook CPL-Inter'],call:['Call in','Call-in · Mail · Booking ERP'],imthai:['imthai','IMTHAI'],clmv:['clmv','CLMV'],deu:['cplex','CPLEx DEU','Germany'],usa:['cplex','CPLEx USA','United States']},DC={EARTH:'#0096d6',MIND:'#8e5bd6',OAT:'#e07a1f'},nk=p=>p.charAt(0)+p.slice(1).toLowerCase();
+async function needDt(){if(Date.now()-DT.at<6e4)return;DT.at=Date.now();try{const{data,error}=await sb.from('duty_leave').select('d,person').gte('d',addD(today(),-31));if(error)throw error;if(JSON.stringify(data)!==JSON.stringify(DT.lv)){DT.lv=data||[];draw()}}catch(e){console.error(e)}}
+const dtIc=k=>{const[i,,c]=DL[k];return k==='line'||k==='fb'||k==='call'?`<i>${chIcon(i,24)}</i>`:c?`<i>${cflag(c)}</i>`:`<i class="dtl"><img src="assets/logo-${i}.png" alt=""></i>`};
+function dutyP(){const d=DT.d||today(),off=DUTY.off(d),o=DUTY.of(d),aw=[...new Set(DT.lv.filter(x=>x.d===d).map(x=>x.person))],D=new Date(d+'T00:00:00');
+ const body=off?empty(TT('วันหยุด','Day off')):`<div class="dtg">${DUTY.P.map(p=>{const lv=aw.includes(p),K=Object.keys(DL).filter(k=>o[k]===p);return`<section class="${lv?'lv':''}" style="--c:${DC[p]}"><h4><span>${nk(p).charAt(0)}</span><b>${nk(p)}</b>${lv?`<em>${TT('ลา','On leave')}</em>`:''}</h4>${K.map(k=>{const h=lv?DUTY.help(p,k,aw):[];return`<div>${dtIc(k)}<span><b>${DL[k][1]}</b>${lv?`<small>${h.length?TT('ดูแทน','Cover')+' '+h.map(nk).join(', '):TT('ไม่มีคนดูแทน','No cover')}</small>`:''}</span></div>`}).join('')}</section>`}).join('')}</div>`;
+ return`<div class="v2p dtp"><h3>${TT('เวรดูเพจและลูกค้า','Page and customer duty')}<span class="dtn"><button type="button" data-dtd="-1" aria-label="${TT('วันก่อน','Previous day')}">‹</button><b>${D.toLocaleDateString(TT('th-TH','en-GB'),{weekday:'long'})} ${fmtD(d)}</b><button type="button" data-dtd="1" aria-label="${TT('วันถัดไป','Next day')}">›</button></span></h3>${body}</div>`}
 const inMo=(d,m)=>String(d||'').slice(0,7)===m;
 const prevM=m=>{const d=new Date(m+'-01T00:00:00');d.setMonth(d.getMonth()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const isWon=r=>{try{return closedR(r)}catch(e){return r.status==='ปิดการขาย'}};
 const amt=r=>+r.deal_amt||0;
-function homeMkt(){needMk();const t=today(),m=t.slice(0,7),AP=items('approval'),PO=items('post');
+function homeMkt(){needMk();needLm();if(one())needDt();const t=today(),m=t.slice(0,7),AP=items('approval'),PO=items('post');
  const wait=AP.filter(r=>apCol(r)==='mk'),late=AP.filter(r=>apCol(r)==='zp'&&dueOf(r)&&dueOf(r)<t),R=RW(),RM=R.filter(r=>inMo(r.date,m)),RP=R.filter(r=>inMo(r.date,prevM(m))),NA=RM.filter(r=>!String(r.ads||'').trim()),pt=PO.filter(p=>p.date===t);
  const ads=r=>adsN(r),isAds=r=>{const a=String(r.ads||'').trim();return !!a&&a!=='ลูกค้าเก่า'},W=RM.filter(r=>isAds(r)&&isWon(r)),WA=W.reduce((a,r)=>a+amt(r),0),NEW=RM.filter(r=>{try{return ltOf(r)==='new'}catch(e){return false}});
  const at=`<div class="v2at v2a4">${tile(n0(wait.length),'งานรออนุมัติ','amber','chk','data-v2go="ap"')}${tile(n0(late.length),'งานที่มอบหมายเลยกำหนด','red','clk','data-v2go="ap"')}${tile(n0(NA.length),'Lead ใหม่ยังไม่ระบุ Ads','blue','ld','data-v2go="L"')}${tile(n0(pt.length),'โพสต์วันนี้','violet','cal','data-v2go="po"')}</div>`;
- const cards=`<div class="v2s4">${cardS('Lead เดือนนี้',n0(RM.length),dl(RM.length,RP.length),'blue','ld')}${cardS('ปิดได้จาก Ads',n0(W.length),'อัตราปิด '+pct(W.length,RM.filter(isAds).length)+'%','green','ok')}${cardS('ยอดขายจาก Ads','฿ '+n0(WA),'','green','bht')}${cardS('ลูกค้าใหม่',n0(NEW.length),'New','violet','new')}</div>`;
+ const cards=`<div class="v2s4">${cardS('Lead เดือนนี้',LM.L?n0(RM.length):'…',dl(RM.length,RP.length),'blue','ld')}${cardS('ปิดได้จาก Ads',n0(W.length),'อัตราปิด '+pct(W.length,RM.filter(isAds).length)+'%','green','ok')}${cardS('ยอดขายจาก Ads','฿ '+n0(WA),'','green','bht')}${cardS('ลูกค้าใหม่',n0(NEW.length),'New','violet','new')}</div>`;
  const mon=(()=>{const d=new Date(t+'T00:00:00');d.setDate(d.getDate()-((d.getDay()+6)%7));return d})(),days=[0,1,2,3,4].map(i=>{const x=new Date(mon);x.setDate(x.getDate()+i);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')});
  const CL=items('closing'),cal=`<div class="v2wk">${days.map(d=>{const L=[...PO.filter(p=>p.date===d).map(p=>[`${p.platform||'โพสต์'}${p.brand?' · '+p.brand:''}`,p.status==='Posted'?'#11794a':'#a35a00']),...CL.filter(p=>p.date===d).map(p=>[`ปิดรอบ ${p.brand||''}${p.country?' · '+p.country:''}`,'#e8590c'])];return `<div class="${d===t?'on':''}"><h5>${new Date(d+'T00:00:00').toLocaleDateString('th-TH',{weekday:'short'})} ${d.slice(8,10)}/${d.slice(5,7)}</h5>${L.map(([x,c])=>`<span style="--c:${c}">${esc(x)}</span>`).join('')||'<em>—</em>'}</div>`}).join('')}</div>`;
  const g=new Map();RM.filter(isAds).forEach(r=>{const a=ads(r),o=g.get(a)||{n:0,w:0,v:0};o.n++;if(isWon(r)){o.w++;o.v+=amt(r)}g.set(a,o)});const AL=[...g.entries()].sort((a,b)=>b[1].v-a[1].v||b[1].n-a[1].n).slice(0,8);
  const at2=AL.length?`<table class="v2tb"><colgroup><col><col style="width:64px"><col style="width:64px"><col style="width:110px"><col style="width:72px"></colgroup><thead><tr><th>Ads</th><th class="v2r">Lead</th><th class="v2r">ปิดได้</th><th class="v2r">ยอดขาย</th><th class="v2r">อัตราปิด</th></tr></thead><tbody>${AL.map(([a,o])=>`<tr><td><b>${esc(a)}</b></td><td class="v2r">${n0(o.n)}</td><td class="v2r">${n0(o.w)}</td><td class="v2r">${n0(o.v)}</td><td class="v2r">${pct(o.w,o.n)}%</td></tr>`).join('')}</tbody></table>`:empty('ยังไม่มี Lead จาก Ads เดือนนี้');
+ if(one()){const O=mkOv2(1);return tabs(MKT())+at+cards+`<div class="v2hc" style="margin-bottom:16px">${dutyP()}</div>`+O.box+`<div class="v2hc" style="margin-bottom:16px">${pnL(TT('กำหนดส่งสัปดาห์นี้','Due this week'),[TT('เปิดปฏิทิน','Open calendar'),'data-v2go="po"'],O.wk)}</div><div class="v2hg e"><div class="v2hc">${pnL('Ads ที่ได้ผลเดือนนี้',['เปิด Dashboard','data-v2go="DB"'],at2)}</div><div class="v2hc">${pnL(TT('งานของแต่ละคน','Workload by person'),null,O.wl)}</div></div>`}
  return tabs([['t','ภาพรวม'],['todo','งานของทีม'],['ap','รออนุมัติ'],['po','ปฏิทิน']])+at+cards+`<div class="v2hg e"><div class="v2hc">${pnL('ปฏิทินสัปดาห์นี้',['เปิดปฏิทิน','data-v2go="po"'],cal)}</div><div class="v2hc">${pnL('Ads ที่ได้ผลเดือนนี้',['เปิด Dashboard','data-v2go="DB"'],at2)}</div></div>`}
 function homeZimp(){needMk();const m0=today().slice(0,7),AP=items('approval');
  const zp=AP.filter(r=>apCol(r)==='zp'),nw=zp.filter(r=>r.status==='Assigned'),fx=zp.filter(r=>r.status==='Revise'),wt=AP.filter(r=>apCol(r)==='mk'),ok=AP.filter(r=>apCol(r)==='dn'&&r.status!=='Cancelled'&&String(r.decided||r._at||'').slice(0,7)===m0);
@@ -10018,28 +10050,18 @@ function homeZimp(){needMk();const m0=today().slice(0,7),AP=items('approval');
  const CM=AP.map(r=>[r,lastRev(r)]).filter(x=>x[1]).sort((a,b)=>String(b[1].rat||'').localeCompare(String(a[1].rat||''))).slice(0,6);
  const cm=CM.length?CM.map(([r,x])=>`<div class="v2cm"><b>${esc(r.list||'—')}</b> · ${esc(x.rby||'')}<span>${esc(x.cm)}</span></div>`).join(''):empty('ยังไม่มีความเห็น');
  return tabs([['t','งานของฉัน'],['ap','ส่งแล้ว'],['po','ปฏิทิน']])+at+`<div class="v2hg"><div class="v2hc">${pnL('งานที่ต้องทำ',['ดูทั้งหมด','data-v2go="ap"'],tl)}</div><div class="v2hc">${pnL('ความเห็นล่าสุดจาก Marketing',null,cm)}</div></div>`}
-let ceoT=0;
-function homeCeo(){const t=today(),cm=t.slice(0,7),d6=(()=>{const d=new Date(cm+'-01T00:00:00');d.setMonth(d.getMonth()-5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-01'})(),R=sjGet(d6,null);
- const head=tabs([['t','ภาพรวม'],['K','ยอดขาย'],['M','Marketing'],['A','Ads']]);
- if(!R){clearTimeout(ceoT);ceoT=setTimeout(()=>{if(!g('vHM').classList.contains('hid'))draw()},500);return head+`<div class="v2s4">${[0,0,0,0].map(()=>`<div class="v2sc" style="height:104px"></div>`).join('')}</div>`}
- const val=j=>j.assistant?(+j.net||0)*2:(+j.net||0),cl=R.filter(j=>j.close_date&&j.status!=='CANCELED'),inm=(j,m)=>String(j.close_date).slice(0,7)===m,CM=cl.filter(j=>inm(j,cm)),net=CM.reduce((a,j)=>a+val(j),0);
- const RM=RW().filter(r=>inMo(r.date,cm)),RP=RW().filter(r=>inMo(r.date,prevM(cm))),W=RM.filter(isWon),up=cl.filter(j=>(j.pay||'p')==='p'),ups=up.reduce((a,j)=>a+val(j),0);
- const cards=`<div class="v2s4">${cardS('ยอดขายเดือนนี้','฿ '+n0(net),n0(CM.length)+' งาน','green','bht')}${cardS('Lead เดือนนี้',n0(RM.length),dl(RM.length,RP.length),'blue','ld')}${cardS('อัตราปิด',pct(W.length,RM.length)+'%',n0(W.length)+' จาก '+n0(RM.length),'green','ok')}${cardS('ค้างชำระ',`<span style="color:#b42318">฿ ${n0(ups)}</span>`,n0(up.length)+' งาน','red','bht')}</div>`;
- const M=[];for(let i=5;i>=0;i--){const d=new Date(cm+'-01T00:00:00');d.setMonth(d.getMonth()-i);M.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'))}const mv=M.map(m=>cl.filter(j=>inm(j,m)).reduce((a,j)=>a+val(j),0)),mx=Math.max(1,...mv);
- const ch=`<div class="v2mc v2mc6">${M.map((m,i)=>`<div class="${m===cm?'on':''}" title="฿ ${n0(mv[i])}"><em>${mv[i]>=1e6?(mv[i]/1e6).toFixed(1)+'M':mv[i]>=1e3?Math.round(mv[i]/1e3)+'K':n0(mv[i])}</em><i style="height:${Math.max(2,mv[i]/mx*100)}%"></i><span>${new Date(m+'-01T00:00:00').toLocaleDateString('th-TH',{month:'short'})}</span></div>`).join('')}</div>`;
- const tm=b=>{const x=String(b||'').toUpperCase();return x.startsWith('CPLEX')?'CPLEx':x.startsWith('CPL')?'CPL-Inter':(b||'อื่น ๆ')};const G=new Map();CM.forEach(j=>{const k=tm(j.brand),o=G.get(k)||{v:0,n:0,c:0};o.v+=val(j);o.n++;try{if(JLT(j)==='new')o.c++}catch(e){}G.set(k,o)});const GL=[...G.entries()].sort((a,b)=>b[1].v-a[1].v);
- const tt=GL.length?`<table class="v2tb"><colgroup><col><col style="width:120px"><col style="width:64px"><col style="width:96px"></colgroup><thead><tr><th>ทีม</th><th class="v2r">ยอดขาย</th><th class="v2r">งาน</th><th class="v2r">ลูกค้าใหม่</th></tr></thead><tbody>${GL.map(([k,o])=>`<tr><td><b>${esc(k)}</b></td><td class="v2r">${n0(o.v)}</td><td class="v2r">${n0(o.n)}</td><td class="v2r">${n0(o.c)}</td></tr>`).join('')}</tbody></table>`:empty('ยังไม่มีงานปิดเดือนนี้');
- return head+cards+`<div class="v2hg"><div class="v2hc">${pnL('ยอดขาย 6 เดือน',['เปิด Dashboard','data-v2go="DB"'],ch)}</div><div class="v2hc">${pnL('แยกตามทีม',null,tt)}</div></div>`}
-
-function draw(){const h=g('vHM');if(!h||h.classList.contains('hid'))return;const r=rl();h.innerHTML=r==='zimp'?homeZimp():r==='ceo'?homeCeo():homeMkt()}
+function draw(){const h=g('vHM');if(!h||h.classList.contains('hid'))return;const r=rl();h.innerHTML=r==='zimp'?homeZimp():homeMkt()}
 window.v2HomeDraw=draw;
 function show(){let h=g('vHM');if(!h){h=document.createElement('div');h.id='vHM';h.className='hid';document.querySelector('main').appendChild(h)}
  document.querySelectorAll('main>[id^="v"]').forEach(v=>v.classList.toggle('hid',v.id!=='vHM'));document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tHB'));const f=g('fnb');if(f)f.classList.add('hid');draw()}
-const _tb=tab;tab=function(k){if(k==='HB'&&profile&&HR.includes(rl())){show();return}const h=g('vHM');if(h)h.classList.add('hid');return _tb.apply(this,arguments)};
-const _rm=renderMk;renderMk=function(){const r=_rm.apply(this,arguments);try{draw()}catch(e){}return r};
-document.addEventListener('click',e=>{const b=e.target.closest('#vHM [data-v2go],#vHM [data-v2op]');if(!b)return;const d=b.dataset;
+const _tb=tab;tab=function(k){if(k==='HB'&&profile&&HR.includes(rl())){show();return}const h=g('vHM');if(h)h.classList.add('hid');const r=_tb.apply(this,arguments);if(k==='W'&&one()){bar();document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tHB'))}return r};
+function bar(){const v=g('vW');let b=g('mkhb');if(!one()){if(b)b.remove();v.classList.remove('one');return}v.classList.add('one');if(!b){b=document.createElement('div');b.id='mkhb';v.prepend(b)}b.innerHTML=tabs(MKT(),MK.tab)}
+const _rm=renderMk;renderMk=function(){const r=_rm.apply(this,arguments);try{bar();draw()}catch(e){console.error(e)}return r};
+document.addEventListener('click',e=>{const b=e.target.closest('#vHM [data-v2go],#vHM [data-v2op],#mkhb [data-v2go],#vHM [data-dtd],#vHM [data-ed]');if(!b)return;const d=b.dataset;
+ if(d.dtd){DT.d=addD(DT.d||today(),+d.dtd);draw();const x=document.querySelector(`#vHM [data-dtd="${d.dtd}"]`);if(x)x.focus();return}
+ if(d.ed){const it=MK.items.find(x=>x.id==d.ed);if(it)mkOpen(it.kind,it.id);return}
  if(d.v2op){const[k,id]=d.v2op.split('|');if(k==='ap'){try{apShow(id)}catch(_){}return}MK.tab='todo';tab('W');setTimeout(()=>{const x=document.querySelector(`#mkbody [data-ed="${id}"]`);if(x)x.click()},120);return}
- const k=d.v2go;if(k==='t')return;if(k==='L'){tab('L');return}if(k==='DB'){const x=g('tDB');if(x)x.click();return}if(['A','M','K','E'].includes(k)){tab(k);return}MK.tab=k;tab('W')});
+ const k=d.v2go;if(k==='t'){if(b.closest('#mkhb'))tab('HB');return}if(k==='L'){tab('L');return}if(k==='DB'){const x=g('tDB');if(x)x.click();return}if(['A','M','K','E'].includes(k)){tab(k);return}MK.tab=k;tab('W')});
 })();
 </script>
 
@@ -10085,7 +10107,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-v2lv],[dat
 @media (min-width:761px){body.v2n-lead #add,body.v2n-cus #cu_new,body.v2n-asg #mkbody .aptb [data-add="approval"],body.v2n-zs #mkbody .aptb [data-add="approval"]{display:none!important}}
 .v2dty{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;flex:1 1 auto}
 .v2dh{display:inline-flex;align-items:center;gap:6px;border:0;background:#fff4e6;color:#c25e00;border-radius:10px;height:34px;padding:0 10px;font:inherit;cursor:pointer;white-space:nowrap;flex:none}.v2dh b{font-weight:700;font-size:13.5px}.v2dh small{font-size:12.5px;opacity:.85}
-.v2dc{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;background:var(--nf0f4f8,#f0f4f8);font-size:13px;font-weight:600;white-space:nowrap;flex:none}.v2dc em{font-style:normal;font-weight:500;color:var(--mu)}.v2dc.v2lgo{background:#fff;border:1px solid var(--bd);height:34px;gap:8px;padding:0 10px}.v2dc.v2lgo svg,.v2dc.v2lgo img{max-height:18px;width:auto}.v2dc .dlt{display:inline-flex;align-items:center;gap:5px}.v2dc .dcty{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--mu)}.v2dc .dch{font-size:12.5px}.v2dc.v2lgo.lv{border-color:#f5c2bc}.v2dc.v2hp{border-style:dashed}.v2dc.lv{background:#fde6e3;color:#b42318}
+.v2dc{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 10px;border-radius:99px;background:var(--nf0f4f8,#f0f4f8);font-size:13px;font-weight:600;white-space:nowrap;flex:none}.v2dc em{font-style:normal;font-weight:500;color:var(--mu)}.v2dc.v2lgo{background:#fff;border:1px solid var(--bd);height:34px;gap:8px;padding:0 10px}.v2dc.v2lgo svg,.v2dc.v2lgo img{max-height:18px;width:auto}.v2dc .dlt{display:inline-flex;align-items:center;gap:5px}.v2dc .dcty{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--mu)}.v2dc .dch{font-size:12.5px}.v2dc.v2lgo.lv{border-color:#f5c2bc}.v2dc.v2hp{border-style:dashed}.v2dc.lv{background:#fde6e3;color:#b42318}.v2dc.v2hd{height:34px;border-radius:10px;background:#fde6e3;color:#b42318;font-weight:500}.v2dc.v2cu{height:34px;border:1px solid var(--bd);border-radius:10px;background:var(--card,#fff);color:var(--tx);font:inherit;font-size:13px;font-weight:600;gap:9px}button.v2dc.v2cu{cursor:pointer}button.v2dc.v2cu:hover{border-color:var(--pr)}.v2dc.v2cu b{color:#c2410c;font-weight:700}.v2dc.v2cu em{display:inline-flex;align-items:center;gap:5px}html[data-theme=dark] .v2dc.v2cu b{color:#ffa36b}
 @media (min-width:761px){
 body{background:var(--nf3f6f9,#f3f6f9)}
 #v2top{position:fixed;top:0;left:var(--hbl,96px);right:0;height:64px;background:var(--card,#fff);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:12px;padding:0 28px;z-index:45}
@@ -10117,8 +10139,9 @@ main{padding-top:84px!important}
 .v2mn button:hover{background:var(--neef6fc,#eef6fc)}.v2mn button svg{color:var(--pr);flex:none}
 .v2mn .it{white-space:normal}.v2mn .it span{flex:1;min-width:0}.v2mn .it em{font-style:normal;font-weight:700;color:#b42318;background:#fde6e3;border-radius:99px;padding:0 8px;font-size:12.5px}
 .v2bel{width:42px;height:42px;border:0;border-radius:12px;background:none;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
-.v2bel:hover{background:var(--nf0f4f8,#f0f4f8)}.v2bel i{position:absolute;top:8px;right:9px;width:9px;height:9px;border-radius:50%;background:var(--ac);border:2px solid #fff;display:none}.v2bel.on i{display:block}
-.v2mn.bl{min-width:300px}.v2mn .e{padding:14px 12px;color:var(--mu);font-size:13.5px}
+.v2bel:hover{background:var(--nf0f4f8,#f0f4f8)}.v2bel i{position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--dgr,#e5484d);color:#fff;font:700 11px/18px sans-serif;text-align:center;display:none}.v2bel.on i{display:block}
+#bpn .ntg{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;border:0;border-bottom:1px solid var(--bd);background:none;padding:8px 14px;font:inherit;font-size:14px;color:var(--tx);text-align:left;cursor:pointer}#bpn .ntg:hover{background:rgba(0,150,214,.07)}#bpn .ntg svg{flex:none;color:var(--pr)}#bpn .ntg span{flex:1;min-width:0}#bpn .ntg em{font-style:normal;font-weight:700;color:#b42318;background:#fde6e3;border-radius:99px;padding:0 8px;font-size:12.5px}#bpn>:last-child{border-bottom:0}#bpn .ntg:focus-visible{outline:3px solid var(--pr);outline-offset:-3px}
+.v2mn .e{padding:14px 12px;color:var(--mu);font-size:13.5px}
 </style>
 <script id="v2shelljs">
 (function(){
@@ -10138,7 +10161,7 @@ const NEW={
 const offS=()=>typeof profile!=='undefined'&&profile&&profile.role==='sales'&&profile.team==='C';
 const newFor=r=>r==='marketing'||r==='ads'?['lead','asg','req']:r==='ceo'||r==='zimp'||r==='booking'||r==='booking_lead'?[]:r==='keyer'?['lead']:offS()?['job','cli']:['lead','job','cus'];
 function build(){let t=g('v2top');if(t)return t;t=document.createElement('div');t.id='v2top';
- t.innerHTML=`<div class="v2dty" id="v2dty"></div><div class="v2tp"><div class="v2nw" id="v2nw"></div><div class="v2nw" id="v2bw"><button type="button" class="v2bel" id="v2bel" aria-label="การแจ้งเตือน">${SV(I.bell,20)}<i></i></button><div class="v2mn bl" id="v2belm" role="menu"></div></div></div>`;
+ t.innerHTML=`<div class="v2dty" id="v2dty"></div><div class="v2tp"><div class="v2nw" id="v2nw"></div><div class="v2nw" id="v2bw"><button type="button" class="v2bel" id="v2bel" aria-label="การแจ้งเตือน">${SV(I.bell,20)}<i></i></button></div></div>`;
  document.body.appendChild(t);return t}
 function drawNew(){const w=g('v2nw');if(!w)return;const r=rl(),L=newFor(r);['lead','cus','asg'].forEach(k=>document.body.classList.toggle('v2n-'+k,L.includes(k)));document.body.classList.toggle('v2n-zs',r==='zimp');
  if(r==='zimp'){w.innerHTML=`<button type="button" class="v2nb" data-v2n="zs">${SV(I.send)}ส่งงาน</button>`;return}
@@ -10151,8 +10174,11 @@ function notes(){const r=rl(),L=[];const nw=badge('ndot'),fo=badge('fodot'),fu=b
  if(/^booking/.test(r))for(let i=L.length-1;i>=0;i--)if(L[i][0]!=='nw')L.splice(i,1);
  try{(window.eqNotes?window.eqNotes():[]).forEach(([k,t,n])=>L.push([k,t,n,I.fo]))}catch(_){}
  return L}
-function dot(){const b=g('v2bel');if(b)b.classList.toggle('on',notes().length>0)}
-function drawBell(){const m=g('v2belm'),L=notes();m.innerHTML=L.length?L.map(([k,t,n,ic])=>`<button type="button" class="it" data-v2b="${k}">${SV(ic)}<span>${t}</span><em>${n>99?'99+':n}</em></button>`).join(''):'<div class="e">ไม่มีการแจ้งเตือนใหม่</div>'}
+/* one place for every notice: the bell. Things to do on top, what other people changed below. Enquiries to do are listed one by one, so their total is left out */
+const todoN=()=>notes().filter(x=>x[0]!=='eqt');
+function dot(){const b=g('v2bel');if(!b)return;const bl=g('bell'),n=todoN().reduce((a,x)=>a+x[2],0)+(bl&&!bl.classList.contains('hid')?badge('bn'):0);b.classList.toggle('on',n>0);b.querySelector('i').textContent=n>99?'99+':n||''}
+if(typeof bellOpen==='function'){const _bo=bellOpen;bellOpen=function(){const r=_bo.apply(this,arguments),p=g('bpn'),hd=p&&p.querySelector('.bph');if(!hd)return r;const L=todoN(),rd=g('bra');if(rd&&!p.querySelector('.bi.un[data-bi],.bi.un[data-pti]'))rd.remove();
+ if(L.length){if(!p.querySelector('.bi'))p.querySelectorAll(':scope>.sub').forEach(x=>x.remove());hd.insertAdjacentHTML('afterend',L.map(([k,t,n,ic])=>`<button type="button" class="ntg" data-v2b="${k}">${SV(ic)}<span>${t}</span><em>${n>99?'99+':n}</em></button>`).join(''))}dot();return r}}
 /* search */
 let QI=-1;
 function find(q){q=q.trim().toLowerCase();if(q.length<2)return null;const dg=q.replace(/\D/g,''),R=[];
@@ -10169,18 +10195,21 @@ function openR(k,id){g('v2q').classList.remove('open');g('v2qi').value='';
  if(k==='c'){try{window.cuGo(id)}catch(_){}return}
  if(k==='j'){try{cuJobOpen(id)}catch(_){}}}
 function init(){const t=build();drawNew();dot();{const h=g('tHB');if(h)h.addEventListener('click',e=>{if(typeof profile!=='undefined'&&profile&&profile.role==='sales'&&profile.team==='C'){e.stopImmediatePropagation();e.preventDefault();tab('F')}},true)}
- document.addEventListener('click',e=>{const x=e.target.closest('#v2top [data-v2r],#v2top [data-v2n],#v2top [data-v2b],#v2bel,#v2top [data-v2d]');
+ document.addEventListener('click',e=>{const x=e.target.closest('#v2top [data-v2r],#v2top [data-v2n],#bpn [data-v2b],#v2bel,#v2top [data-v2d],#v2top [data-v2c]');
   
   if(!e.target.closest('#v2nw'))g('v2nw').classList.remove('open');
-  if(!e.target.closest('#v2bw'))g('v2bw').classList.remove('open');
   if(!x)return;
-  if(x.id==='v2bel'){drawBell();g('v2bw').classList.toggle('open');return}
-  const d=x.dataset;if(d.v2d!=null){hbDo(w=>{if(typeof w.hbPage!=='function')return false;w.hbPage('duty')});return}if(d.v2r){const[k,id]=d.v2r.split('|');openR(k,id);return}
+  if(x.id==='v2bel'){const p=g('bpn');if(p.classList.contains('hid'))bellOpen();else p.classList.add('hid');return}
+  const d=x.dataset;if(d.v2c!=null){click('tCO');return}if(d.v2d!=null){hbDo(w=>{if(typeof w.hbPage!=='function')return false;w.hbPage('duty')});return}if(d.v2r){const[k,id]=d.v2r.split('|');openR(k,id);return}
   if(d.v2n){if(d.v2n==='tg'){g('v2nw').classList.toggle('open');return}g('v2nw').classList.remove('open');if(d.v2n==='zs'){MK.tab='ap';tab('W');setTimeout(()=>{const b=document.querySelector('#mkbody .aptb [data-add="approval"]');if(b)b.click()},350);return}try{NEW[d.v2n][2]()}catch(_){}return}
-  if(d.v2b){g('v2bw').classList.remove('open');const k=d.v2b;if(k==='nw')tab('N');else if(k==='equ'||k==='eqt'||k==='clo')window.eqNoteGo(k);else if(k==='fo')tab('FO');else if(k==='fu')tab('F');else if(k==='ap'){MK.tab='ap';tab('W')}}});
- const DL={line:'LINE',fb:'Facebook',call:'Call-in',imthai:'IMTHAI',clmv:'CLMV',deu:'CPLEx DEU',usa:'CPLEx USA'};let dsig='';const duty=()=>{const b=g('v2dty');if(!b)return;if(typeof profile!=='undefined'&&profile&&(profile.role==='zimp'||/^booking/.test(profile.role||'')||(profile.team==='C'&&/^sales/.test(profile.role||'')))){b.innerHTML='';dsig='';return}let o=null;try{const w=g('hbf')&&g('hbf').contentWindow;o=w&&typeof w.hbDutyNow==='function'?w.hbDutyNow():null}catch(_){}const sig=JSON.stringify(o);if(sig===dsig)return;dsig=sig;if(!o){b.innerHTML='';return}const dt=new Date(o.d+'T00:00:00');
+  if(d.v2b){g('bpn').classList.add('hid');const k=d.v2b;if(k==='nw')tab('N');else if(k==='equ'||k==='eqt'||k==='clo')window.eqNoteGo(k);else if(k==='fo')tab('FO');else if(k==='fu')tab('F');else if(k==='ap'){MK.tab='ap';tab('W')}}});
+ /* what is coming up, the same for every role: company holidays and the next cut off days */
+ const UP={at:0,h:[],c:[]};const upLoad=async()=>{if(typeof profile==='undefined'||!profile||document.hidden||Date.now()-UP.at<6e5)return;UP.at=Date.now();const t=today(),e=new Date(Date.now()+14*864e5).toISOString().slice(0,10);try{const[h,c,w]=await Promise.all([sb.from('company_holidays').select('d,name').gte('d',t).lte('d',e).order('d'),profile.role==='zimp'?{data:[]}:sb.from('enq_closings').select('d,wh_id,service').eq('kind','cut').gte('d',t).lte('d',e).order('d'),profile.role==='zimp'?{data:[]}:sb.from('enq_warehouses').select('id,name,country')]);if(h.error||c.error||w.error)throw h.error||c.error||w.error;const M=new Map((w.data||[]).map(x=>[x.id,x])),G=new Map();(c.data||[]).forEach(x=>{const y=M.get(x.wh_id);if(!y)return;const L=G.get(x.d)||G.set(x.d,[]).get(x.d);if(!L.some(z=>z.id===y.id))L.push(y)});UP.h=h.data||[];UP.c=[...G];duty()}catch(er){console.error(er)}};
+ const strip=()=>{upLoad();const t=today(),wd=d=>new Date(d+'T00:00:00').toLocaleDateString(typeof LANG!=='undefined'&&LANG==='en'?'en-GB':'th-TH',{weekday:'short'}),dm=d=>d.slice(8,10)+'/'+d.slice(5,7),co=(()=>{const b=g('tCO');return!!b&&!b.classList.contains('hid')})();
+  return UP.h.filter(x=>x.d>=t).slice(0,2).map(x=>`<span class="v2dc v2hd"><b>${dm(x.d)}</b>${esc(x.name||TT('วันหยุด','Holiday'))}</span>`).join('')+UP.c.filter(([d])=>d>=t).slice(0,4).map(([d,L])=>`<${co?'button type="button" data-v2c':'span'} class="v2dc v2cu"><b>${TT('ปิดรอบ','Cut off')} ${wd(d)} ${dm(d)}</b>${L.map(x=>`<em title="${esc(x.name)}">${cflag(x.country)}${esc(x.name.replace('USA ',''))}</em>`).join('')}</${co?'button':'span'}>`).join('')};
+ const DL={line:'LINE',fb:'Facebook',call:'Call-in',imthai:'IMTHAI',clmv:'CLMV',deu:'CPLEx DEU',usa:'CPLEx USA'};let dsig='';const duty=()=>{const b=g('v2dty');if(!b)return;const N=strip();const no=typeof profile!=='undefined'&&profile&&(['zimp','marketing','ceo'].includes(profile.role)||/^booking/.test(profile.role||'')||(profile.team==='C'&&/^sales/.test(profile.role||'')));let o=null;if(!no)try{const w=g('hbf')&&g('hbf').contentWindow;o=w&&typeof w.hbDutyNow==='function'?w.hbDutyNow():null}catch(_){}const sig=JSON.stringify(o)+N;if(sig===dsig)return;dsig=sig;if(!o){b.innerHTML=N;dfit();return}const dt=new Date(o.d+'T00:00:00');
  const body=o.off?'<span class="v2dc">วันหยุด</span>':o.mlv?'<span class="v2dc lv">วันนี้ลา</span>':(o.L.length||(o.H||[]).length)?o.L.map(([k,h,p,lv])=>`<span class="v2dc v2lgo${lv?' lv':''}">${h}${o.boss||!o.me?`<em>${esc(p||'—')}${lv?' · ลา':''}</em>`:''}</span>`).join('')+(o.H||[]).map(([k,h,p])=>`<span class="v2dc v2lgo v2hp">${h}<em>ช่วยดู · ${esc(p)} ลา</em></span>`).join(''):'<span class="v2dc">วันนี้ไม่มีเวร</span>';
- b.innerHTML=`<button type="button" class="v2dh" data-v2d>${SV(I.cal)}<b>เวรวันนี้</b><small>${dt.toLocaleDateString(typeof LANG!=='undefined'&&LANG==='en'?'en-GB':'th-TH',{weekday:'short'})} ${fmtD(o.d)}</small></button>`+body;dfit()};const dfit=()=>{const b=g('v2dty');if(!b)return;const c=[...b.children];c.forEach(x=>x.style.display='');const R=b.getBoundingClientRect().right;c.slice(1).forEach(x=>{if(x.getBoundingClientRect().right>R+1)x.style.display='none'})};addEventListener('resize',dfit);duty();
+ b.innerHTML=`<button type="button" class="v2dh" data-v2d>${SV(I.cal)}<b>เวรวันนี้</b><small>${dt.toLocaleDateString(typeof LANG!=='undefined'&&LANG==='en'?'en-GB':'th-TH',{weekday:'short'})} ${fmtD(o.d)}</small></button>`+body+N;dfit()};const dfit=()=>{const b=g('v2dty');if(!b)return;const c=[...b.children];c.forEach(x=>x.style.display='');const R=b.getBoundingClientRect().right;c.slice(1).forEach(x=>{if(x.getBoundingClientRect().right>R+1)x.style.display='none'})};addEventListener('resize',dfit);duty();
  setInterval(()=>{dot();duty();dfit();const w=g('v2nw');if(w&&w.dataset.r!==rl()){w.dataset.r=rl();drawNew()}},2000)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
@@ -10458,6 +10487,26 @@ document.addEventListener('change',async e=>{const i=e.target,d=i.dataset&&i.dat
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.hnm){e.preventDefault();e.target.blur()}});
 document.addEventListener('change',e=>{const i=e.target.id;if(i==='bk_pf')PF=e.target.value;else if(i==='bk_ps')PS=e.target.value;else if(i==='bk_pt')PT=e.target.value;else if(i==='bk_pv')PV=e.target.value;else if(i==='bk_km')KM=e.target.value;else return;eqTabs()});
 if(profile){bc.classList.toggle('hid',!canCO());if(isBK()){loadC();if(!vis(vb))tab('HB')}}
+})();
+</script>
+<style>
+body.ceo1 #vD .dtop,body.ceo1 #tDB{display:none!important}#dg .ceoh{display:flex;align-items:center;gap:12px;margin:14px 0 -2px;font-size:19px;font-weight:700;color:var(--tx)}#dg .ceoh svg{flex:none;width:36px;height:36px;padding:8px;box-sizing:border-box;border-radius:11px;background:var(--infb,#e0f3fc);color:var(--pr)}#dg .ceoh:after{content:'';flex:1;height:1px;background:var(--bd)}
+</style>
+<script>
+/* ===== CEO: every dashboard on the home page, one after another under one filter. A panel that several dashboards share is shown once ===== */
+(function(){const $=id=>document.getElementById(id),ceo=()=>typeof profile!=='undefined'&&!!profile&&profile.role==='ceo';
+window.ceoOn=()=>ceo()&&!$('vD').classList.contains('hid');
+const IC={K:'<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',M:'<path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1z"/><path d="M16 8.5a5 5 0 0 1 0 7"/>',A:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',B:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 13h6M9 17h4"/>'};
+const PART=[['K','ยอดขาย','Sales'],['E'],['M','Marketing','Marketing'],['A','Ads','Ads'],['B','Booking','Booking']];
+const isH=n=>n.matches('.dsec'),key=n=>{const h=n.querySelector('h3,h4');return((h||n).textContent||'').replace(/\s+/g,'').replace(/\(Lead\)$/,'').slice(0,80)};
+let IN=0;const _rd=renderDash;renderDash=function(){if(!ceo()||IN)return _rd.apply(this,arguments);if($('vD').classList.contains('hid'))return;IN=1;const dg=$('dg'),out=[],seen=new Set();
+ try{for(const[m,th,en]of PART){let L;if(m==='B')L=window.eqDash?window.eqDash($('d1').value,$('d2').value):[];else{dashMode=m;_rd();L=[...dg.children]}
+   const keep=[];for(const n of L){if(isH(n)){keep.push(n);continue}const k=key(n);if(!k||seen.has(k))continue;seen.add(k);keep.push(n)}
+   /* a small heading with nothing left under it goes too */const K=keep.filter((n,i)=>!isH(n)||(keep[i+1]&&!isH(keep[i+1])));
+   if(!K.length)continue;if(th&&(out.length||m!=='K')){const h=document.createElement('div');h.className='w12 ceoh';h.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[m]}</svg><span>${TT(th,en)}</span>`;out.push(h)}out.push(...K)}
+  dg.replaceChildren(...out);const dk=$('dk');if(dk)dk.classList.add('hid')}finally{IN=0;dashMode='E'}};
+const _t=tab;tab=function(k){if(!ceo())return _t.apply(this,arguments);if(k!=='HB'&&k!=='B'&&!'AMKE'.includes(k))return _t.apply(this,arguments);const r=_t.call(this,'E');document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.toggle('on',b.id==='tHB'));return r};
+const _a=applyRoleUI;applyRoleUI=function(){const r=_a.apply(this,arguments);document.body.classList.toggle('ceo1',ceo());if(!ceo()){const dk=$('dk');if(dk)dk.classList.remove('hid')}return r};document.body.classList.toggle('ceo1',ceo())
 })();
 </script>
 <style>
